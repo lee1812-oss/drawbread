@@ -17,7 +17,7 @@ main{max-width:720px;margin:0 auto;padding:14px}
 h2{font-size:22px;margin:0 0 8px}
 p{line-height:1.55;margin:8px 0}
 .muted{color:var(--sub)}
-.btn{min-height:58px;padding:0 18px;border-radius:12px;border:2px solid var(--brown);background:#fff;color:var(--brown);font:700 19px Pretendard,sans-serif;cursor:pointer}
+.btn{white-space:nowrap;min-height:58px;padding:0 18px;border-radius:12px;border:2px solid var(--brown);background:#fff;color:var(--brown);font:700 19px Pretendard,sans-serif;cursor:pointer}
 .btn.main{background:var(--brown);color:#fff}.btn.wide{width:100%;margin-top:10px}
 .btn.on{background:#f3ead9}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -137,7 +137,7 @@ function tick(){
   measure().then(function(r){
     if(r.num!==null)last=r.num;
     $('rVal').innerHTML=(r.num===null?'못 읽음':r.text+'<small>℃</small>');$('rConf').textContent=(r.conf||0)+'%'+(r.again?' (두 번 확인)':'')+(r.by==='tesseract'?' (보조 읽기)':'');
-    var st=r.num===null?'못읽음':(r.num>S.limit?'높음':'정상');setChip(st);
+    var st=r.num===null?'못읽음':(r.num>S.limit?'높음':'정상');setChip(st);$('rVal').style.color=st==='높음'?'#c62828':'#1f1f1f';
     if(st==='높음'){if(!overSince)overSince=Date.now();}else overSince=0;
     var body={a:'post',dev:S.dev,name:S.name,v:r.num,raw:r.text,conf:r.conf||0,thumb:thumb(),batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
     return send(body);

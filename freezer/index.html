@@ -13,7 +13,7 @@ header{background:#fff;border-bottom:1px solid var(--line);padding:12px 18px;dis
 header h1{font-size:22px;margin:0;color:var(--brown);flex:1;white-space:nowrap}
 header .t{font-size:16px;color:var(--sub);white-space:nowrap}
 main{max-width:1180px;margin:0 auto;padding:16px}
-.btn{min-height:56px;padding:0 20px;border-radius:12px;border:2px solid var(--brown);background:#fff;color:var(--brown);font:700 18px Pretendard,sans-serif;cursor:pointer}
+.btn{white-space:nowrap;min-height:56px;padding:0 20px;border-radius:12px;border:2px solid var(--brown);background:#fff;color:var(--brown);font:700 18px Pretendard,sans-serif;cursor:pointer}
 .btn.main{background:var(--brown);color:#fff}.btn.sm{min-height:54px;font-size:17px;padding:0 14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;cursor:pointer;position:relative}
@@ -41,6 +41,7 @@ input.in{width:100%;min-height:56px;font-size:22px;padding:0 14px;border:2px sol
 .photo{width:100%;max-height:240px;object-fit:contain;background:#111;border-radius:12px}
 .muted{color:var(--sub)}
 .hide{display:none!important}
+@media(max-width:480px){header .t{display:none}header h1{font-size:20px}.card .tp{font-size:76px}}
 body.tv header .btn{display:none}body.tv .card .tp{font-size:110px}body.tv .grid{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
 </style></head>
 <body>
@@ -98,7 +99,7 @@ function refresh(){
     devs=r.devs||[];$('upd').textContent=new Date().toTimeString().slice(0,5)+' 갱신';
     var bad=devs.filter(function(d){return d.alarm||d.st==='끊김'||d.noread;});
     $('banner').style.display=bad.length?'block':'none';
-    $('banner').textContent=bad.map(function(d){return d.alarm?'🚨 '+d.name+' '+T(d.v)+'℃ 기준 넘음 '+d.overMin+'분':d.st==='끊김'?'📵 '+d.name+' 공폰 신호 끊김':'⚠ '+d.name+' 숫자 못 읽음';}).join('   ');
+    $('banner').innerHTML=bad.map(function(d){return d.alarm?'🚨 '+esc(d.name)+' '+T(d.v)+'℃ 기준 넘음 '+d.overMin+'분':d.st==='끊김'?'📵 '+esc(d.name)+' 공폰 신호 끊김':'⚠ '+esc(d.name)+' 숫자 못 읽음';}).join('<br>');
     var key=bad.map(function(d){return d.id+d.st}).join();if(sound&&bad.length&&key!==lastAlarm)beep(3);lastAlarm=key;
     drawList(); if(cur)drawDev();
   }).catch(function(){$('upd').textContent='연결 안 됨 · 다시 시도 중';});
