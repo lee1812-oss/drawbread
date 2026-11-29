@@ -3,8 +3,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>냉동고 지킴이 · 공폰</title>
 <meta name="theme-color" content="#6b4226">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="cam.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{--brown:#6b4226;--line:#d9d4ce;--ink:#1f1f1f;--sub:#4b5563}
@@ -175,4 +175,6 @@ else camOn().then(function(){drawOv();if(S.running&&S.roi)runStart();else step(2
 window.FzCam={tick:tick,S:S};
 })();
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+<script src="fz_install.js" data-app="냉동고 지킴이 공폰" defer></script>
 </body></html>

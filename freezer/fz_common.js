@@ -1,7 +1,7 @@
 /* 빵을그리다 냉동고 지킴이 — 공통(서버 주소, 열쇠 보관, 시험용 가짜 자료) v001 */
 (function (G) {
   'use strict';
-  var FZ_VER = 'v001';
+  var FZ_VER = 'v002';
   // 서버(Apps Script 웹 앱) 주소. 열쇠가 없으면 아무것도 못 읽고 못 쓴다.
   var FZ_API = 'https://script.google.com/macros/s/AKfycbx1HPzq2ET-snCvGVhN3yU3K-Xi9FEQVUFCe9D9PjVICYGt4n-fh3pGRW1oxlxOalFO/exec';
   var LS = 'drawbread.freezer.v1';

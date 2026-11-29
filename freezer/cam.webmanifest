@@ -1,0 +1,33 @@
+{
+ "name": "빵을그리다 냉동고 지킴이 공폰",
+ "short_name": "냉동고 공폰",
+ "description": "공폰 카메라로 냉동고 온도판 숫자를 읽어 기록하는 화면",
+ "start_url": "./cam.html?src=app",
+ "scope": "./cam.html",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#f5f4f2",
+ "theme_color": "#6b4226",
+ "lang": "ko",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "id": "/drawbread/freezer/cam.html"
+}
