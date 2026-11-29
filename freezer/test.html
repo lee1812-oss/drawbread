@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>냉동고 지킴이 · 읽기 시험</title>
+<style>body{font-family:Pretendard,system-ui,sans-serif;margin:16px;color:#222}table{border-collapse:collapse;font-size:15px}td,th{border:1px solid #ccc;padding:4px 8px}.ok{color:#1a7f37;font-weight:700}.ng{color:#c62828;font-weight:700}canvas{vertical-align:middle}</style>
+</head><body>
+<h2>7세그먼트 읽기 시험 (가짜 온도판 그림)</h2>
+<p id="sum">시험 중…</p>
+<div id="out"></div>
+<script src="fz_seg7.js"></script>
+<script>
+// 가짜 온도판 그리기: 자리 수 n, 소수점 dp, 색, 기울기, 돌림, 반사, 흐림, 잡음, 꺼진 획 비침
+var SEGS={'0':'abcdef','1':'bc','2':'abdeg','3':'abcdg','4':'bcfg','5':'acdfg','6':'acdefg','7':'abc','8':'abcdefg','9':'abcdfg','-':'g',' ':''};
+function rnd(seed){return function(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};}
+function drawPanel(text,o){
+  var h=o.h||60,pitch=h*0.74,dw=h*0.52,t=h*0.13,n=o.n,W=Math.round(n*pitch+h*1.2),H=Math.round(h*2.0);
+  var c=document.createElement('canvas');c.width=W+120;c.height=H+80;var x=c.getContext('2d');
+  var R=rnd(o.seed||7);
+  // 판넬 바탕
+  x.fillStyle=o.lcd?'#b9c4ad':'#1b1b1d';x.fillRect(0,0,c.width,c.height);
+  x.fillStyle=o.lcd?'#c9d3be':'#0b0b0c';x.fillRect(40,30,W+40,H+20);
+  // 글자 나누기
+  var chars=[],dps=[];for(var i=0;i<text.length;i++){if(text[i]==='.'){dps[chars.length-1]=1;}else chars.push(text[i]);}
+  while(chars.length<n){chars.unshift(' ');dps.unshift(0);}
+  var ox=60+h*0.4,oy=40+(H-h)/2+10;
+  x.save();
+  var cx=c.width/2,cy=c.height/2;x.translate(cx,cy);x.rotate((o.rot||0)*Math.PI/180);x.translate(-cx,-cy);
+  var on=o.lcd?'#1d2418':o.color,off=o.lcd?'rgba(29,36,24,0.08)':(o.ghost?o.ghostColor:null);
+  for(var k=0;k<n;k++){
+    var x0=ox+k*pitch,segs=SEGS[chars[k]]||'';
+    x.save();x.translate(x0,oy+h/2);x.transform(1,0,-Math.tan((o.skew||0)*Math.PI/180),1,0,0);x.translate(0,-h/2);
+    'abcdefg'.split('').forEach(function(s){
+      var lit=segs.indexOf(s)>=0;if(!lit&&!off)return;x.fillStyle=lit?on:off;
+      var g=t*0.18;
+      if(s==='a')x.fillRect(t*0.9,0,dw-t*1.8,t);
+      if(s==='g')x.fillRect(t*0.9,h/2-t/2,dw-t*1.8,t);
+      if(s==='d')x.fillRect(t*0.9,h-t,dw-t*1.8,t);
+      if(s==='f')x.fillRect(0,t*0.7+g,t,h/2-t*1.2-g);
+      if(s==='e')x.fillRect(0,h/2+t*0.5,t,h/2-t*1.2-g);
+      if(s==='b')x.fillRect(dw-t,t*0.7+g,t,h/2-t*1.2-g);
+      if(s==='c')x.fillRect(dw-t,h/2+t*0.5,t,h/2-t*1.2-g);
+    });
+    if(dps[k]){x.fillStyle=on;x.beginPath();x.arc(dw+t*0.9,h-t*0.5,t*0.55,0,7);x.fill();}
+    x.restore();
+  }
+  x.restore();
+  // 빛 번짐(LED 발광)
+  if(!o.lcd){x.globalCompositeOperation='lighter';x.filter='blur('+(h*0.08)+'px)';x.globalAlpha=0.35;x.drawImage(c,0,0);x.globalAlpha=1;x.filter='none';x.globalCompositeOperation='source-over';}
+  // 반사(흰 빛 얼룩)
+  if(o.glare){var gr=x.createRadialGradient(ox+pitch*o.glare.at,oy+h*0.3,2,ox+pitch*o.glare.at,oy+h*0.3,h*o.glare.r);gr.addColorStop(0,'rgba(255,255,255,'+o.glare.a+')');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,c.width,c.height);}
+  // 흐림·잡음
+  if(o.blur){var c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;var x2=c2.getContext('2d');x2.filter='blur('+o.blur+'px)';x2.drawImage(c,0,0);x.clearRect(0,0,c.width,c.height);x.drawImage(c2,0,0);}
+  if(o.noise){var id=x.getImageData(0,0,c.width,c.height);for(var p=0;p<id.data.length;p+=4){var nz=(R()-0.5)*o.noise;id.data[p]+=nz;id.data[p+1]+=nz;id.data[p+2]+=nz;}x.putImageData(id,0,0);}
+  // 사람이 대충 그린 숫자 칸(여유 8~14%, 약간 어긋남)
+  var mx=h*(0.10+R()*0.12),my=h*(0.12+R()*0.12);
+  var roi={x:ox-mx-h*0.15+(R()-0.5)*h*0.1,y:oy-my+(R()-0.5)*h*0.08,w:n*pitch+mx*2+h*0.1,h:h+my*2};
+  return {canvas:c,roi:roi};
+}
+var A=['-18.5','-20.0','5.2','-22.3','-19.8','3.0','-15.5','12.4','-24.6','-0.5'];
+var B=['-18','-20','5','-22','-9','12','-25','3'];
+var VAR=[
+ {name:'빨간 LED',o:{color:'#ff3b2f'}},
+ {name:'초록 LED',o:{color:'#38ff6a'}},
+ {name:'빨강·기울임 10°',o:{color:'#ff3b2f',skew:10}},
+ {name:'초록·화면 3° 돌아감',o:{color:'#38ff6a',rot:3}},
+ {name:'빨강·흰 반사',o:{color:'#ff3b2f',glare:{at:1.4,r:1.1,a:0.75}}},
+ {name:'초록·반사+기울임',o:{color:'#38ff6a',skew:8,glare:{at:2.2,r:0.9,a:0.6}}},
+ {name:'빨강·꺼진 획 비침+흐림',o:{color:'#ff3b2f',ghost:true,ghostColor:'rgba(255,59,47,0.18)',blur:1.6,noise:30}},
+ {name:'어두운 LCD',o:{lcd:true}},
+ {name:'빨강·작게 찍힘(30px)',o:{color:'#ff3b2f',h:30,blur:0.8,noise:20}},
+ {name:'초록·어두움+잡음',o:{color:'#1f9e40',noise:50,blur:1}},
+ {name:'[어려움] 강한 반사가 숫자 위',o:{color:'#ff3b2f',glare:{at:1.0,r:1.6,a:0.95}}},
+ {name:'[어려움] 5° 돌아감+기울임',o:{color:'#38ff6a',rot:5,skew:10}},
+ {name:'[어려움] 대비 낮음(흐린 빨강)',o:{color:'#5a2622',noise:25}},
+ {name:'[어려움] 초점 안 맞음',o:{color:'#ff3b2f',blur:3.2,noise:15}}
+];
+function run(){
+  var rows=[],okA=0,tot=0,okT=0,per={};
+  VAR.forEach(function(v,vi){
+    [[A,4,1],[B,3,0]].forEach(function(set){
+      set[0].forEach(function(val,i){
+        var o=Object.assign({n:set[1],seed:vi*100+i+3},v.o),p=drawPanel(val,o);
+        var t0=performance.now();
+        var r=FzSeg7.read(p.canvas,{roi:p.roi,n:set[1],dp:set[2],ch:'auto'});
+        var ms=Math.round(performance.now()-t0);
+        var want=String(parseFloat(val)===0?val:val).replace(/^(-?)0\./,'$10.');
+        var ok=r.num!==null&&Math.abs(r.num-parseFloat(val))<1e-6;
+        tot++;if(ok)okA++;per[v.name]=per[v.name]||[0,0];per[v.name][1]++;if(ok)per[v.name][0]++;
+        rows.push({v:v.name,want:val,got:r.text,conf:r.conf,ok:ok,ms:ms,canvas:p.canvas,roi:p.roi});
+      });
+    });
+  });
+  // 맞추기(처음 한 번 실제 온도 알려 주기) 뒤 정확도: 같은 판넬 다른 숫자
+  var okTune=0,totTune=0;
+  VAR.forEach(function(v,vi){
+    [[A,4,1],[B,3,0]].forEach(function(set){
+      var o0=Object.assign({n:set[1],seed:vi*100+3},v.o),p0=drawPanel(set[0][0],o0);
+      var tu=FzSeg7.tune(p0.canvas,{roi:p0.roi,n:set[1],dp:set[2]},set[0][0]);
+      set[0].forEach(function(val,i){
+        var o=Object.assign({},o0),p=drawPanel(val,o);p.roi=p0.roi; // 같은 자리, 같은 네모
+        var r=tu.ok?FzSeg7.read(p.canvas,{roi:p.roi,n:set[1],dp:set[2],tune:tu.tune}):{num:null};
+        totTune++;if(r.num!==null&&Math.abs(r.num-parseFloat(val))<1e-6)okTune++;
+      });
+    });
+  });
+  // LED 깜빡임: 3장 중 1장은 한 자리가 꺼진 채 찍힘 → 다수결
+  var okF=0,totF=0;
+  A.forEach(function(val,i){var o={n:4,dp:1,color:'#ff3b2f',seed:900+i};var good=drawPanel(val,o);var cut=val.replace(/\d(?=[^\d]*$)/,' ');var bad=drawPanel(cut,o);
+    var rs=[bad,good,good].map(function(p){return FzSeg7.read(p.canvas,{roi:good.roi,n:4,dp:1,ch:'auto'});});var vv=FzSeg7.vote(rs);totF++;if(vv.num!==null&&Math.abs(vv.num-parseFloat(val))<1e-6)okF++;});
+  window.__res={flickerOk:okF,flickerTotal:totF,total:tot,ok:okA,per:per,tuneTotal:totTune,tuneOk:okTune,fails:rows.filter(function(r){return !r.ok;}).map(function(r){return r.v+' '+r.want+'→'+r.got+'('+r.conf+')';}),avgMs:Math.round(rows.reduce(function(a,r){return a+r.ms;},0)/rows.length)};
+  document.getElementById('sum').innerHTML='자동 읽기 <b>'+okA+'/'+tot+'</b> ('+Math.round(okA/tot*100)+'%) · 처음 한 번 맞춘 뒤 <b>'+okTune+'/'+totTune+'</b> ('+Math.round(okTune/totTune*100)+'%) · 한 장 평균 '+window.__res.avgMs+'ms';
+  var h='<table><tr><th>종류</th><th>그림</th><th>정답</th><th>읽음</th><th>믿음도</th></tr>';
+  rows.forEach(function(r,i){h+='<tr><td>'+r.v+'</td><td id="c'+i+'"></td><td>'+r.want+'</td><td class="'+(r.ok?'ok':'ng')+'">'+(r.got||'-')+'</td><td>'+r.conf+'%</td></tr>';});
+  document.getElementById('out').innerHTML=h+'</table>';
+  rows.forEach(function(r,i){var c=r.canvas,s=document.createElement('canvas');s.width=c.width/2;s.height=c.height/2;var x=s.getContext('2d');x.drawImage(c,0,0,s.width,s.height);x.strokeStyle='#ffd400';x.lineWidth=1.5;x.strokeRect(r.roi.x/2,r.roi.y/2,r.roi.w/2,r.roi.h/2);document.getElementById('c'+i).appendChild(s);});
+}
+setTimeout(run,50);
+</script>
+</body></html>

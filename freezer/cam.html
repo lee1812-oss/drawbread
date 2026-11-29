@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>냉동고 지킴이 · 공폰</title>
+<meta name="theme-color" content="#6b4226">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--brown:#6b4226;--line:#d9d4ce;--ink:#1f1f1f;--sub:#4b5563}
+*{box-sizing:border-box}html,body{margin:0;background:#f5f4f2;color:var(--ink);font-family:Pretendard,'Malgun Gothic',system-ui,sans-serif;font-size:18px;word-break:keep-all}
+header{background:#fff;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:10px}
+header h1{font-size:21px;margin:0;color:var(--brown);flex:1}
+.step{display:inline-block;background:#f3ead9;color:var(--brown);font-weight:800;border-radius:999px;padding:4px 12px;font-size:16px;white-space:nowrap}
+main{max-width:720px;margin:0 auto;padding:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+h2{font-size:22px;margin:0 0 8px}
+p{line-height:1.55;margin:8px 0}
+.muted{color:var(--sub)}
+.btn{min-height:58px;padding:0 18px;border-radius:12px;border:2px solid var(--brown);background:#fff;color:var(--brown);font:700 19px Pretendard,sans-serif;cursor:pointer}
+.btn.main{background:var(--brown);color:#fff}.btn.wide{width:100%;margin-top:10px}
+.btn.on{background:#f3ead9}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input.in{width:100%;min-height:58px;font-size:24px;padding:0 14px;border:2px solid var(--line);border-radius:12px;font-family:inherit}
+.cam{position:relative;width:100%;background:#000;border-radius:14px;overflow:hidden;touch-action:none}
+.cam video{width:100%;display:block}
+.cam canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.read{font-size:84px;font-weight:800;line-height:1;letter-spacing:-2px;white-space:nowrap}
+.read small{font-size:40px}
+.chip{display:inline-block;font-weight:800;font-size:18px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:17px}
+.kv b{white-space:nowrap}
+.hide{display:none!important}
+#dim{position:fixed;inset:0;background:#000;opacity:.92;z-index:20;color:#777;display:flex;align-items:center;justify-content:center;font-size:20px;text-align:center}
+#alarm{position:fixed;inset:0;background:#c62828;color:#fff;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#alarm .read{font-size:110px}
+img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
+</style></head>
+<body>
+<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span class="step" id="stepTag">설치</span></header>
+<main>
+<!-- 0 회사 열쇠 -->
+<section id="s0" class="panel hide"><h2>회사 열쇠 넣기</h2><p class="muted">처음 한 번만 넣으면 이 공폰에 저장돼요.</p>
+  <input class="in" id="key" type="password" autocomplete="off" placeholder="회사 열쇠"><button class="btn main wide" id="keyGo">다음</button><p id="keyMsg" class="muted"></p></section>
+<!-- 1 기기 이름 -->
+<section id="s1" class="panel hide"><h2>이 공폰이 지킬 냉동고 이름</h2><p class="muted">예: 급속냉동고 1, 냉동 창고</p>
+  <input class="in" id="nm" placeholder="급속냉동고 1"><button class="btn main wide" id="nmGo">카메라 켜기</button>
+  <p class="muted">💡 공폰은 충전기에 꽂아 두세요. 갤럭시는 「설정 → 배터리 → 배터리 보호(85%)」를 켜면 오래 꽂아 둬도 배터리가 덜 상해요.</p></section>
+<!-- 2 숫자 칸 지정 -->
+<section id="s2" class="hide">
+  <div class="panel"><h2>온도 숫자만 네모로 그려 주세요</h2><p class="muted">손가락으로 숫자(마이너스 부호 포함) 둘레를 끌어서 네모를 그려요. ℃ 표시는 빼고 숫자만.</p>
+    <div class="cam" id="camBox"><video id="v" playsinline muted autoplay></video><canvas id="ov"></canvas></div>
+    <div class="row" id="zoomRow" style="margin-top:10px"></div></div>
+  <div class="panel"><h2>숫자 칸 수</h2><p class="muted">「-18.5」처럼 보이면 4칸(부호·1·8·5), 「-18」이면 3칸</p>
+    <div class="row" id="nRow"></div>
+    <h2 style="margin-top:14px">소수점</h2><div class="row" id="dpRow"></div>
+    <button class="btn main wide" id="tryGo">시험 읽기</button>
+    <div id="tryOut" class="hide" style="margin-top:12px"><div class="row"><span class="read" id="tryVal">--</span><span class="chip" id="tryConf"></span></div><p><img class="bin" id="tryBin" alt="흑백"> <span class="muted">← 조조가 본 숫자 모양</span></p>
+      <p><b>지금 온도판에 보이는 숫자를 적어 주세요</b> (맞추기를 하면 훨씬 정확해져요)</p>
+      <input class="in" id="truth" inputmode="decimal" placeholder="-18.5"><button class="btn wide" id="tuneGo">맞추기</button><p id="tuneMsg" class="muted"></p>
+      <button class="btn main wide" id="startGo">이대로 지키기 시작</button></div></div>
+</section>
+<!-- 3 지키는 중 -->
+<section id="s3" class="hide">
+  <div class="panel"><div class="row" style="justify-content:space-between"><b id="rName" style="font-size:22px"></b><span class="chip" id="rChip">시작</span></div>
+    <div class="read" id="rVal" style="margin:8px 0">--<small>℃</small></div>
+    <div class="kv"><span>기준</span><b id="rLim">-18℃ 이하</b><span>다음 읽기</span><b id="rNext">-</b><span>서버</span><b id="rSrv">-</b><span>화면 켜짐 유지</span><b id="rWake">-</b><span>배터리</span><b id="rBat">-</b><span>믿음도</span><b id="rConf">-</b></div></div>
+  <div class="panel"><div class="cam"><video id="v2" playsinline muted autoplay></video><canvas id="ov2"></canvas></div><p class="muted">노란 네모 안 숫자만 읽고, 사진도 숫자 칸만 저장해요(직원이 찍히지 않게).</p></div>
+  <div class="row"><button class="btn" id="dimGo">🌙 화면 어둡게</button><button class="btn" id="redo">숫자 칸 다시 지정</button><button class="btn" id="photoMode"></button></div>
+  <p class="muted">이 화면을 켜 둔 채로 두세요. 다른 앱으로 가면 읽기가 멈춰요. 보는 화면: <a href="./">냉동고 지킴이 보기</a></p>
+</section>
+</main>
+<div id="dim" class="hide">화면을 어둡게 해 두었어요<br>(읽기는 계속돼요)<br><br>누르면 밝아져요</div>
+<div id="alarm" class="hide"><div style="font-size:30px;font-weight:800">🚨 냉동고 온도 높음</div><div class="read" id="aVal">--</div><div id="aTxt" style="font-size:22px;margin:10px 0 20px"></div><button class="btn" id="aOk" style="background:#fff">확인했어요</button></div>
+<script src="fz_common.js"></script>
+<script src="fz_seg7.js"></script>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id);};
+var S=Fz.load(); S.dev=S.dev||('fz'+Fz.rid(8)); S.n=S.n||4; S.dp=(S.dp===undefined?1:S.dp); S.photo=S.photo||'roi'; S.interval=S.interval||1; S.limit=(S.limit===undefined?-18:S.limit); S.minutes=S.minutes||10; Fz.save(S);
+function put(k,v){S[k]=v;Fz.set(k,v);}
+var stream=null,track=null,timer=null,wake=null,last=null,overSince=0,alarmAck=0,batt=null,q=Fz.get('q',[]);
+function step(n){['s0','s1','s2','s3'].forEach(function(x,i){$(x).classList.toggle('hide',i!==n);});$('stepTag').textContent=['설치 1/3','설치 2/3','설치 3/3','지키는 중'][n];window.scrollTo(0,0);}
+// 0. 열쇠
+$('keyGo').onclick=function(){var k=$('key').value.trim();if(k.length<8){$('keyMsg').textContent='열쇠가 너무 짧아요';return;}put('key',k);$('keyMsg').textContent='확인 중…';
+  Fz.api({a:'list'}).then(function(r){if(!r.ok){put('key','');$('keyMsg').textContent='열쇠가 맞지 않아요';return;}step(1);}).catch(function(){$('keyMsg').textContent='와이파이 연결을 확인해 주세요';});};
+// 1. 이름 + 카메라
+$('nm').value=S.name||'';
+$('nmGo').onclick=function(){var n=$('nm').value.trim()||'냉동고';put('name',n);camOn().then(function(){step(2);drawOv();}).catch(function(e){alert('카메라를 켜지 못했어요. 카메라 허용을 눌러 주세요.\n('+e.name+')');});};
+function camOn(){ if(stream)return Promise.resolve();
+  return navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}}).then(function(s){stream=s;track=s.getVideoTracks()[0];$('v').srcObject=s;$('v2').srcObject=s;
+    return new Promise(function(ok){$('v').onloadedmetadata=function(){$('v').play();$('v2').play().catch(function(){});ok();};});}).then(zoomUI);}
+function zoomUI(){var c=track&&track.getCapabilities?track.getCapabilities():{};if(!c.zoom){$('zoomRow').innerHTML='';return;}
+  var z=S.zoom||c.zoom.min;applyZoom(z);$('zoomRow').innerHTML='<button class="btn" id="zOut">− 멀리</button><button class="btn" id="zIn">+ 가까이</button><span class="muted">확대 '+z.toFixed(1)+'배</span>';
+  function setZ(d){var nz=Math.max(c.zoom.min,Math.min(c.zoom.max,(S.zoom||c.zoom.min)+d));applyZoom(nz);zoomUI();}
+  $('zIn').onclick=function(){setZ(0.5);};$('zOut').onclick=function(){setZ(-0.5);};}
+function applyZoom(z){put('zoom',z);try{track.applyConstraints({advanced:[{zoom:z}]});}catch(e){}}
+// 2. 숫자 칸 그리기
+var drag=null,ov=$('ov');
+function vw(){return $('v').videoWidth||1280;}function vh(){return $('v').videoHeight||720;}
+function toV(e){var r=ov.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*vw(),y:(e.clientY-r.top)/r.height*vh()};}
+ov.addEventListener('pointerdown',function(e){ov.setPointerCapture(e.pointerId);drag=toV(e);});
+ov.addEventListener('pointermove',function(e){if(!drag)return;var p=toV(e);put('roi',{x:Math.min(drag.x,p.x),y:Math.min(drag.y,p.y),w:Math.abs(p.x-drag.x),h:Math.abs(p.y-drag.y)});put('tune',null);drawOv();});
+ov.addEventListener('pointerup',function(){drag=null;});
+function drawOv(){[['ov','v'],['ov2','v2']].forEach(function(p){var c=$(p[0]);c.width=vw();c.height=vh();var x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  if(!S.roi)return;var r=S.roi;x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,c.width,c.height);x.clearRect(r.x,r.y,r.w,r.h);x.strokeStyle='#ffd400';x.lineWidth=Math.max(3,c.width/250);x.strokeRect(r.x,r.y,r.w,r.h);
+  for(var i=1;i<S.n;i++){x.setLineDash([8,8]);x.beginPath();x.moveTo(r.x+r.w*i/S.n,r.y);x.lineTo(r.x+r.w*i/S.n,r.y+r.h);x.stroke();}x.setLineDash([]);});}
+function opts(row,list,key,lab){$(row).innerHTML=list.map(function(v){return '<button class="btn'+(S[key]===v?' on':'')+'" data-v="'+v+'">'+lab(v)+'</button>';}).join('');
+  [].forEach.call($(row).children,function(b){b.onclick=function(){put(key,+b.dataset.v);put('tune',null);opts(row,list,key,lab);drawOv();};});}
+opts('nRow',[2,3,4,5],'n',function(v){return v+'칸';});opts('dpRow',[0,1],'dp',function(v){return v?'한 자리 (-18.5)':'없음 (-18)';});
+function cfg(){return{roi:S.roi,n:S.n,dp:S.dp,ch:'auto',tune:S.tune||null};}
+$('tryGo').onclick=function(){if(!S.roi||S.roi.w<20){alert('먼저 숫자 둘레에 네모를 그려 주세요');return;}readOnce().then(function(r){$('tryOut').classList.remove('hide');$('tryVal').textContent=r.num===null?'못 읽음':r.text;showConf($('tryConf'),r.conf);
+  try{$('tryBin').src=FzSeg7.binCanvas($('v'),cfg()).toDataURL();}catch(e){}});};
+function showConf(el,c){el.textContent='믿음도 '+c+'%';el.style.background=c>=75?'#e8f5ec':c>=55?'#fff4e5':'#fdecec';el.style.color=c>=75?'#1a7f37':c>=55?'#b45309':'#c62828';}
+$('tuneGo').onclick=function(){var t=$('truth').value.trim();if(!/^-?\d+(\.\d)?$/.test(t)){$('tuneMsg').textContent='숫자로 적어 주세요 (예: -18.5)';return;}
+  $('tuneMsg').textContent='맞추는 중… (몇 초)';setTimeout(function(){var r=FzSeg7.tune($('v'),{roi:S.roi,n:S.n,dp:S.dp},t);
+    if(r.ok){put('tune',r.tune);$('tuneMsg').innerHTML='<b style="color:#1a7f37">맞췄어요!</b> 이제 「'+t+'」로 읽혀요.';$('tryVal').textContent=t;showConf($('tryConf'),r.conf);}
+    else $('tuneMsg').innerHTML='<b style="color:#c62828">맞추지 못했어요</b> (읽힌 값 「'+(r.got||'-')+'」). 네모를 숫자에 딱 맞게 다시 그리거나 칸 수를 확인해 주세요.';},30);};
+$('startGo').onclick=function(){runStart();};
+// 3. 지키기
+function readFrames(k){var out=[];return new Promise(function(ok){(function one(i){if(i>=k){ok(out);return;}try{out.push(FzSeg7.read($('v'),cfg()));}catch(e){out.push(null);}setTimeout(function(){one(i+1);},400);})(0);});}
+function readOnce(){return readFrames(3).then(function(rs){var v=FzSeg7.vote(rs);
+  if(v.num===null||v.conf<55){return FzSeg7.tesseract($('v'),cfg()).then(function(t){return t&&(v.num===null||t.text===v.text)?t:(v.conf<55?{text:v.text,num:null,conf:v.conf}:v);});}return v;});}
+function measure(){
+  return readOnce().then(function(r){
+    if(r.num!==null&&last!==null&&Math.abs(r.num-last)>=4){ // 갑자기 크게 바뀌면 5초 뒤 한 번 더
+      return new Promise(function(ok){setTimeout(ok,5000);}).then(readOnce).then(function(r2){
+        if(r2.num!==null&&Math.abs(r2.num-r.num)<=1){r2.again=true;return r2;}return{text:r.text+'/'+(r2.text||'?'),num:null,conf:0,jump:true};});}
+    return r;});}
+function thumb(){var v=$('v'),c=document.createElement('canvas'),x=c.getContext('2d');
+  if(S.photo==='none')return '';
+  if(S.photo==='full'){c.width=480;c.height=Math.round(480*vh()/vw());x.drawImage(v,0,0,c.width,c.height);}
+  else{var r=S.roi,px=r.w*0.12,py=r.h*0.2,sx=Math.max(0,r.x-px),sy=Math.max(0,r.y-py),sw=Math.min(vw()-sx,r.w+px*2),sh=Math.min(vh()-sy,r.h+py*2),W=Math.min(320,Math.round(sw));c.width=W;c.height=Math.round(W*sh/sw);x.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);}
+  return c.toDataURL('image/jpeg',0.6);}
+function tick(){
+  clearTimeout(timer);$('rNext').textContent='읽는 중…';
+  measure().then(function(r){
+    if(r.num!==null)last=r.num;
+    $('rVal').innerHTML=(r.num===null?'못 읽음':r.text+'<small>℃</small>');$('rConf').textContent=(r.conf||0)+'%'+(r.again?' (두 번 확인)':'')+(r.by==='tesseract'?' (보조 읽기)':'');
+    var st=r.num===null?'못읽음':(r.num>S.limit?'높음':'정상');setChip(st);
+    if(st==='높음'){if(!overSince)overSince=Date.now();}else overSince=0;
+    var body={a:'post',dev:S.dev,name:S.name,v:r.num,raw:r.text,conf:r.conf||0,thumb:thumb(),batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
+    return send(body);
+  }).catch(function(e){$('rSrv').textContent='오류 '+(e&&e.message||'');}).then(function(){localAlarm();schedule();});}
+function send(body){return Fz.api(body).then(function(res){
+    if(!res.ok){$('rSrv').textContent=res.err==='key'?'열쇠 오류':'저장 실패';return;}
+    $('rSrv').textContent='저장됨 '+new Date().toTimeString().slice(0,5);
+    if(res.cfg){put('limit',res.cfg.limit);put('minutes',res.cfg.minutes);put('interval',res.cfg.interval);if(res.cfg.name)put('name',res.cfg.name);$('rLim').textContent=S.limit+'℃ 이하 · '+S.minutes+'분';$('rName').textContent=S.name;}
+    if(res.alarm)serverAlarm=true;else serverAlarm=false;
+    if(res.cmd==='now')setTimeout(tick,1500);
+    flush();
+  }).catch(function(){ // 와이파이 끊김: 사진 빼고 모아 뒀다가 다시 보냄
+    body.thumb='';q.push(body);if(q.length>300)q=q.slice(-300);Fz.set('q',q);$('rSrv').textContent='연결 안 됨 · 모아 둔 기록 '+q.length+'건';});}
+var serverAlarm=false;
+function flush(){if(!q.length)return;var b=q.shift();Fz.set('q',q);Fz.api(b).then(function(){if(q.length)setTimeout(flush,800);}).catch(function(){q.unshift(b);Fz.set('q',q);});}
+function setChip(st){var s=Fz.ST[st]||Fz.ST[''];$('rChip').textContent=s.t;$('rChip').style.color=s.c;$('rChip').style.background=s.bg;}
+function localAlarm(){var on=serverAlarm||(overSince&&Date.now()-overSince>=S.minutes*60000);
+  if(on&&Date.now()-alarmAck>30*60000){$('alarm').classList.remove('hide');$('aVal').textContent=(last===null?'--':last)+'℃';$('aTxt').textContent=S.name+' · 기준 '+S.limit+'℃ 넘음';}
+  if(!on)$('alarm').classList.add('hide');}
+$('aOk').onclick=function(){alarmAck=Date.now();$('alarm').classList.add('hide');};
+var nextAt=0;function schedule(){var ms=Math.max(1,S.interval)*60000;nextAt=Date.now()+ms;timer=setTimeout(tick,ms);}
+setInterval(function(){if(nextAt&&!$('s3').classList.contains('hide')){var s=Math.max(0,Math.round((nextAt-Date.now())/1000));if(s>0)$('rNext').textContent=Math.floor(s/60)+'분 '+s%60+'초 뒤';}},1000);
+function wakeOn(){if(!('wakeLock' in navigator)){$('rWake').textContent='지원 안 됨 · 화면 꺼짐 시간을 「안 함」으로';return;}
+  navigator.wakeLock.request('screen').then(function(w){wake=w;$('rWake').innerHTML='<span style="color:#1a7f37">켜짐 ✓</span>';w.addEventListener('release',function(){$('rWake').textContent='풀림';});}).catch(function(){$('rWake').textContent='실패 · 화면을 한 번 눌러 주세요';});}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$('s3').classList.contains('hide')){wakeOn();setTimeout(tick,1500);}});
+function battOn(){if(!navigator.getBattery)return;navigator.getBattery().then(function(b){batt=b;function u(){$('rBat').innerHTML=Math.round(b.level*100)+'% '+(b.charging?'충전 중':'<span style="color:#c62828">충전기 빠짐</span>');}u();b.addEventListener('levelchange',u);b.addEventListener('chargingchange',u);});}
+function photoLabel(){$('photoMode').textContent={roi:'📷 사진: 숫자 칸만',full:'📷 사진: 전체 화면',none:'📷 사진: 저장 안 함'}[S.photo];}
+$('photoMode').onclick=function(){var o=['roi','full','none'];put('photo',o[(o.indexOf(S.photo)+1)%3]);if(S.photo==='full'&&!confirm('전체 화면 사진에는 지나가는 직원이 찍힐 수 있어요. 바꿀까요?'))put('photo','none');photoLabel();};
+$('dimGo').onclick=function(){$('dim').classList.remove('hide');};$('dim').onclick=function(){$('dim').classList.add('hide');};
+$('redo').onclick=function(){clearTimeout(timer);step(2);drawOv();};
+function runStart(){if(!S.roi){alert('숫자 칸을 먼저 그려 주세요');return;}put('running',true);step(3);$('rName').textContent=S.name;$('rLim').textContent=S.limit+'℃ 이하 · '+S.minutes+'분';photoLabel();drawOv();wakeOn();battOn();tick();}
+// 시작 지점
+if(!Fz.demo&&!S.key)step(0);else if(!S.name)step(1);
+else camOn().then(function(){drawOv();if(S.running&&S.roi)runStart();else step(2);}).catch(function(){step(1);});
+window.FzCam={tick:tick,S:S};
+})();
+</script>
+</body></html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>냉동고 지킴이</title>
+<meta name="theme-color" content="#6b4226">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--brown:#6b4226;--brown2:#a0714f;--line:#d9d4ce;--ink:#1f1f1f;--sub:#4b5563;--bg:#f5f4f2}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,'Malgun Gothic',system-ui,sans-serif;font-size:18px;word-break:keep-all;overflow-wrap:break-word}
+header{background:#fff;border-bottom:1px solid var(--line);padding:12px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header h1{font-size:22px;margin:0;color:var(--brown);flex:1;white-space:nowrap}
+header .t{font-size:16px;color:var(--sub);white-space:nowrap}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.btn{min-height:56px;padding:0 20px;border-radius:12px;border:2px solid var(--brown);background:#fff;color:var(--brown);font:700 18px Pretendard,sans-serif;cursor:pointer}
+.btn.main{background:var(--brown);color:#fff}.btn.sm{min-height:54px;font-size:17px;padding:0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;cursor:pointer;position:relative}
+.card .nm{font-size:22px;font-weight:800}
+.card .tp{font-size:86px;font-weight:800;line-height:1.05;letter-spacing:-2px;margin:6px 0 4px;white-space:nowrap}
+.card .tp small{font-size:40px;font-weight:700;margin-left:2px}
+.chip{display:inline-block;font-weight:800;font-size:18px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.meta{color:var(--sub);font-size:17px;margin-top:8px;line-height:1.6}
+.meta b{color:var(--ink)}
+.alarm{border:3px solid #c62828;animation:blink 1.2s infinite}
+@keyframes blink{50%{box-shadow:0 0 0 6px rgba(198,40,40,.18)}}
+.banner{background:#c62828;color:#fff;font-size:22px;font-weight:800;padding:14px 18px;border-radius:14px;margin-bottom:14px;display:none}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.panel h2{font-size:20px;margin:0 0 12px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.big{font-size:110px;font-weight:800;line-height:1;letter-spacing:-3px;white-space:nowrap}
+.big small{font-size:46px}
+canvas#chart{width:100%;height:300px;display:block}
+.ev{border-top:1px solid #eee;padding:10px 0;font-size:17px;line-height:1.5}
+.ev .w{color:var(--sub);white-space:nowrap;margin-right:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.two{grid-template-columns:1fr}.big{font-size:88px}}
+label.f{display:block;font-weight:700;margin:10px 0 6px}
+input.in{width:100%;min-height:56px;font-size:22px;padding:0 14px;border:2px solid var(--line);border-radius:12px;font-family:inherit}
+.photo{width:100%;max-height:240px;object-fit:contain;background:#111;border-radius:12px}
+.muted{color:var(--sub)}
+.hide{display:none!important}
+body.tv header .btn{display:none}body.tv .card .tp{font-size:110px}body.tv .grid{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+</style></head>
+<body>
+<header><h1>❄ 냉동고 지킴이</h1><span class="t" id="upd">불러오는 중</span><button class="btn sm" id="bSound">🔔 소리 켜기</button></header>
+<main>
+  <div class="banner" id="banner"></div>
+
+  <!-- 1. 회사 열쇠 (이 기기에서 한 번만) -->
+  <section id="vKey" class="panel hide">
+    <h2>회사 열쇠를 한 번만 넣어 주세요</h2>
+    <p class="muted">이 기기에 저장되어 다음부터는 묻지 않아요.</p>
+    <input class="in" id="kIn" type="password" autocomplete="off" placeholder="회사 열쇠">
+    <p class="row"><button class="btn main" id="kGo">확인</button><span id="kMsg" class="muted"></span></p>
+  </section>
+
+  <!-- 2. 기기 목록 -->
+  <section id="vList" class="hide"><div class="grid" id="grid"></div>
+    <p class="muted" style="margin-top:14px">카드를 누르면 24시간 그래프·사진·이상 기록을 볼 수 있어요. 공폰 설치는 <a href="cam.html">공폰 화면(설치 모드)</a>에서.</p>
+  </section>
+
+  <!-- 3. 기기 자세히 -->
+  <section id="vDev" class="hide">
+    <p class="row"><button class="btn sm" id="back">← 목록</button><button class="btn sm" id="bNow">📷 지금 다시 읽기</button></p>
+    <div class="panel"><div class="row" style="justify-content:space-between;align-items:flex-end">
+      <div><div id="dName" style="font-size:24px;font-weight:800"></div><div class="big" id="dTemp">--</div></div>
+      <div style="text-align:right"><span class="chip" id="dChip"></span><div class="meta" id="dMeta"></div></div></div></div>
+    <div class="panel"><h2>최근 24시간 <span class="muted" style="font-size:16px;font-weight:500">빨간 점선 = 기준 온도</span></h2><canvas id="chart"></canvas></div>
+    <div class="two">
+      <div class="panel"><h2>마지막 사진 <span class="muted" style="font-size:16px;font-weight:500">숫자 칸만</span></h2><img class="photo" id="dPhoto" alt="마지막 사진"><div class="meta" id="dRaw"></div></div>
+      <div class="panel"><h2>기준 바꾸기</h2>
+        <label class="f">기준 온도(℃, 이보다 높으면 경고)</label><input class="in" id="sLimit" inputmode="decimal">
+        <label class="f">몇 분 계속되면 알릴까요</label><input class="in" id="sMin" inputmode="numeric">
+        <label class="f">몇 분마다 읽을까요</label><input class="in" id="sInt" inputmode="numeric">
+        <p class="row"><button class="btn main" id="sSave">저장</button><span id="sMsg" class="muted"></span></p></div>
+    </div>
+    <div class="panel"><h2>이상 기록 (7일)</h2><div id="dEv"></div></div>
+  </section>
+</main>
+<script src="fz_common.js"></script>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id);},devs=[],cur=null,sound=false,lastAlarm='',tv=/[?&]tv=1/.test(location.search);
+if(tv)document.body.classList.add('tv');
+function show(v){['vKey','vList','vDev'].forEach(function(x){$(x).classList.toggle('hide',x!==v);});}
+function T(v){return v===null||v===undefined||v===''?'--':(Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'')}
+function stOf(d){return Fz.ST[d.st]||Fz.ST['']}
+function start(){ if(!Fz.demo&&!Fz.get('key')){show('vKey');return;} show(cur?'vDev':'vList'); refresh(); setInterval(refresh,60000); }
+$('kGo').onclick=function(){var k=$('kIn').value.trim();if(k.length<8){$('kMsg').textContent='열쇠가 너무 짧아요';return;}Fz.set('key',k);$('kMsg').textContent='확인 중…';
+  Fz.api({a:'list'}).then(function(r){if(!r.ok){Fz.set('key','');$('kMsg').textContent='열쇠가 맞지 않아요';return;}start();}).catch(function(){$('kMsg').textContent='인터넷 연결을 확인해 주세요';});};
+$('bSound').onclick=function(){sound=!sound;this.textContent=sound?'🔔 소리 켜짐':'🔔 소리 켜기';if(sound)beep(1);};
+function beep(n){try{var a=new (window.AudioContext||window.webkitAudioContext)();for(var i=0;i<n;i++){var o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.value=.25;o.start(a.currentTime+i*.5);o.stop(a.currentTime+i*.5+.3);}}catch(e){}}
+function refresh(){
+  Fz.api({a:'list'}).then(function(r){
+    if(!r.ok){if(r.err==='key'){Fz.set('key','');show('vKey');}return;}
+    devs=r.devs||[];$('upd').textContent=new Date().toTimeString().slice(0,5)+' 갱신';
+    var bad=devs.filter(function(d){return d.alarm||d.st==='끊김'||d.noread;});
+    $('banner').style.display=bad.length?'block':'none';
+    $('banner').textContent=bad.map(function(d){return d.alarm?'🚨 '+d.name+' '+T(d.v)+'℃ 기준 넘음 '+d.overMin+'분':d.st==='끊김'?'📵 '+d.name+' 공폰 신호 끊김':'⚠ '+d.name+' 숫자 못 읽음';}).join('   ');
+    var key=bad.map(function(d){return d.id+d.st}).join();if(sound&&bad.length&&key!==lastAlarm)beep(3);lastAlarm=key;
+    drawList(); if(cur)drawDev();
+  }).catch(function(){$('upd').textContent='연결 안 됨 · 다시 시도 중';});
+}
+function drawList(){
+  $('grid').innerHTML=devs.length?devs.map(function(d,i){var s=stOf(d);
+    return '<div class="card'+(d.alarm?' alarm':'')+'" data-i="'+i+'"><div class="row" style="justify-content:space-between"><span class="nm">'+esc(d.name)+'</span><span class="chip" style="color:'+s.c+';background:'+s.bg+'">'+s.t+'</span></div>'+
+    '<div class="tp" style="color:'+(d.st==='높음'?'#c62828':d.st==='끊김'?'#6b7280':'#1f1f1f')+'">'+T(d.v)+'<small>℃</small></div>'+
+    '<div class="meta">기준 <b>'+T(d.limit)+'℃</b> 이하 · 읽은 때 <b>'+Fz.ago(d.vt)+'</b><br>공폰 '+(d.batt!=null?'배터리 <b>'+d.batt+'%</b>'+(d.chg?' 충전 중':' <b style="color:#c62828">충전 안 됨</b>'):'')+' · 신호 '+Fz.ago(d.seen)+'</div></div>';}).join('')
+    :'<div class="panel">아직 연결된 공폰이 없어요. 공폰에서 <a href="cam.html">설치 모드</a>를 열어 주세요.</div>';
+  [].forEach.call(document.querySelectorAll('.card'),function(c){c.onclick=function(){if(tv)return;cur=devs[+c.dataset.i].id;show('vDev');drawDev(true);};});
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+$('back').onclick=function(){cur=null;show('vList');};
+$('bNow').onclick=function(){Fz.api({a:'cmd',dev:cur,cmd:'now'}).then(function(){$('bNow').textContent='📷 요청함 (1분 안에)';setTimeout(function(){$('bNow').textContent='📷 지금 다시 읽기';},60000);});};
+function drawDev(first){
+  var d=devs.filter(function(x){return x.id===cur;})[0];if(!d)return;var s=stOf(d);
+  $('dName').textContent=d.name;$('dTemp').innerHTML=T(d.v)+'<small>℃</small>';$('dTemp').style.color=d.st==='높음'?'#c62828':'#1f1f1f';
+  $('dChip').textContent=s.t;$('dChip').style.color=s.c;$('dChip').style.background=s.bg;
+  $('dMeta').innerHTML='기준 <b>'+T(d.limit)+'℃</b> · '+d.minutes+'분 계속되면 알림<br>읽은 때 '+Fz.ago(d.vt)+' · 믿음도 '+(d.conf||0)+'%<br>배터리 '+(d.batt!=null?d.batt+'%':'-')+(d.chg?' 충전 중':'');
+  if(first){$('sLimit').value=d.limit;$('sMin').value=d.minutes;$('sInt').value=d.interval;$('sMsg').textContent='';}
+  Fz.api({a:'series',dev:cur,hours:24}).then(function(r){if(r.ok)chart(r.pts||[],d.limit);});
+  Fz.api({a:'thumb',dev:cur}).then(function(r){if(r.ok&&r.img){$('dPhoto').src=r.img.indexOf('data:')===0?r.img:'data:image/jpeg;base64,'+r.img;}});
+  $('dRaw').textContent='읽은 글자 「'+(d.raw||'-')+'」';
+  Fz.api({a:'events',days:7}).then(function(r){var ev=(r.evs||[]).filter(function(e){return !e.dev||e.dev===cur||e.name===d.name;});
+    $('dEv').innerHTML=ev.length?ev.slice(0,40).map(function(e){return '<div class="ev"><span class="w">'+esc(String(e.t).slice(5,16))+'</span>'+esc(e.text)+(e.tg&&e.tg!=='보냄'?' <span class="muted">(알림 '+esc(e.tg)+')</span>':'')+'</div>';}).join(''):'<div class="muted">이상 기록이 없어요.</div>';});
+}
+$('sSave').onclick=function(){Fz.api({a:'setdev',dev:cur,limit:+$('sLimit').value,minutes:+$('sMin').value,interval:+$('sInt').value}).then(function(r){$('sMsg').textContent=r.ok?'저장했어요 (공폰에 1분 안에 반영)':'저장 실패';refresh();});};
+function chart(pts,limit){
+  var c=$('chart'),dpr=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;var x=c.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,W,H);
+  var vs=pts.filter(function(p){return p[1]!==null;}).map(function(p){return p[1];}).concat([limit]);if(!vs.length)return;
+  var lo=Math.floor(Math.min.apply(0,vs)-1),hi=Math.ceil(Math.max.apply(0,vs)+1),now=Date.now(),t0=now-24*3600000,L=52,R=10,Tp=10,B=34;
+  function X(t){return L+(t-t0)/(now-t0)*(W-L-R);}function Y(v){return Tp+(hi-v)/(hi-lo)*(H-Tp-B);}
+  x.font='15px Pretendard,sans-serif';x.fillStyle='#4b5563';x.strokeStyle='#e5e7eb';x.lineWidth=1;
+  var step=Math.max(1,Math.ceil((hi-lo)/6));for(var v=Math.ceil(lo);v<=hi;v+=step){x.beginPath();x.moveTo(L,Y(v));x.lineTo(W-R,Y(v));x.stroke();x.fillText(v+'℃',4,Y(v)+5);}
+  for(var h=0;h<=24;h+=6){var t=t0+h*3600000,dd=new Date(t);x.fillText((dd.getHours()<10?'0':'')+dd.getHours()+':00',Math.min(W-50,X(t)-18),H-10);}
+  x.strokeStyle='#c62828';x.setLineDash([8,6]);x.lineWidth=2;x.beginPath();x.moveTo(L,Y(limit));x.lineTo(W-R,Y(limit));x.stroke();x.setLineDash([]);
+  x.fillStyle='rgba(198,40,40,.06)';x.fillRect(L,Tp,W-L-R,Y(limit)-Tp);
+  x.strokeStyle='#6b4226';x.lineWidth=2.5;x.beginPath();var pen=false,prev=0;
+  pts.forEach(function(p){if(p[1]===null||p[0]-prev>20*60000){pen=false;}if(p[1]!==null){if(!pen){x.moveTo(X(p[0]),Y(p[1]));pen=true;}else x.lineTo(X(p[0]),Y(p[1]));prev=p[0];}});x.stroke();
+  pts.forEach(function(p){if(p[1]!==null&&p[1]>limit){x.fillStyle='#c62828';x.beginPath();x.arc(X(p[0]),Y(p[1]),3,0,7);x.fill();}});
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+start();
+})();
+</script>
+</body></html>
