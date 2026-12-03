@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v144"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-03 15:15 v144 직함 변경 반영(서재우 부장·이정현 차장·김명우 과장·박태일 기술상무)">
+<meta name="dash-ver" content="v145"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-03 15:25 v145 박태일 상무님 호칭 되돌림(상무→상무)">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -2330,7 +2330,7 @@ function fitTplUndo(k){if(!k)return;const fr=k.querySelector(':scope>.frows');if
   FIT_SNAP=null;document.body.classList.remove('ftpl');}
 const FIT_ROWS=[
   {t:'재고',c:'var(--blue)',items:[['.c4',4,6],['.kpi[data-open=stock]',1,3],['.kpi[data-open=fneed]',1,3]]},
-  {t:'생산 주문',c:'#16a34a',items:[['.kpi.ordw',6]]}, /* 2026-11-20 조조: 박태일 기술상무님 「생산 주문표」를 재고 바로 아래로 */
+  {t:'생산 주문',c:'#16a34a',items:[['.kpi.ordw',6]]}, /* 2026-11-20 조조: 박태일 상무님 「생산 주문표」를 재고 바로 아래로 */
   {t:'원료·할 일',c:'var(--green)',items:[['.kpi.sm[data-open=fraw]',1,2],['.kpi.todow[data-open=fraw]',2,4],['.kpi.todow[data-open=ftodo]',3,6]]}, /* 2026-11-21 조조: 생산 계획·이번 주 생산 뺌 → 원료 남은 기간 2칸 + 원료 발주 일정 4칸으로 줄을 채움 */
   /* 2026-11-22 조조: 출고·품질 3칸(오늘 출고·이카운트 경고·재고 이상) 뺌 → 남은 「오늘 할 일」은 위 원료 줄로 옮겨 한 줄을 줄이고 그 자리를 K-HACCP 월 달력에 씀 */
   ]; /* 2026-11-20 조조: 「알림·참고」 줄은 뺌(사용자 요청) */
@@ -2679,7 +2679,7 @@ function cdApply(h,build){const t=document.createElement('template');t.innerHTML
   const d=document.createElement('div');d.append(r);return d.innerHTML;}
 
 // ===== 2026-11-20 조조: ① 「알림·참고」 칸(회사메일·오늘 자동 알림·사무실 PC 프로그램 2칸·이번 주 매출·4~10월 대조 분석)을 화면에서 뺌 (사용자 요청). 만드는 코드는 남겨 둠 — 다시 보이려면 dashOff에서 지우면 됨
-// ② 박태일 기술상무님 요청(11/18) 「생산 주문표」: 생산실 9개 제품 주문을 출고일 × 제품 박스 수로. 자료 = D.factory.orders9 (~/.aside/u/0/dashboard/orders9_build.js, factory_build 07:50/17:50). 단가·금액 없음 → 직원용 화면에도 보임
+// ② 박태일 상무님 요청(11/18) 「생산 주문표」: 생산실 9개 제품 주문을 출고일 × 제품 박스 수로. 자료 = D.factory.orders9 (~/.aside/u/0/dashboard/orders9_build.js, factory_build 07:50/17:50). 단가·금액 없음 → 직원용 화면에도 보임
 function dashOff(id){return id==='mail'||id==='sched'||id==='fsales'||id==='fana'||/^pcmon:/.test(id)||id==='plan'||id==='fprod'||id==='delivery'||id==='audit'||id==='fstock';} /* 2026-11-22 조조: 「출고·품질」 줄 오늘 출고·이카운트 경고·재고 이상 뺌(K-HACCP 월 달력 자리) */ /* 2026-11-21 조조: 「생산·원료」 줄의 「생산 계획」·「이번 주 생산」 칸 뺌(사용자 요청). 만드는 코드·상세 창은 남겨 둠 — 다시 보이려면 여기서 지우면 됨 */
 const ORD_W=['일','월','화','수','목','금','토'];
 function ordDay(d){const x=new Date(d+'T00:00:00+09:00');return (x.getMonth()+1)+'/'+x.getDate()+' ('+ORD_W[x.getDay()]+')';}
@@ -2707,7 +2707,7 @@ function pFord(){const f=F_();const o=f&&f.orders9;if(!o||!o.ok)return {s:'',h:e
   if((o.missing||[]).length)h+='<div class="note amb">'+esc(o.missing.join('·'))+'은 이카운트 판매 품목에서 찾지 못했어요. 품목 이름을 알려 주시면 표에 넣을게요.</div>';
   return {s:'이카운트 판매 전표 · '+esc(o.snap||''),h};}
 PANELS.ford=['생산 주문표 · 생산실 9개 제품',pFord,'ecount'];
-kpiLayout=(orig=>function(){const h=orig();try{return h+'<div class="grp">생산 주문 · 생산실 9개 제품 (박태일 기술상무님 요청)</div>'+ordWide();}catch(err){return h;}})(kpiLayout);
+kpiLayout=(orig=>function(){const h=orig();try{return h+'<div class="grp">생산 주문 · 생산실 9개 제품 (박태일 상무님 요청)</div>'+ordWide();}catch(err){return h;}})(kpiLayout);
 kpiLayout=(orig=>function(){const h=orig();try{return cdApply(h,true);}catch(err){try{console.warn('cards',err);}catch(_){}return h;}})(kpiLayout);
 pcPaint=function(){const el=document.getElementById('pcw');if(el){let h=pcPair();try{h=cdApply(h,false);}catch(_){}el.outerHTML=h;}if(openKind==='pcmon')fillPanel('pcmon');};
 render=(orig=>function(){orig();try{if(STAFF||!CD.hide.size)return;const b=document.querySelector('#main .bar');if(b&&!b.querySelector('.cdHid')){const x=document.createElement('button');x.className='cdHid';x.setAttribute('data-open','cards');x.textContent='빠진 칸 '+CD.hide.size+'개 · 칸 고르기';const sp=b.querySelector('.sp');if(sp)sp.after(x);else b.append(x);}}catch(_){}})(render);
