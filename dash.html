@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v147"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-04 14:21 v147 아이패드 머리 한 줄 압축">
+<meta name="dash-ver" content="v148"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-04 14:27 v148 아이패드 머리 한 줄 압축(인쇄 예약 버튼 2줄)">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -1418,6 +1418,7 @@ globalThis.installSheets=function(api){
  html body header .dash-top .tools>*{flex:0 0 auto!important}
  html body header .dash-top .tools .ib{width:auto!important;min-width:52px!important;height:50px!important;flex-direction:column!important;justify-content:center!important;gap:1px!important;padding:2px 6px!important;font-size:12.5px!important;line-height:1.15!important}
  html body header .dash-top .tools .ib svg{width:20px!important;height:20px!important}
+ html body header .dash-top .tools #apLaunch.ap-launch{font-size:12.5px!important;padding:2px 6px!important;max-width:96px!important}
  html body header .dash-top .tools .ap-launch{height:50px!important;min-height:0!important;max-width:76px!important;padding:2px 6px!important;font-size:12.5px!important;line-height:1.15!important;white-space:normal!important}
  html body header .dash-top #sheetBar{grid-column:1/-1!important;grid-row:2!important;flex-wrap:nowrap!important;overflow-x:auto;margin:0!important;gap:8px!important}
  html body header .dash-top #sheetBar button{min-height:46px!important;padding:0 14px!important;font-size:17px!important}
