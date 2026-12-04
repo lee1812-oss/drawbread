@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="stock-ver" content="v010">
-<meta name="stock-build" content="2026-12-04 10:33 v010 냉동·냉장·실온 나눠 보기">
+<meta name="stock-ver" content="v011">
+<meta name="stock-build" content="2026-12-04 10:42 v011 게랑드소금·꽃소금·탈지분유·연유 실온 확정">
 <title>오늘의 재고 현황 · 빵을그리다</title>
 <meta name="theme-color" content="#FFFFFF">
 <style>
@@ -97,8 +97,9 @@ const $=s=>document.querySelector(s);
 const DEF_F='YQCKYNRdM9aUwBoRco-wVsZbrPqpNrcE_spfdCqlD0w'; /* 업무 대시보드 직원용 공장 화면과 같은 열쇠(대시보드 dash.html에도 들어 있음) */
 const LIVE='https://lee1812-oss.github.io/wonryo/data.json'; /* 이카운트 전산 재고, 사무실 PC가 5분마다 갱신 */
 const DOW=['일','월','화','수','목','금','토'];
+/* 2026-12-04 v011: 게랑드 소금·꽃소금·탈지분유·연유는 사용자 확인(12/04 10:39) 실온 확정 */
 /* 2026-12-04 v010 보관 구분: 품목코드 → 냉동/냉장/실온 (끝 ? = 이카운트 매입 품목명에 보관 표시가 없어 실온으로 묶은 품목, 확인 필요). 자료에 it.k가 있으면 그것을 먼저 씀. 목록에 없는 품목은 「보관 구분 없음」 묶음 */
-const KEEP={"LH25_1":"냉동","LH26_0":"냉동","CH.123_0":"냉동","CH.05_0":"냉동","CH.G02-1_0":"냉동","SC02_0":"냉동","DSS10_0":"냉동","LH.1_0":"냉장","CH.08_0":"냉장","IC01_0":"냉장","CH.000_0":"실온","CH.A10_0":"실온","CH.139_0":"실온","CH.B01_0":"실온","CH.B21_0":"실온","CH.B23_0":"실온","CH.138_0":"실온","CH.A06_0":"실온","CH.B22_0":"실온","CH.A12_0":"실온","CH.A01_0":"실온","CH.1225_0":"실온","CH.247_0":"실온","CH.202_0":"실온","CH.07_0":"실온","CH.30_0":"실온","CH.27_0":"실온","LH.2_0":"실온","BK_01":"실온?","CH.01_0":"실온?","LH.5_0":"실온?","CH.95_0":"실온?","CH.25_1":"실온?","CH.28_0":"실온?","CH.A13_0":"실온?","CH.B2_01":"실온?","CP_01_0":"실온?","GFS09_0":"실온?","GNFS69_0":"실온?","MS24_0":"실온?"};
+const KEEP={"LH25_1":"냉동","LH26_0":"냉동","CH.123_0":"냉동","CH.05_0":"냉동","CH.G02-1_0":"냉동","SC02_0":"냉동","DSS10_0":"냉동","LH.1_0":"냉장","CH.08_0":"냉장","IC01_0":"냉장","CH.000_0":"실온","CH.A10_0":"실온","CH.139_0":"실온","CH.B01_0":"실온","CH.B21_0":"실온","CH.B23_0":"실온","CH.138_0":"실온","CH.A06_0":"실온","CH.B22_0":"실온","CH.A12_0":"실온","CH.A01_0":"실온","CH.1225_0":"실온","CH.247_0":"실온","CH.202_0":"실온","CH.07_0":"실온","CH.30_0":"실온","CH.27_0":"실온","LH.2_0":"실온","BK_01":"실온","CH.01_0":"실온","LH.5_0":"실온","CH.95_0":"실온?","CH.25_1":"실온?","CH.28_0":"실온?","CH.A13_0":"실온?","CH.B2_01":"실온","CP_01_0":"실온?","GFS09_0":"실온?","GNFS69_0":"실온?","MS24_0":"실온?"};
 const KORD=[['냉동','kf','냉동 보관'],['냉장','kc','냉장 보관'],['실온','kr','실온 보관'],['','ku','보관 구분 없음']];
 function kOf(it){if(it.k)return {k:it.k,q:!!it.kNone};const v=KEEP[it.code];if(!v)return {k:'',q:true};return {k:v.replace('?',''),q:v.slice(-1)==='?'};}
 const VER=($('meta[name="stock-ver"]')||{}).content||'',BUILD=($('meta[name="stock-build"]')||{}).content||'';
