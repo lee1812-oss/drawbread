@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="stock-ver" content="v013">
-<meta name="stock-build" content="2026-12-04 13:30 v013 냉장 카드 초록 배경">
+<meta name="stock-ver" content="v014">
+<meta name="stock-build" content="2026-12-04 13:35 v014 사용카드 QR로 품목 바로 열기">
 <title>오늘의 재고 현황 · 빵을그리다</title>
 <meta name="theme-color" content="#FFFFFF">
 <style>
@@ -84,6 +84,9 @@ table.lg tr.mh td{background:#f3f4f6;font-weight:800;font-size:16px;color:#11182
 @media(max-width:640px){#top{grid-template-columns:1fr;padding:8px 10px;gap:8px}.brand img{width:46px;height:46px}.bm>div{font-size:13px}.bm .co{font-size:13.5px}.bm .ver{font-size:12.5px}.bm h1{font-size:24px}#sum{grid-row:3;grid-template-columns:repeat(3,1fr)}.sortbox{grid-row:4;flex-direction:row;align-items:center;gap:8px}.bm .hint{white-space:normal}.st{min-height:54px}.st b{font-size:24px}.clock{grid-row:2;text-align:left;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}.clock .t{font-size:22px}.clock .s{font-size:13.5px}
  #grid{padding:8px 10px 14px;gap:8px}#grid .cg,#grid:not(.fit) .cg{grid-template-columns:minmax(0,1fr)}.sh .x{display:none}.card{min-height:132px;padding:8px 9px}.card .nm{font-size:18px}.card .q{font-size:28px}
  #bar{padding:8px 10px 0}#bar .note{margin-left:0;width:100%}.big3 b{font-size:23px}#pn .ph h2{font-size:23px}table.lg{font-size:15px}.hide-m{display:none}}
+</style><style>/* 2026-12-04 v014: 휴대폰(사용카드 QR)에서 수불부 표가 옆으로 넘치지 않게, 내용은 구분 아래 작은 글씨로 */
+.m2,.m2h{display:none}
+@media (max-width:640px){table.lg{font-size:14.5px}table.lg th{font-size:13.5px;padding:7px 3px}table.lg td{padding:7px 3px}.m2{display:block;font-size:13px;color:#374151;margin-top:3px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}.m2h{display:inline}table.lg td.r{white-space:nowrap}table.lg td.num:first-child{white-space:nowrap}table.lg tr.mh td{font-size:14.5px}}
 </style></head><body>
 <header id="top">
  <div class="brand"><img src="brand_logo.png" alt="빵을그리다 로고"><div class="bm"><div><span class="co">빵을그리다 주식회사</span><span class="ver" id="ver"></span></div><h1>오늘의 재고 현황</h1><div class="hint">카드를 누르면 입고 · 출고 · 재고 내역</div></div></div>
@@ -193,11 +196,11 @@ function detail(code,keep){
  h+='<div class="kinds">'+kinds.map(k=>{const n=k==='all'?it.lines.length:it.lines.filter(l=>l.k===k).length;return n||k==='all'?'<button class="chip" data-k="'+k+'" aria-pressed="'+(KF===k)+'">'+(k==='all'?'전체':k)+' '+n+'</button>':'';}).join('')+'</div>';
  const lines=it.lines.filter(l=>KF==='all'||l.k===KF).slice().reverse();
  if(!lines.length)h+='<div class="empty" style="font-size:19px;padding:30px">내역이 없습니다</div>';
- else{h+='<table class="lg"><thead><tr><th>날짜</th><th>구분</th><th>내용</th><th>입고(g)</th><th>출고(g)</th><th>재고(g)</th></tr></thead><tbody>';
+ else{h+='<table class="lg"><thead><tr><th>날짜</th><th>구분<span class="m2h"> · 내용</span></th><th class="hide-m">내용</th><th>입고(g)</th><th>출고(g)</th><th>재고(g)</th></tr></thead><tbody>';
   let cm='';const ms={};for(const l of it.lines){const m=l.d.slice(0,7);ms[m]=ms[m]||{i:0,o:0,b:0};ms[m].i+=l.i;ms[m].o+=l.o;ms[m].b=l.b;}
   for(const l of lines){const m=l.d.slice(0,7);if(m!==cm){cm=m;const s=ms[m];h+='<tr class="mh"><td colspan="6">'+(+m.slice(0,4))+'년 '+(+m.slice(5))+'월 · 입고 <span class="num">'+kgS(s.i)+'</span> · 출고 <span class="num">'+kgS(s.o)+'</span> · 월말 재고 <span class="num">'+kgS(s.b)+'</span></td></tr>';}
    const memo=[l.w&&l.w!=='빵을그리다'?l.w:'',l.m].filter(Boolean).join(' · ');
-   h+='<tr><td class="num">'+md(l.d)+'</td><td><span class="k '+(KC[l.k]||'etc')+'">'+esc(l.k)+'</span></td><td class="memo">'+esc(memo||'-')+'</td><td class="r num">'+(l.i?'<span class="pin">+'+fg(l.i)+'</span>':'')+'</td><td class="r num">'+(l.o?'<span class="pout">−'+fg(l.o)+'</span>':'')+'</td><td class="r num"><b>'+fg(l.b)+'</b></td></tr>';}
+   h+='<tr><td class="num">'+md(l.d)+'</td><td><span class="k '+(KC[l.k]||'etc')+'">'+esc(l.k)+'</span>'+(memo?'<div class="m2">'+esc(memo)+'</div>':'')+'</td><td class="memo hide-m">'+esc(memo||'-')+'</td><td class="r num">'+(l.i?'<span class="pin">+'+fg(l.i)+'</span>':'')+'</td><td class="r num">'+(l.o?'<span class="pout">−'+fg(l.o)+'</span>':'')+'</td><td class="r num"><b>'+fg(l.b)+'</b></td></tr>';}
   h+='</tbody></table>';}
  h+='<div class="src">이카운트 재고 I → 출력물 → 재고현황(양식 「'+esc(D.form)+'」)에서 품목을 눌렀을 때 나오는 재고수불부와 같은 내용입니다. 기간 2026/08/01부터, 조정의 마이너스 출고는 입고로 바꿔 보여 줍니다. 이 화면은 보기 전용이며 이카운트에는 아무것도 쓰지 않습니다.</div>';
  $('#pb').innerHTML=h;if(!keep)$('#pb').scrollTop=0;$('#ov').classList.add('show');$('#pn').classList.add('show');$('#pn').setAttribute('aria-hidden','false');}
@@ -220,7 +223,11 @@ async function loadData(){let fk=DEF_F;try{fk=localStorage.getItem('dash_fkey_v1
   D=d;try{localStorage.setItem('stock4_cache',JSON.stringify(D));}catch(_){}}
  catch(err){if(!D){try{D=JSON.parse(localStorage.getItem('stock4_cache')||'null');}catch(_){}}if(!D)$('#grid').innerHTML='<div class="empty">재고 자료를 열지 못했습니다 ('+esc(err.message||err)+')<br>잠시 뒤 다시 확인합니다</div>';}}
 let imgAt=0;async function loadImg(){if(Object.keys(IMG).length&&Date.now()-imgAt<3600e3)return;imgAt=Date.now();try{const c=localStorage.getItem('stock4_img');if(c){const j=JSON.parse(c);if(j.v>=2)IMG=j.img||{};}}catch(_){}try{const r=await fetch('stock_img.json?t='+Math.floor(Date.now()/3600e3),{cache:'no-store'});if(r.ok){const j=await r.json();IMG=j.img||{};try{localStorage.setItem('stock4_img',JSON.stringify(j));}catch(_){}}}catch(_){}}
-async function all(){await Promise.all([loadLive(),loadData(),loadImg()]);render();tick();}
+/* 2026-12-04 v014: 원료 사용카드 QR(stock.html?c=품목코드)로 열면 그 품목의 재고수불부(입고·출고·재고) 창을 바로 엽니다 */
+let QR0='';try{QR0=(new URLSearchParams(location.search).get('c')||'').trim();}catch(_){}
+function qrOpen(){if(!QR0||!D)return;const c=QR0;QR0='';if(D.items.some(x=>x.code===c)){detail(c);return;}
+ OPEN=null;$('#pt').textContent='아직 재고 내역이 없는 품목';$('#ps').textContent='QR 품목코드 '+c;$('#pb').innerHTML='<div class="empty" style="font-size:19px;padding:30px;line-height:1.6">이 품목('+esc(c)+')은 이카운트 재고현황 양식 「금주의 재고현황_오승태」에 들어 있지 않아<br>아직 입고·출고·재고를 보여 드릴 수 없습니다.<br>양식에 품목을 넣으면 다음 갱신부터 보입니다.</div>';$('#ov').classList.add('show');$('#pn').classList.add('show');$('#pn').setAttribute('aria-hidden','false');}
+async function all(){await Promise.all([loadLive(),loadData(),loadImg()]);render();tick();qrOpen();}
 /* 새 판이 올라오면 스스로 새로고침 (상세 창이 열려 있으면 닫힌 뒤) */
 async function verCheck(){try{const r=await fetch('stock.html?vc='+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=((await r.text()).match(/name="stock-build" content="([^"]+)"/)||[])[1];if(b&&BUILD&&b!==BUILD&&!OPEN)location.reload();}catch(_){}}
 all();setInterval(tick,15000);setInterval(all,5*60e3);setInterval(verCheck,10*60e3);
