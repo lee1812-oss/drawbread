@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="stock-ver" content="v015">
-<meta name="stock-build" content="2026-12-04 13:49 v015 줄바꿈 다듬기">
+<meta name="stock-ver" content="v016">
+<meta name="stock-build" content="2026-12-04 14:05 v016 휴대폰 상단 줄임">
 <title>오늘의 재고 현황 · 빵을그리다</title>
 <meta name="theme-color" content="#FFFFFF">
 <style>
@@ -114,6 +114,28 @@ table.lg tr.mh td{line-height:1.5}
  table.lg td.m2c{line-height:1.35}
  table.lg td:first-child{font-size:13.5px}
  .m2{font-size:13.5px}
+}
+</style><style>/* 2026-12-04 v016: 휴대폰 상단을 3줄로 줄여 품목 칸을 넓게 (1줄 회사·제목 | 시각, 2줄 상태 5칸 한 줄, 3줄 갱신 시각 | 보는 순서) */
+@media (max-width:640px){
+ #top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand ck" "sum sum" "ts1 sort" "ts2 sort";gap:4px 8px;padding:6px 10px 6px;align-items:center}
+ .brand{grid-area:brand;gap:8px}
+ .brand img{width:38px;height:38px}
+ .bm>div{line-height:1.2}
+ .bm .co{display:none}
+ .bm .ver{font-size:12.5px;margin-left:0;white-space:nowrap}
+ .bm h1{font-size:21px;margin-top:1px}
+ .bm .hint{display:none}
+ .clock{display:contents}
+ #ck{grid-area:ck;font-size:22px;align-self:center;text-align:right}
+ #ts1{grid-area:ts1;font-size:12.5px;align-self:end;line-height:1.25;white-space:nowrap}
+ #ts2{grid-area:ts2;font-size:12.5px;align-self:start;line-height:1.25;white-space:nowrap}
+ #sum{grid-area:sum;grid-row:auto;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:2px 0}
+ #sum .st{min-height:54px;padding:3px 2px;border-radius:12px}
+ #sum .st b{font-size:21px}
+ #sum .st span{font-size:12.5px}
+ .sortbox{grid-area:sort;grid-row:auto;flex-direction:row;align-items:center;gap:6px}
+ .sortbox label{font-size:12.5px;white-space:nowrap}
+ .sortbox select{min-height:46px;font-size:15.5px;padding:0 6px;border-radius:10px}
 }
 </style></head><body>
 <header id="top">
