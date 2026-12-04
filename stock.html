@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="stock-ver" content="v018">
-<meta name="stock-build" content="2026-12-04 14:44 v018 실중량 = 원료수불부 제품규격">
+<meta name="stock-ver" content="v019">
+<meta name="stock-build" content="2026-12-04 17:27 v019 상세 창 숫자 칸 색·아이콘">
 <title>오늘의 재고 현황 · 빵을그리다</title>
 <meta name="theme-color" content="#FFFFFF">
 <style>
@@ -111,6 +111,30 @@ table.lg tr.mh td{background:#f3f4f6;font-weight:800;font-size:16px;color:#11182
  #sum{grid-row:3!important}.tsl{white-space:normal}
 }
 @media(max-width:640px){.st{flex-direction:column!important;gap:0}.st b{font-size:22px!important}}
+
+/* 2026-12-04 v019: 상세 창 숫자 칸 색 (의미 색 연한 바탕 + 진한 왼쪽 띠 + 선 아이콘) */
+.kx{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kc{position:relative;border-radius:14px;border:1.5px solid;border-left-width:8px;padding:10px 14px 12px;min-width:0}
+.kc .kh{display:flex;align-items:center;gap:7px;font-size:16px;font-weight:800;line-height:1.2;flex-wrap:wrap}
+.kc .kh svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.kc .kh em{font-style:normal;font-size:13.5px;font-weight:700;opacity:.85}
+.kc>b,.kc .spi>b{display:block;font-size:34px;font-weight:900;line-height:1.1;margin-top:4px;letter-spacing:-.5px}
+.kc b small{font-size:.55em;font-weight:800;margin-left:2px;letter-spacing:0}
+.kc.now{grid-column:1/-1;background:#eef2ff;border-color:#c7d2fe;border-left-color:#1e3a8a;color:#1e3a8a;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.kc.now>b{font-size:46px;color:#0f172a;margin:0}.kc.now.neg>b{color:#b91c1c}
+.kc.now .lab{font-size:15.5px;padding:3px 10px;border:1.5px solid currentColor}
+.kc.in{background:#ecfdf5;border-color:#bbf7d0;border-left-color:#15803d;color:#166534}.kc.in>b{color:#15803d}
+.kc.out{background:#fff7ed;border-color:#fed7aa;border-left-color:#c2410c;color:#9a3412}.kc.out>b{color:#9a3412}
+.kc.spg{grid-column:1/-1;background:#f1f5f9;border-color:#cbd5e1;border-left-color:#475569;color:#334155;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0}
+.kc.spg .spi{padding:10px 14px 12px;min-width:0}.kc.spg .spi+.spi{border-left:1.5px dashed #cbd5e1}
+.kc.spg .spi>b{font-size:30px;color:#0f172a}.kc.spg .spi>small{display:block;font-size:13.5px;font-weight:600;color:#475569;margin-top:3px;line-height:1.35}
+.kc.spg.wv{background:#fff7ed;border-color:#fdba74;border-left-color:#c2410c;color:#9a3412}
+.ichs{display:flex;flex-wrap:wrap;gap:6px 8px;margin:12px 0 2px}
+.ich{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:4px 12px;border-radius:999px;background:#f3f4f6;border:1.5px solid #e5e7eb;font-size:15.5px;font-weight:700;color:#1f2937;white-space:nowrap}
+.ich b{font-weight:900;color:#0f172a}.ich i{font-style:normal;font-size:13px;color:#4b5563;font-weight:600}
+.ich svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ich.d.g{background:#dcfce7;border-color:#86efac;color:#166534}.ich.d.o{background:#ffedd5;border-color:#fdba74;color:#9a3412}.ich.d.r{background:#fee2e2;border-color:#fca5a5;color:#991b1b}.ich.d.n{background:#e5e7eb;border-color:#d1d5db;color:#374151}.ich.d b{color:inherit}
+@media(max-width:640px){.kc{padding:8px 11px 10px;border-left-width:7px}.kc>b,.kc .spi>b{font-size:29px}.kc.now>b{font-size:40px}.kc.spg .spi{padding:8px 11px 10px}.kc.spg .spi>b{font-size:25px}.kc .kh{font-size:15px}.ich{font-size:15px;white-space:normal}}
 </style><style>/* 2026-12-04 v014: 휴대폰(사용카드 QR)에서 수불부 표가 옆으로 넘치지 않게, 내용은 구분 아래 작은 글씨로 */
 .m2,.m2h{display:none}
 @media (max-width:640px){table.lg{font-size:14.5px}table.lg th{font-size:13.5px;padding:7px 3px}table.lg td{padding:7px 3px}.m2{display:block;font-size:13px;color:#374151;margin-top:3px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}.m2h{display:inline}table.lg td.r{white-space:nowrap}table.lg td.num:first-child{white-space:nowrap}table.lg tr.mh td{font-size:14.5px}}
@@ -275,9 +299,24 @@ function detail(code,keep){
  $('#pt').innerHTML=(IMG[it.code]?'<img src="'+IMG[it.code]+'" alt="" style="width:84px;height:84px;object-fit:contain;border:1px solid #e5e7eb;border-radius:12px;vertical-align:middle;margin-right:12px;background:#fff">':'')+'<span class="ptn"><span class="nw">'+esc(nmMain(it.nm))+'</span>'+(nmSub(it.nm)?'<small>'+esc(nmSub(it.nm))+'</small>':'')+'</span>';
  $('#ps').innerHTML=J(['gg'+esc(it.gg),'품목코드 '+esc(it.code),'매입처 '+esc(it.sup||'-')]);
  const mon=ymd(kst()).slice(0,7);let mi=0,mo=0;for(const l of it.lines)if(l.d.slice(0,7)===mon){mi+=l.i;mo+=l.o;}
- let h='<div class="big3"><div><span class="nw">지금 재고</span><b class="num" style="color:'+(c.q<0?'#b91c1c':'#111827')+'">'+kgS(c.q)+'</b></div><div class="in"><span class="nw">이번 달 입고</span><b class="num">'+(mi?kgS(mi):'0')+'</b></div><div class="out"><span class="nw">이번 달 출고</span><b class="num">'+(mo?kgS(mo):'0')+'</b></div></div>';
- {const p=it.sp||{};const w=p.st==='diff';h+='<div class="big3 sp2" style="grid-template-columns:1fr 1fr;margin-top:10px"><div'+(w?' class="wv"':'')+'><span><span class="nw">원래 규격</span> <span class="nw lbs">(매입 제품 표시)</span></span><b>'+esc(p.base||'확인 필요')+'</b><small>'+esc(p.src||(p.base?'이카운트 매입 품목명':'규격 값 없음'))+'</small></div><div'+(w?' class="wv"':'')+'><span><span class="nw">원료수불부 실중량</span> <span class="nw lbs">(1개)</span></span><b class="num">'+((p.book||p.real)?fg(p.book||p.real)+'g':'확인 필요')+'</b><small>'+JB(p.book?(['이카운트 원료수불부 제품규격'].concat(p.real&&p.real!==p.book?['최근 실측 '+fg(p.real)+'g'].concat(segs(p.realSrc)):[])):segs(p.realSrc))+'</small></div></div>'+(w?'<div class="warn">※ 원래 규격과 실중량이 20% 넘게 다릅니다. 이카운트 1개 환산 g을 확인해 주세요.</div>':'')+(p.st==='vol'?'<p class="info">※ 규격이 용량(ml·L)이라 g과 바로 비교하지 않습니다.</p>':'')+(p.meas?'<p class="info"><b>실측 기록</b>: '+esc(p.meas)+' (원료수불부 전수조사표)</p>':'');}
- h+='<p class="info">'+[(it.sp&&(it.sp.book||it.sp.real)&&c.q/(it.sp.book||it.sp.real)>=0.1)?'약 '+(Math.round(c.q/(it.sp.book||it.sp.real)*10)/10)+'개 분량':'',it.empty?'빈 용기 '+fg(it.empty)+'g (실사 때 빼는 무게)':'',c.days!=null?'최근 4주 하루 평균 '+kgS(c.daily)+' 사용 · 약 '+Math.floor(c.days)+'일치':'','이번 주 입고 '+(c.wi?kgS(c.wi):'0'),'출고 '+(c.wo?kgS(c.wo):'0')].filter(Boolean).flatMap(x=>x.split(' · ')).reduce((o,x,i,a)=>o+(i?' ':'')+NW(x+(i<a.length-1?' ·':'')),'')+'</p>';
+ /* 2026-12-04 v019 사용자 요청 「좀 더 컬러풀하고 퀄리티 높게」: 숫자 칸을 의미 색으로 (지금 재고=남색 · 이번 달 입고=초록 · 이번 달 출고=주황 · 규격·실중량=회청색), 상태 배지는 지금 재고 칸 안, 아래 설명은 작은 정보 칩 */
+ const IC={box:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',inn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>',out:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 17v3h16v-3"/></svg>',tag:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>',scale:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 20h14M5 8h14"/><path d="M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/></svg>',cal:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'};
+ const BN=(g,zero)=>{if(!g&&zero!==false)return '<b class="num">0</b>';const x=kgTxt(g);return '<b class="num">'+x.n+'<small>'+x.u+'</small></b>';};
+ let h='<div class="kx">'+
+  '<div class="kc now'+(c.q<0?' neg':'')+'"><div class="kh">'+IC.box+'<span>지금 재고</span><span class="lab '+c.st+'">'+c.lab+'</span></div>'+BN(c.q,false)+'</div>'+
+  '<div class="kc in"><div class="kh">'+IC.inn+'<span>이번 달 입고</span></div>'+BN(mi)+'</div>'+
+  '<div class="kc out"><div class="kh">'+IC.out+'<span>이번 달 출고</span></div>'+BN(mo)+'</div>';
+ {const p=it.sp||{};const w=p.st==='diff';const rv=p.book||p.real;
+  h+='<div class="kc spg'+(w?' wv':'')+'"><div class="spi"><div class="kh">'+IC.tag+'<span>원래 규격</span><em>매입 제품 표시</em></div><b>'+(p.base?esc(p.base).replace(/^([\d.,]+)\s*([a-zA-Zㄱ-힣]+)$/,'$1<small>$2</small>'):'확인 필요')+'</b><small>'+esc(p.src||(p.base?'이카운트 매입 품목명':'규격 값 없음'))+'</small></div>'+
+   '<div class="spi"><div class="kh">'+IC.scale+'<span>원료수불부 실중량</span><em>1개</em></div><b class="num">'+(rv?fg(rv)+'<small>g</small>':'확인 필요')+'</b><small>'+JB(p.book?(['이카운트 원료수불부 제품규격'].concat(p.real&&p.real!==p.book?['최근 실측 '+fg(p.real)+'g'].concat(segs(p.realSrc)):[])):segs(p.realSrc))+'</small></div></div></div>'+
+   (w?'<div class="warn">※ 원래 규격과 실중량이 20% 넘게 다릅니다. 이카운트 1개 환산 g을 확인해 주세요.</div>':'')+(p.st==='vol'?'<p class="info">※ 규격이 용량(ml·L)이라 g과 바로 비교하지 않습니다.</p>':'')+(p.meas?'<p class="info"><b>실측 기록</b>: '+esc(p.meas)+' (원료수불부 전수조사표)</p>':'');}
+ {const u=it.sp&&(it.sp.book||it.sp.real);const ch=[];
+  if(u&&c.q/u>=0.1)ch.push('<span class="ich">약 <b class="num">'+(Math.round(c.q/u*10)/10)+'개</b> 분량</span>');
+  if(c.days!=null&&c.q>=0)ch.push('<span class="ich d '+c.st+'">'+IC.cal+'<b class="num">약 '+(c.days>=100?'100일+':Math.floor(c.days)+'일치')+'</b></span>');
+  if(c.days!=null)ch.push('<span class="ich">하루 평균 <b class="num">'+kgS(c.daily)+'</b> <i>최근 4주</i></span>');
+  if(it.empty)ch.push('<span class="ich">빈 용기 <b class="num">'+fg(it.empty)+'g</b> <i>실사 때 빼는 무게</i></span>');
+  ch.push('<span class="ich">이번 주 입고 <b class="num">'+(c.wi?kgS(c.wi):'0')+'</b> · 출고 <b class="num">'+(c.wo?kgS(c.wo):'0')+'</b></span>');
+  h+='<div class="ichs">'+ch.join('')+'</div>';}
  if(c.live&&Math.abs(c.diff)>=1)h+='<div class="warn">※ 아래 내역을 읽은 뒤('+esc(String(D.scrapedAt||D.built).slice(5,16).replace('T',' ').replace('-','/'))+') 이카운트 재고가 '+(c.diff>0?'+':'')+fg(c.diff)+'g 바뀌었습니다. 새 내역은 다음 갱신 때 나타납니다.</div>';
  const kinds=['all','구매 입고','생산 소모','자가사용','조정'];
  h+='<div class="kinds">'+kinds.map(k=>{const n=k==='all'?it.lines.length:it.lines.filter(l=>l.k===k).length;return n||k==='all'?'<button class="chip" data-k="'+k+'" aria-pressed="'+(KF===k)+'">'+(k==='all'?'전체':k)+' '+n+'</button>':'';}).join('')+'</div>';
