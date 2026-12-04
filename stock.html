@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="stock-ver" content="v017">
-<meta name="stock-build" content="2026-12-04 14:23 v017 품목 찾기 · 아이패드 머리 압축">
+<meta name="stock-ver" content="v018">
+<meta name="stock-build" content="2026-12-04 14:44 v018 실중량 = 원료수불부 제품규격">
 <title>오늘의 재고 현황 · 빵을그리다</title>
 <meta name="theme-color" content="#FFFFFF">
 <style>
@@ -219,7 +219,7 @@ function calc(it){
 const RANK={r:0,o:1,g:2,n:3};
 /* 2026-11-28 v007: 원래 규격 · 원료수불부 실중량 나란히 (20% 넘게 다르면 주황, 값 없으면 확인 필요) */
 function segs(t){t=String(t||'').trim();if(!t)return [];return t.split(/\s*·\s*/).flatMap(x=>{const m=x.match(/^(.*?)\s*(\([^()]*\))$/);return m&&m[1]?[esc(m[1]),esc(m[2])]:[esc(x)];});}
-function spLine(it){const p=it.sp||{};const cls=p.st==='diff'?' w':p.st==='none'?' n':'';const real=p.real?fg(p.real)+'g':'확인 필요';
+function spLine(it){const p=it.sp||{};const cls=p.st==='diff'?' w':p.st==='none'?' n':'';/* v017: 실중량 = 이카운트 원료수불부 제품규격(book) 우선, 없으면 입고 실측 */const RW=p.book||p.real;const real=RW?fg(RW)+'g':'확인 필요';
  return '<div class="sp'+cls+'" title="원래 규격 = 매입 제품 표시 규격 · 실중량 = 원료수불부에 1개로 들어가는 g ('+esc(p.realSrc||'')+')"><span>규격 <b>'+esc(p.base||'확인 필요')+'</b></span><span>실중량 <b class="num">'+real+'</b></span></div>';}
 const NW=s=>'<span class="nw">'+s+'</span>';/* v015: 「·」는 앞 조각 끝에 붙여서, 줄이 「·」로 시작하지 않게 */
 const J=a=>{a=a.filter(Boolean);return a.map((x,i)=>NW(x+(i<a.length-1?' ·':''))).join(' ');};const JB=a=>{a=a.filter(Boolean);return a.map((x,i)=>NW(x+(i<a.length-1?'<i class="sep"> ·</i>':''))).join(' ');};
@@ -276,8 +276,8 @@ function detail(code,keep){
  $('#ps').innerHTML=J(['gg'+esc(it.gg),'품목코드 '+esc(it.code),'매입처 '+esc(it.sup||'-')]);
  const mon=ymd(kst()).slice(0,7);let mi=0,mo=0;for(const l of it.lines)if(l.d.slice(0,7)===mon){mi+=l.i;mo+=l.o;}
  let h='<div class="big3"><div><span class="nw">지금 재고</span><b class="num" style="color:'+(c.q<0?'#b91c1c':'#111827')+'">'+kgS(c.q)+'</b></div><div class="in"><span class="nw">이번 달 입고</span><b class="num">'+(mi?kgS(mi):'0')+'</b></div><div class="out"><span class="nw">이번 달 출고</span><b class="num">'+(mo?kgS(mo):'0')+'</b></div></div>';
- {const p=it.sp||{};const w=p.st==='diff';h+='<div class="big3 sp2" style="grid-template-columns:1fr 1fr;margin-top:10px"><div'+(w?' class="wv"':'')+'><span><span class="nw">원래 규격</span> <span class="nw lbs">(매입 제품 표시)</span></span><b>'+esc(p.base||'확인 필요')+'</b><small>'+esc(p.src||(p.base?'이카운트 매입 품목명':'규격 값 없음'))+'</small></div><div'+(w?' class="wv"':'')+'><span><span class="nw">원료수불부 실중량</span> <span class="nw lbs">(1개)</span></span><b class="num">'+(p.real?fg(p.real)+'g':'확인 필요')+'</b><small>'+JB(segs(p.realSrc).concat(p.bookDiff?['수불부 규격 '+fg(p.book)+'g과 다름']:[]))+'</small></div></div>'+(w?'<div class="warn">※ 원래 규격과 실중량이 20% 넘게 다릅니다. 이카운트 1개 환산 g을 확인해 주세요.</div>':'')+(p.st==='vol'?'<p class="info">※ 규격이 용량(ml·L)이라 g과 바로 비교하지 않습니다.</p>':'')+(p.meas?'<p class="info"><b>실측 기록</b>: '+esc(p.meas)+' (원료수불부 전수조사표)</p>':'');}
- h+='<p class="info">'+[(it.sp&&it.sp.real&&c.q/it.sp.real>=0.1)?'약 '+(Math.round(c.q/it.sp.real*10)/10)+'개 분량':'',it.empty?'빈 용기 '+fg(it.empty)+'g (실사 때 빼는 무게)':'',c.days!=null?'최근 4주 하루 평균 '+kgS(c.daily)+' 사용 · 약 '+Math.floor(c.days)+'일치':'','이번 주 입고 '+(c.wi?kgS(c.wi):'0'),'출고 '+(c.wo?kgS(c.wo):'0')].filter(Boolean).flatMap(x=>x.split(' · ')).reduce((o,x,i,a)=>o+(i?' ':'')+NW(x+(i<a.length-1?' ·':'')),'')+'</p>';
+ {const p=it.sp||{};const w=p.st==='diff';h+='<div class="big3 sp2" style="grid-template-columns:1fr 1fr;margin-top:10px"><div'+(w?' class="wv"':'')+'><span><span class="nw">원래 규격</span> <span class="nw lbs">(매입 제품 표시)</span></span><b>'+esc(p.base||'확인 필요')+'</b><small>'+esc(p.src||(p.base?'이카운트 매입 품목명':'규격 값 없음'))+'</small></div><div'+(w?' class="wv"':'')+'><span><span class="nw">원료수불부 실중량</span> <span class="nw lbs">(1개)</span></span><b class="num">'+((p.book||p.real)?fg(p.book||p.real)+'g':'확인 필요')+'</b><small>'+JB(p.book?(['이카운트 원료수불부 제품규격'].concat(p.real&&p.real!==p.book?['최근 실측 '+fg(p.real)+'g'].concat(segs(p.realSrc)):[])):segs(p.realSrc))+'</small></div></div>'+(w?'<div class="warn">※ 원래 규격과 실중량이 20% 넘게 다릅니다. 이카운트 1개 환산 g을 확인해 주세요.</div>':'')+(p.st==='vol'?'<p class="info">※ 규격이 용량(ml·L)이라 g과 바로 비교하지 않습니다.</p>':'')+(p.meas?'<p class="info"><b>실측 기록</b>: '+esc(p.meas)+' (원료수불부 전수조사표)</p>':'');}
+ h+='<p class="info">'+[(it.sp&&(it.sp.book||it.sp.real)&&c.q/(it.sp.book||it.sp.real)>=0.1)?'약 '+(Math.round(c.q/(it.sp.book||it.sp.real)*10)/10)+'개 분량':'',it.empty?'빈 용기 '+fg(it.empty)+'g (실사 때 빼는 무게)':'',c.days!=null?'최근 4주 하루 평균 '+kgS(c.daily)+' 사용 · 약 '+Math.floor(c.days)+'일치':'','이번 주 입고 '+(c.wi?kgS(c.wi):'0'),'출고 '+(c.wo?kgS(c.wo):'0')].filter(Boolean).flatMap(x=>x.split(' · ')).reduce((o,x,i,a)=>o+(i?' ':'')+NW(x+(i<a.length-1?' ·':'')),'')+'</p>';
  if(c.live&&Math.abs(c.diff)>=1)h+='<div class="warn">※ 아래 내역을 읽은 뒤('+esc(String(D.scrapedAt||D.built).slice(5,16).replace('T',' ').replace('-','/'))+') 이카운트 재고가 '+(c.diff>0?'+':'')+fg(c.diff)+'g 바뀌었습니다. 새 내역은 다음 갱신 때 나타납니다.</div>';
  const kinds=['all','구매 입고','생산 소모','자가사용','조정'];
  h+='<div class="kinds">'+kinds.map(k=>{const n=k==='all'?it.lines.length:it.lines.filter(l=>l.k===k).length;return n||k==='all'?'<button class="chip" data-k="'+k+'" aria-pressed="'+(KF===k)+'">'+(k==='all'?'전체':k)+' '+n+'</button>':'';}).join('')+'</div>';
