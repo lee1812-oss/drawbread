@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="stock-ver" content="v009">
-<meta name="stock-build" content="2026-11-29 08:52 v009 규격·실중량(0개 분량 숨김)">
+<meta name="stock-ver" content="v010">
+<meta name="stock-build" content="2026-12-04 10:33 v010 냉동·냉장·실온 나눠 보기">
 <title>오늘의 재고 현황 · 빵을그리다</title>
 <meta name="theme-color" content="#FFFFFF">
 <style>
@@ -32,7 +32,9 @@ body{display:flex;flex-direction:column}#top{position:sticky;top:0;z-index:5;bac
 .chip[aria-pressed="true"]{background:#1f2937;color:#fff;border-color:#1f2937}
 #bar .note{margin-left:auto;font-size:15px;color:#374151}
 /* 카드 */
-#grid{--s:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:8px;padding:8px 14px 10px;flex:1 1 auto;min-height:0}#grid.fit{overflow:hidden;align-content:stretch}#grid:not(.fit){overflow-y:auto;grid-auto-rows:minmax(min-content,auto);grid-template-columns:repeat(auto-fill,minmax(310px,1fr));--s:.9}#grid:not(.fit) .card{min-height:150px}#grid.tight .d2{display:none}
+#grid{--s:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;padding:8px 14px 10px;flex:1 1 auto;min-height:0}#grid.fit{overflow:hidden}#grid:not(.fit){overflow-y:auto;--s:.9}#grid:not(.fit) .cg{grid-auto-rows:minmax(min-content,auto);grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+/* 2026-12-04 v010: 보관 구분(냉동·냉장·실온)별 묶음. 기준 = 이카운트 매입 품목명 끝 표시(_냉동/_냉장/_실온/_상온) */
+.sec{display:flex;flex-direction:column;gap:4px;min-width:0;width:100%}.stk{display:flex;flex-direction:column;gap:8px;min-width:0;flex:0 0 auto}#grid.stk2{flex-wrap:nowrap}.sec .cg{display:grid;gap:8px}.sh{height:32px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:10px;white-space:nowrap;overflow:hidden;min-width:0}.sh b{font-size:19px;font-weight:900;letter-spacing:-.3px}.sh .c{font-size:16px;font-weight:800}.sh .x{font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;min-width:0}.sec.kf .sh{background:#dbeafe;color:#1e3a8a;border-left:8px solid #1e3a8a}.sec.kc .sh{background:#e0f2fe;color:#075985;border-left:8px solid #0284c7}.sec.kr .sh{background:#f3eadf;color:#5b3a1a;border-left:8px solid #8B5A2B}.sec.ku .sh{background:#fee2e2;color:#991b1b;border-left:8px solid #dc2626}.card .kq{position:absolute;left:4px;top:4px;z-index:1;font-size:calc(var(--s)*12.5px);font-weight:800;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;border-radius:6px;padding:0 5px;white-space:nowrap}#grid:not(.fit) .card{min-height:150px}#grid.tight .d2{display:none}
 .card{position:relative;background:#fff;border:2px solid #e5e7eb;border-left-width:8px;border-radius:16px;padding:0;text-align:left;display:grid;grid-template-columns:var(--ph,110px) minmax(0,1fr);align-items:center;gap:calc(var(--s)*10px);min-height:0;overflow:hidden;color:#111827;box-shadow:0 1px 3px rgba(0,0,0,.06)}.card .pic{height:var(--ph,110px);width:var(--ph,110px);background:#fff;border-right:1px solid #eef0f3;object-fit:contain;display:block}#grid:not(.fit) .card .pic{height:auto;width:calc(var(--s)*110px);max-width:none}.card .pic.no{display:flex;align-items:center;justify-content:center;font-size:calc(var(--s)*30px);color:#9ca3af;background:#f9fafb}.card .tx{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--s)*2px);min-width:0;padding:calc(var(--s)*6px) calc(var(--s)*10px) calc(var(--s)*6px) 0}.card .nm.long{font-size:calc(var(--s)*19px)}.card .br{font-size:calc(var(--s)*14px);font-weight:700;color:#4b5563;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:calc(var(--s)*-2px)}.card .sp{display:flex;flex-direction:column;gap:0;font-size:calc(var(--s)*15px);font-weight:700;color:#374151;white-space:nowrap;overflow:hidden;min-width:0;line-height:1.25}.card .sp span{overflow:hidden;text-overflow:ellipsis;border-radius:calc(var(--s)*5px)}.card .sp span i{font-style:normal;display:inline-block;min-width:3.3em;color:#4b5563;font-weight:700}.card .sp b{font-weight:900;color:#0f172a}.card .sp.w span{background:#ffedd5;color:#9a3412;padding:0 calc(var(--s)*4px)}.card .sp.w b{color:#9a3412}.card .sp.n span:first-child{background:#fef3c7;color:#92400e}.card .ft{display:flex;align-items:center;gap:calc(var(--s)*6px);min-width:0}#grid:not(.fit) .card{min-height:110px}
 .card:hover{border-color:#9ca3af}.card:focus-visible{outline:3px solid #2563eb}
 .card.r{border-left-color:#dc2626;background:#fff7f7}.card.o{border-left-color:#ea580c;background:#fffaf3}.card.g{border-left-color:#16a34a}.card.n{border-left-color:#9ca3af}
@@ -76,7 +78,7 @@ table.lg tr.mh td{background:#f3f4f6;font-weight:800;font-size:16px;color:#11182
 .src{margin-top:14px;font-size:14.5px;color:#374151;line-height:1.6;border-top:1px solid #e5e7eb;padding-top:10px}
 @media(max-width:1100px){#top{grid-template-columns:1fr auto auto}#sum{grid-column:1/-1;grid-row:2;max-width:none}}
 @media(max-width:640px){#top{grid-template-columns:1fr;padding:8px 10px;gap:8px}.brand img{width:46px;height:46px}.bm>div{font-size:13px}.bm .co{font-size:13.5px}.bm .ver{font-size:12.5px}.bm h1{font-size:24px}#sum{grid-row:3;grid-template-columns:repeat(3,1fr)}.sortbox{grid-row:4;flex-direction:row;align-items:center;gap:8px}.bm .hint{white-space:normal}.st{min-height:54px}.st b{font-size:24px}.clock{grid-row:2;text-align:left;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}.clock .t{font-size:22px}.clock .s{font-size:13.5px}
- #grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 10px 14px;gap:8px}.card{min-height:132px;padding:8px 9px}.card .nm{font-size:18px}.card .q{font-size:28px}
+ #grid{padding:8px 10px 14px;gap:8px}#grid .cg,#grid:not(.fit) .cg{grid-template-columns:minmax(0,1fr)}.sh .x{display:none}.card{min-height:132px;padding:8px 9px}.card .nm{font-size:18px}.card .q{font-size:28px}
  #bar{padding:8px 10px 0}#bar .note{margin-left:0;width:100%}.big3 b{font-size:23px}#pn .ph h2{font-size:23px}table.lg{font-size:15px}.hide-m{display:none}}
 </style></head><body>
 <header id="top">
@@ -95,6 +97,10 @@ const $=s=>document.querySelector(s);
 const DEF_F='YQCKYNRdM9aUwBoRco-wVsZbrPqpNrcE_spfdCqlD0w'; /* 업무 대시보드 직원용 공장 화면과 같은 열쇠(대시보드 dash.html에도 들어 있음) */
 const LIVE='https://lee1812-oss.github.io/wonryo/data.json'; /* 이카운트 전산 재고, 사무실 PC가 5분마다 갱신 */
 const DOW=['일','월','화','수','목','금','토'];
+/* 2026-12-04 v010 보관 구분: 품목코드 → 냉동/냉장/실온 (끝 ? = 이카운트 매입 품목명에 보관 표시가 없어 실온으로 묶은 품목, 확인 필요). 자료에 it.k가 있으면 그것을 먼저 씀. 목록에 없는 품목은 「보관 구분 없음」 묶음 */
+const KEEP={"LH25_1":"냉동","LH26_0":"냉동","CH.123_0":"냉동","CH.05_0":"냉동","CH.G02-1_0":"냉동","SC02_0":"냉동","DSS10_0":"냉동","LH.1_0":"냉장","CH.08_0":"냉장","IC01_0":"냉장","CH.000_0":"실온","CH.A10_0":"실온","CH.139_0":"실온","CH.B01_0":"실온","CH.B21_0":"실온","CH.B23_0":"실온","CH.138_0":"실온","CH.A06_0":"실온","CH.B22_0":"실온","CH.A12_0":"실온","CH.A01_0":"실온","CH.1225_0":"실온","CH.247_0":"실온","CH.202_0":"실온","CH.07_0":"실온","CH.30_0":"실온","CH.27_0":"실온","LH.2_0":"실온","BK_01":"실온?","CH.01_0":"실온?","LH.5_0":"실온?","CH.95_0":"실온?","CH.25_1":"실온?","CH.28_0":"실온?","CH.A13_0":"실온?","CH.B2_01":"실온?","CP_01_0":"실온?","GFS09_0":"실온?","GNFS69_0":"실온?","MS24_0":"실온?"};
+const KORD=[['냉동','kf','냉동 보관'],['냉장','kc','냉장 보관'],['실온','kr','실온 보관'],['','ku','보관 구분 없음']];
+function kOf(it){if(it.k)return {k:it.k,q:!!it.kNone};const v=KEEP[it.code];if(!v)return {k:'',q:true};return {k:v.replace('?',''),q:v.slice(-1)==='?'};}
 const VER=($('meta[name="stock-ver"]')||{}).content||'',BUILD=($('meta[name="stock-build"]')||{}).content||'';
 $('#ver').textContent=VER+' · '+BUILD.slice(5,16).replace('-','/')+' 업데이트';
 let IMG={};let D=null,LV=null,LVAT='',SORT='need',FIL='all',OPEN=null,KF='all';
@@ -135,19 +141,38 @@ function render(){
  else if(SORT==='name')L.sort((a,b)=>a.it.nm.localeCompare(b.it.nm,'ko'));
  try{$('#sortSel').value=SORT;}catch(_){}
  if(!L.length){$('#grid').innerHTML='<div class="empty">이 구분에 해당하는 품목이 없습니다</div>';return;}
- $('#grid').innerHTML=L.map(({it,c})=>{const q=kgTxt(c.q);
+ const cardH=({it,c,kk})=>{const q=kgTxt(c.q);
   const d1=c.q<0?'':c.days==null?'':'<b class="num">약 '+(c.days>=100?'100일+':Math.floor(c.days)+'일치')+'</b>';
   const pk=it.spec&&c.q/it.spec>=0.1?' <span class="gg pk">포장 '+(Math.round(c.q/it.spec*10)/10)+'개</span>':'';
   return '<button class="card '+c.st+'" data-code="'+esc(it.code)+'" title="'+esc(it.nm)+' · 누르면 입고·출고·재고 내역">'+(IMG[it.code]?'<img class="pic" alt="" src="'+IMG[it.code]+'">':'<span class="pic no">📦</span>')+'<div class="tx"><div class="nm'+(nmMain(it.nm).length>7?' long':'')+'">'+esc(nmMain(it.nm))+'</div>'+(nmSub(it.nm)?'<div class="br">'+esc(nmSub(it.nm))+'</div>':'')+
   '<div class="q num">'+q.n+'<small>'+q.u+'</small></div>'+spLine(it)+'<div class="ft"><span class="lab '+c.st+'">'+c.lab+'</span><span class="d1">'+d1+'</span></div></div>'+
-  '</button>';}).join('');
+  (kk.q&&kk.k?'<span class="kq" title="이카운트 매입 품목명에 보관 표시(_냉동/_냉장/_실온)가 없어 실온으로 묶었습니다. 확인 필요">보관 확인 필요</span>':'')+'</button>';};
+ /* 2026-12-04 v010: 냉동 → 냉장 → 실온 묶음으로 나눠 배치 (각 묶음 안은 고른 순서대로) */
+ L.forEach(x=>x.kk=kOf(x.it));
+ $('#grid').innerHTML=KORD.map(([k,cls,tt])=>{const G=L.filter(x=>x.kk.k===k||(k===''&&!['냉동','냉장','실온'].includes(x.kk.k)));if(!G.length)return '';const nq=G.filter(x=>x.kk.q&&x.kk.k).length;
+  return '<section class="sec '+cls+'" data-n="'+G.length+'"><div class="sh"><b>'+tt+'</b><span class="c num">'+G.length+'품목</span>'+(nq?'<span class="x">· 보관 표시 없음 '+nq+'품목 포함 (확인 필요)</span>':k===''?'<span class="x">· 이카운트 품목명에 보관 표시를 넣어 주세요</span>':'')+'</div><div class="cg">'+G.map(cardH).join('')+'</div></section>';}).join('');
  fit();if(OPEN)detail(OPEN,true);}
 /* 한 화면 맞춤(2026-11-25 v003): 남은 높이·폭과 품목 수로 칸 수·카드 크기를 계산 (넓은 화면만, 휴대폰은 아래로 넘김) */
-function fit(){const g=$('#grid');const n=g.querySelectorAll('.card').length;g.classList.remove('fit','tight');g.style.removeProperty('--ph');g.style.gridTemplateColumns='';g.style.gridTemplateRows='';g.style.setProperty('--s','1');
- if(!n||innerWidth<700||innerHeight<420)return;const cs=getComputedStyle(g);const W=g.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const H=innerHeight-g.getBoundingClientRect().top-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);const gap=8;
- const pick=bh=>{let best=null;for(let c=2;c<=12;c++){const r=Math.ceil(n/c);const cw=(W-(c-1)*gap)/c,ch=(H-(r-1)*gap)/r;if(cw<120||ch<60)continue;const s=Math.min((cw-Math.min(ch,cw*0.48))/180,ch/bh);if(!best||s>best.s)best={c,r,ch,cw,s};}return best;};
- let b=pick(170),tight=false;if(!b||b.s<0.6)return;/* 너무 작아지면 맞춤 대신 아래로 넘김(잘림 방지) */
- g.classList.add('fit');g.classList.toggle('tight',tight);g.style.gridTemplateColumns='repeat('+b.c+',minmax(0,1fr))';g.style.gridTemplateRows='repeat('+b.r+','+Math.floor(b.ch)+'px)';g.style.setProperty('--s',String(Math.max(0.55,Math.min(1.6,b.s)).toFixed(3)));g.style.setProperty('--ph',Math.floor(Math.min(b.ch-4,b.cw*0.46))+'px');}
+/* 2026-12-04 v010: 묶음(냉동·냉장·실온) 배치 계산. A = 묶음을 줄로 쌓기(작은 묶음은 한 줄에 나란히), B = 묶음을 세로 기둥으로 나란히(예: 왼쪽 냉동+냉장, 오른쪽 실온). 카드가 가장 크게 나오는 쪽을 고름 */
+function lay(ns,W,H,gap,HH,SG,bh){let best=null;const sc=(cw,ch)=>Math.min((cw-Math.min(ch,cw*0.48))/180,ch/bh);const con=o=>{if(o.cw<120||o.ch<60)return;o.s=sc(o.cw,o.ch);if(!best||o.s>best.s)best=o;};
+ for(let c=2;c<=12;c++){const cw=Math.floor((W-(c-1)*gap)/c);
+  {let cur=0,B=0,R=0;for(const k of ns){const s=Math.min(k,c);if(B===0||cur+s>c){B++;R+=Math.ceil(k/c);cur=s;}else cur+=s;}con({t:'A',c,cw,ch:(H-B*(HH+SG)-(R-1)*gap)/R});}
+  const m=ns.length;for(let mask=1;mask<(1<<(m-1));mask++){const parts=[];let cu=[0];for(let i=1;i<m;i++){if(mask&(1<<(i-1))){parts.push(cu);cu=[i];}else cu.push(i);}parts.push(cu);const P=parts.length;if(P>c)continue;
+   const rec=(ix,left,acc)=>{if(ix===P-1){const cols=acc.concat([left]);let ch=1e9;for(let j=0;j<P;j++){let rows=0;for(const si of parts[j])rows+=Math.ceil(ns[si]/cols[j]);ch=Math.min(ch,(H-parts[j].length*(HH+SG)-(rows-1)*gap)/rows);}con({t:'B',c,cw,ch,parts,cols});return;}
+    for(let ci=1;ci<=left-(P-1-ix);ci++)rec(ix+1,left-ci,acc.concat([ci]));};rec(0,c,[]);}}
+ return best;}
+function fit(){const g=$('#grid');g.querySelectorAll('.stk').forEach(k=>{while(k.firstChild)g.insertBefore(k.firstChild,k);k.remove();});
+ const S=[...g.querySelectorAll('.sec')];const n=g.querySelectorAll('.card').length;g.classList.remove('fit','tight','stk2');g.style.removeProperty('--ph');g.style.setProperty('--s','1');
+ S.forEach(s=>{s.style.width='';const cg=s.querySelector('.cg');cg.style.gridTemplateColumns='';cg.style.gridAutoRows='';});
+ if(!n||innerWidth<700||innerHeight<420)return;const cs=getComputedStyle(g);const W=g.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const H=innerHeight-g.getBoundingClientRect().top-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);const gap=8,HH=32,SG=4;
+ const ns=S.map(s=>s.querySelectorAll('.card').length);const b=lay(ns,W,H,gap,HH,SG,170);
+ if(!b||b.s<0.58)return;/* 너무 작아지면 맞춤 대신 아래로 넘김(잘림 방지) */
+ g.classList.add('fit');g.style.setProperty('--s',String(Math.max(0.55,Math.min(1.6,b.s)).toFixed(3)));g.style.setProperty('--ph',Math.floor(Math.min(b.ch-4,b.cw*0.46))+'px');
+ if(b.t==='A'){S.forEach((s,i)=>{const k=Math.min(ns[i],b.c);s.style.width=(k*b.cw+(k-1)*gap)+'px';const cg=s.querySelector('.cg');cg.style.gridTemplateColumns='repeat('+k+','+b.cw+'px)';cg.style.gridAutoRows=Math.floor(b.ch)+'px';});return;}
+ g.classList.add('stk2');b.parts.forEach((p,j)=>{const ci=b.cols[j];const st=document.createElement('div');st.className='stk';st.style.width=(ci*b.cw+(ci-1)*gap)+'px';g.insertBefore(st,S[p[0]]);
+  let rows=0;p.forEach(si=>rows+=Math.ceil(ns[si]/ci));const chj=Math.floor((H-p.length*(HH+SG)-(rows-1)*gap)/rows);/* 기둥마다 남는 높이를 카드 높이로 채움(아래 빈 공간 없앰) */
+  st.style.setProperty('--ph',Math.floor(Math.min(chj-4,b.cw*0.46))+'px');
+  p.forEach(si=>{const s=S[si];st.appendChild(s);const cg=s.querySelector('.cg');cg.style.gridTemplateColumns='repeat('+ci+','+b.cw+'px)';cg.style.gridAutoRows=chj+'px';});});}
 addEventListener('resize',()=>{clearTimeout(window.__ft);window.__ft=setTimeout(fit,120);});
 const KC={'구매 입고':'buy','생산 소모':'use','자가사용':'self','조정':'adj'};
 function detail(code,keep){
