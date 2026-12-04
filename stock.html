@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="stock-ver" content="v012">
-<meta name="stock-build" content="2026-12-04 13:25 v012 냉동·냉장·실온 카드 배경색">
+<meta name="stock-ver" content="v013">
+<meta name="stock-build" content="2026-12-04 13:30 v013 냉장 카드 초록 배경">
 <title>오늘의 재고 현황 · 빵을그리다</title>
 <meta name="theme-color" content="#FFFFFF">
 <style>
@@ -38,9 +38,9 @@ body{display:flex;flex-direction:column}#top{position:sticky;top:0;z-index:5;bac
 .card{position:relative;background:#fff;border:2px solid #e5e7eb;border-left-width:8px;border-radius:16px;padding:0;text-align:left;display:grid;grid-template-columns:var(--ph,110px) minmax(0,1fr);align-items:center;gap:calc(var(--s)*10px);min-height:0;overflow:hidden;color:#111827;box-shadow:0 1px 3px rgba(0,0,0,.06)}.card .pic{height:var(--ph,110px);width:var(--ph,110px);background:#fff;border-right:1px solid #eef0f3;object-fit:contain;display:block}#grid:not(.fit) .card .pic{height:auto;width:calc(var(--s)*110px);max-width:none}.card .pic.no{display:flex;align-items:center;justify-content:center;font-size:calc(var(--s)*30px);color:#9ca3af;background:#f9fafb}.card .tx{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--s)*2px);min-width:0;padding:calc(var(--s)*6px) calc(var(--s)*10px) calc(var(--s)*6px) 0}.card .nm.long{font-size:calc(var(--s)*19px)}.card .br{font-size:calc(var(--s)*14px);font-weight:700;color:#4b5563;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:calc(var(--s)*-2px)}.card .sp{display:flex;flex-direction:column;gap:0;font-size:calc(var(--s)*15px);font-weight:700;color:#374151;white-space:nowrap;overflow:hidden;min-width:0;line-height:1.25}.card .sp span{overflow:hidden;text-overflow:ellipsis;border-radius:calc(var(--s)*5px)}.card .sp span i{font-style:normal;display:inline-block;min-width:3.3em;color:#4b5563;font-weight:700}.card .sp b{font-weight:900;color:#0f172a}.card .sp.w span{background:#ffedd5;color:#9a3412;padding:0 calc(var(--s)*4px)}.card .sp.w b{color:#9a3412}.card .sp.n span:first-child{background:#fef3c7;color:#92400e}.card .ft{display:flex;align-items:center;gap:calc(var(--s)*6px);min-width:0}#grid:not(.fit) .card{min-height:110px}
 .card:hover{border-color:#9ca3af}.card:focus-visible{outline:3px solid #2563eb}
 .card.r{border-left-color:#dc2626;background:#fff7f7}.card.o{border-left-color:#ea580c;background:#fffaf3}.card.g{border-left-color:#16a34a}.card.n{border-left-color:#9ca3af}
-/* 2026-12-04 v012: 사용자 요청 — 카드 배경을 보관 구분 색으로 (냉동 진한 파랑·냉장 연한 파랑·실온 연한 붉은색). 상태(확인 필요·부족·여유)는 왼쪽 굵은 띠와 글자 라벨로 그대로 구분 */
-.sec.kf .card{background:#bdd5f5;border-top-color:#8fb3e6;border-right-color:#8fb3e6;border-bottom-color:#8fb3e6}.sec.kc .card{background:#e6f2fd;border-top-color:#b5d6f2;border-right-color:#b5d6f2;border-bottom-color:#b5d6f2}.sec.kr .card{background:#fde7e4;border-top-color:#f3bdb5;border-right-color:#f3bdb5;border-bottom-color:#f3bdb5}.sec.kf .card:hover,.sec.kc .card:hover,.sec.kr .card:hover{border-top-color:#64748b;border-right-color:#64748b;border-bottom-color:#64748b}
-.sec.kf .sh{background:#1e40af;color:#fff;border-left-color:#0b1f5c}.sec.kc .sh{background:#cfe6fb;color:#075985;border-left-color:#0284c7}.sec.kr .sh{background:#fbd0ca;color:#9f1239;border-left-color:#e11d48}
+/* 2026-12-04 v012: 사용자 요청 — 카드 배경을 보관 구분 색으로 (냉동 진한 파랑·냉장 연한 초록(v013, 파랑과 구분 위해)·실온 연한 붉은색). 상태(확인 필요·부족·여유)는 왼쪽 굵은 띠와 글자 라벨로 그대로 구분 */
+.sec.kf .card{background:#bdd5f5;border-top-color:#8fb3e6;border-right-color:#8fb3e6;border-bottom-color:#8fb3e6}.sec.kc .card{background:#dff3e3;border-top-color:#a7d8b2;border-right-color:#a7d8b2;border-bottom-color:#a7d8b2}.sec.kr .card{background:#fde7e4;border-top-color:#f3bdb5;border-right-color:#f3bdb5;border-bottom-color:#f3bdb5}.sec.kf .card:hover,.sec.kc .card:hover,.sec.kr .card:hover{border-top-color:#64748b;border-right-color:#64748b;border-bottom-color:#64748b}
+.sec.kf .sh{background:#1e40af;color:#fff;border-left-color:#0b1f5c}.sec.kc .sh{background:#c3e8cc;color:#14532d;border-left-color:#15803d}.sec.kr .sh{background:#fbd0ca;color:#9f1239;border-left-color:#e11d48}
 
 .card>*{flex-shrink:0}.card .h{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0}.card .h .nm{flex:1 1 auto;min-width:0}.card .h .gg{flex:0 0 auto}.card .h .lab{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.card .pk{margin-left:4px;font-weight:700}.card .d1,.card .d2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lab{display:inline-block;font-size:calc(var(--s)*14.5px);font-weight:800;border-radius:8px;padding:2px 8px;white-space:nowrap}
