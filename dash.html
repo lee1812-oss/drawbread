@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v145"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-03 15:25 v145 박태일 상무님 호칭 되돌림(상무→상무)">
+<meta name="dash-ver" content="v146"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-04 14:00 v146 아이패드 가로 화면 머리 겹침 수정">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -1393,6 +1393,11 @@ globalThis.installSheets=function(api){
  window.__sheet={go,cur:()=>cur};
 };
 </script>
+
+<style id="ipad-fix-v146">/* 2026-12-04 v146: 아이패드 가로(폭 약 1000~1200)에서 머리 왼쪽 버튼이 「자주 쓰는 업무」 칸 밑으로 겹치던 문제. ① 왼쪽 칸이 내용 때문에 넓어지지 않게 ② 머리 폭 860~1090이면 위아래로 쌓기(버튼 한 줄·면 버튼 줄·바로가기 한 줄) */
+@container (max-width:1090px) and (min-width:620px){.dash-top .hd{grid-template-columns:minmax(0,1fr)}.dash-top .hd>*,.dash-top .tools>*{min-width:0}}
+@container (max-width:1090px) and (min-width:860px){body .dash-top{grid-template-columns:minmax(0,1fr);gap:12px}body .dash-top .hd{grid-template-columns:minmax(0,1fr) auto}body .dash-top .tools{display:flex;flex-wrap:nowrap;grid-column:1/-1}body .dash-top .tools .ib{flex:1 1 0;width:auto}body .dash-top #sheetBar{grid-column:1/-1;flex-wrap:wrap}body .dash-top .dash-shortcuts{padding:12px 0 0;border-left:0;border-top:1px solid var(--line)}}
+</style>
 </head>
 <body>
 <header><div class="dash-top"><div class="hd">
