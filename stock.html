@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="stock-ver" content="v016">
-<meta name="stock-build" content="2026-12-04 14:05 v016 휴대폰 상단 줄임">
+<meta name="stock-ver" content="v017">
+<meta name="stock-build" content="2026-12-04 14:23 v017 품목 찾기 · 아이패드 머리 압축">
 <title>오늘의 재고 현황 · 빵을그리다</title>
 <meta name="theme-color" content="#FFFFFF">
 <style>
@@ -84,6 +84,33 @@ table.lg tr.mh td{background:#f3f4f6;font-weight:800;font-size:16px;color:#11182
 @media(max-width:640px){#top{grid-template-columns:1fr;padding:8px 10px;gap:8px}.brand img{width:46px;height:46px}.bm>div{font-size:13px}.bm .co{font-size:13.5px}.bm .ver{font-size:12.5px}.bm h1{font-size:24px}#sum{grid-row:3;grid-template-columns:repeat(3,1fr)}.sortbox{grid-row:4;flex-direction:row;align-items:center;gap:8px}.bm .hint{white-space:normal}.st{min-height:54px}.st b{font-size:24px}.clock{grid-row:2;text-align:left;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}.clock .t{font-size:22px}.clock .s{font-size:13.5px}
  #grid{padding:8px 10px 14px;gap:8px}#grid .cg,#grid:not(.fit) .cg{grid-template-columns:minmax(0,1fr)}.sh .x{display:none}.card{min-height:132px;padding:8px 9px}.card .nm{font-size:18px}.card .q{font-size:28px}
  #bar{padding:8px 10px 0}#bar .note{margin-left:0;width:100%}.big3 b{font-size:23px}#pn .ph h2{font-size:23px}table.lg{font-size:15px}.hide-m{display:none}}
+
+/* 2026-12-04 v017: 품목 찾기(이름·브랜드·거래처·규격·품목코드·보관, 한글 초성) + 폭 1365px 이하(아이패드·노트북) 머리 압축. 넓은 화면(PC 27인치·TV)은 배치 그대로, 찾기 칸만 「보는 순서」 옆에 추가 */
+.sortbox{flex-direction:row!important;align-items:flex-end!important;gap:10px!important}.sb1{display:flex;flex-direction:column;gap:3px}.sb1 label{font-size:14px;font-weight:800;color:#374151}
+.srch{position:relative;display:flex;align-items:center}.srch .mg{position:absolute;left:10px;font-size:17px;pointer-events:none}
+#q{min-height:48px;width:230px;font:inherit;font-size:17px;font-weight:700;color:#111827;border:2px solid #9ca3af;border-radius:12px;padding:0 44px 0 38px;background:#fff;-webkit-appearance:none;appearance:none}#q::-webkit-search-cancel-button{display:none}#q:focus{outline:3px solid #2563eb;outline-offset:1px;border-color:#2563eb}#q::placeholder{color:#6b7280;font-weight:600}
+#qx{position:absolute;right:4px;width:40px;height:40px;border:0;border-radius:10px;background:#e5e7eb;color:#111827;font-size:18px;font-weight:900}
+.srch.on #q{border-color:#1d4ed8;background:#eff6ff}
+.tsl{display:none;font-size:14px;font-weight:700;color:#374151;white-space:nowrap}
+#grid>.empty{width:100%}.qinfo{width:100%;font-size:16px;font-weight:800;color:#1e3a8a;background:#eff6ff;border:2px solid #bfdbfe;border-radius:10px;padding:6px 12px}
+.empty .qclr{margin-top:14px;min-height:54px;padding:0 22px;border-radius:12px;border:2px solid #1d4ed8;background:#fff;color:#1d4ed8;font-size:18px;font-weight:800}
+@media(max-width:1500px){#q{width:190px}}
+@media(max-width:1365px){
+ #top{grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto;gap:6px 12px!important;padding:6px 12px!important}
+ .brand{grid-column:1!important;grid-row:1!important}.brand img{display:none}
+ .bm{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;row-gap:0}.bm>div:first-child{flex-basis:100%;line-height:1.2}.bm .co{display:none}.bm .ver{margin-left:0;font-size:13px}
+ .bm h1{font-size:24px!important;margin:0}.bm .hint{display:none}.tsl{display:block}
+ .clock{display:none!important}
+ .sortbox{grid-column:2!important;grid-row:1!important}.sb1 label{display:none}#sortSel{min-height:48px;font-size:16px}#q{width:220px}
+ #sum{grid-column:1/-1!important;grid-row:2!important;max-width:none!important;gap:6px!important}
+ .st{min-height:48px!important;padding:3px 6px!important;flex-direction:row!important;gap:8px;justify-content:center}.st b{font-size:22px!important}.st span{font-size:14.5px!important}
+}
+@media(max-width:760px){
+ #top{grid-template-columns:minmax(0,1fr)!important}
+ .sortbox{grid-column:1!important;grid-row:2!important;width:100%}.sb1{flex:0 0 auto}.sb1:last-child{flex:1 1 auto}#q{width:100%}
+ #sum{grid-row:3!important}.tsl{white-space:normal}
+}
+@media(max-width:640px){.st{flex-direction:column!important;gap:0}.st b{font-size:22px!important}}
 </style><style>/* 2026-12-04 v014: 휴대폰(사용카드 QR)에서 수불부 표가 옆으로 넘치지 않게, 내용은 구분 아래 작은 글씨로 */
 .m2,.m2h{display:none}
 @media (max-width:640px){table.lg{font-size:14.5px}table.lg th{font-size:13.5px;padding:7px 3px}table.lg td{padding:7px 3px}.m2{display:block;font-size:13px;color:#374151;margin-top:3px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}.m2h{display:inline}table.lg td.r{white-space:nowrap}table.lg td.num:first-child{white-space:nowrap}table.lg tr.mh td{font-size:14.5px}}
@@ -139,9 +166,9 @@ table.lg tr.mh td{line-height:1.5}
 }
 </style></head><body>
 <header id="top">
- <div class="brand"><img src="brand_logo.png" alt="빵을그리다 로고"><div class="bm"><div><span class="co">빵을그리다 주식회사</span><span class="ver" id="ver"></span></div><h1>오늘의 재고 현황</h1><div class="hint">카드를 누르면 입고 · 출고 · 재고 내역</div></div></div>
+ <div class="brand"><img src="brand_logo.png" alt="빵을그리다 로고"><div class="bm"><div><span class="co">빵을그리다 주식회사</span><span class="ver" id="ver"></span></div><h1>오늘의 재고 현황</h1><div class="tsl num" id="tsl"></div><div class="hint">카드를 누르면 입고 · 출고 · 재고 내역</div></div></div>
  <div id="sum"></div>
- <div class="sortbox"><label for="sortSel">보는 순서</label><select id="sortSel"><option value="need">급한 순</option><option value="list">수불부 순서</option><option value="name">가나다순</option></select></div>
+ <div class="sortbox"><div class="sb1"><label for="sortSel">보는 순서</label><select id="sortSel"><option value="need">급한 순</option><option value="list">수불부 순서</option><option value="name">가나다순</option></select></div><div class="sb1"><label for="q">품목 찾기</label><div class="srch"><span class="mg" aria-hidden="true">🔍</span><input id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="품목 이름·초성" aria-label="품목 찾기 (이름·거래처·규격·초성)"><button type="button" id="qx" aria-label="찾기 지우기" hidden>✕</button></div></div></div>
  <div class="clock"><div class="t num" id="ck"></div><div class="s" id="ts1"></div><div class="s" id="ts2"></div></div>
 </header>
 <main id="grid"><div class="empty">재고 자료를 불러오는 중입니다…</div></main>
@@ -162,6 +189,11 @@ function kOf(it){if(it.k)return {k:it.k,q:!!it.kNone};const v=KEEP[it.code];if(!
 const VER=($('meta[name="stock-ver"]')||{}).content||'',BUILD=($('meta[name="stock-build"]')||{}).content||'';
 $('#ver').textContent=VER+' · '+BUILD.slice(5,16).replace('-','/')+' 업데이트';
 let IMG={};let D=null,LV=null,LVAT='',SORT='need',FIL='all',OPEN=null,KF='all';
+/* 2026-12-04 v017 품목 찾기: 이름·괄호 안 브랜드·거래처·규격·품목코드·보관 구분에서 글자 일부로 찾기. ㄱㄴㄷ 초성만 넣으면 초성으로 찾기 */
+let Q='';const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const qn=s=>String(s||'').toLowerCase().replace(/[\s·()\[\]\/_\-.,]/g,'');
+const cho=s=>Array.from(s).map(ch=>{const c=ch.charCodeAt(0)-44032;return c>=0&&c<11172?CHO[Math.floor(c/588)]:ch;}).join('');
+function qMatch(it){const q=qn(Q);if(!q)return true;const p=it.sp||{};const hay=qn([it.nm,it.sup,p.base,it.code,it.gg?'gg'+it.gg:'',(typeof kOf==='function'?kOf(it).k:'')].join(' '));if(hay.includes(q))return true;return /[ㄱ-ㅎ]/.test(q)&&cho(hay).includes(cho(q));}
 try{SORT=localStorage.getItem('stock4_sort')||'need';}catch(_){}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const kst=()=>new Date(Date.now()+(new Date().getTimezoneOffset()+540)*60000);
@@ -193,15 +225,15 @@ const NW=s=>'<span class="nw">'+s+'</span>';/* v015: 「·」는 앞 조각 끝�
 const J=a=>{a=a.filter(Boolean);return a.map((x,i)=>NW(x+(i<a.length-1?' ·':''))).join(' ');};const JB=a=>{a=a.filter(Boolean);return a.map((x,i)=>NW(x+(i<a.length-1?'<i class="sep"> ·</i>':''))).join(' ');};
 const nmMain=s=>String(s).replace(/\s*\(([^)]*)\)\s*$/,'').trim();const nmSub=s=>((String(s).match(/\(([^)]*)\)\s*$/)||[])[1]||'').replace(/\//g,' · ');
 function render(){
- if(!D)return;const rows=D.items.map((it,i)=>({it,i,c:calc(it)}));
+ if(!D)return;const rows=D.items.map((it,i)=>({it,i,c:calc(it)})).filter(x=>qMatch(x.it));
  const cnt={all:rows.length,r:0,o:0,g:0,n:0};rows.forEach(x=>cnt[x.c.st]++);
- const T=[['all','전체 품목',cnt.all,''],['r','확인 필요',cnt.r,'r'],['o','부족 주의',cnt.o,'o'],['g','여유',cnt.g,'g'],['n','사용 없음',cnt.n,'n']];
+ const T=[['all',Q?'찾은 품목':'전체 품목',cnt.all,''],['r','확인 필요',cnt.r,'r'],['o','부족 주의',cnt.o,'o'],['g','여유',cnt.g,'g'],['n','사용 없음',cnt.n,'n']];
  $('#sum').innerHTML=T.map(x=>'<button class="st '+x[3]+'" data-f="'+x[0]+'" aria-pressed="'+(FIL===x[0])+'"><b class="num">'+x[2]+'</b><span>'+x[1]+'</span></button>').join('');
  let L=rows.filter(x=>FIL==='all'||x.c.st===FIL);
  if(SORT==='need')L.sort((a,b)=>RANK[a.c.st]-RANK[b.c.st]||((a.c.days==null?1e9:a.c.days)-(b.c.days==null?1e9:b.c.days))||a.i-b.i);
  else if(SORT==='name')L.sort((a,b)=>a.it.nm.localeCompare(b.it.nm,'ko'));
  try{$('#sortSel').value=SORT;}catch(_){}
- if(!L.length){$('#grid').innerHTML='<div class="empty">이 구분에 해당하는 품목이 없습니다</div>';return;}
+ if(!L.length){$('#grid').innerHTML=Q&&!rows.length?'<div class="empty">「'+esc(Q)+'」에 맞는 품목이 없습니다<br><span style="font-size:17px;font-weight:700">이름 일부(예: 버터), 거래처, 규격, 초성(예: ㅂㅌ)으로 찾을 수 있습니다</span><br><button type="button" class="qclr">✕ 찾기 지우기</button></div>':'<div class="empty">이 구분에 해당하는 품목이 없습니다</div>';return;}
  const cardH=({it,c,kk})=>{const q=kgTxt(c.q);
   const d1=c.q<0?'':c.days==null?'':'<b class="num">약 '+(c.days>=100?'100일+':Math.floor(c.days)+'일치')+'</b>';
   const pk=it.spec&&c.q/it.spec>=0.1?' <span class="gg pk">포장 '+(Math.round(c.q/it.spec*10)/10)+'개</span>':'';
@@ -228,10 +260,12 @@ function fit(){const g=$('#grid');g.querySelectorAll('.stk').forEach(k=>{while(k
  if(!n||innerWidth<700||innerHeight<420)return;const cs=getComputedStyle(g);const W=g.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const H=innerHeight-g.getBoundingClientRect().top-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);const gap=8,HH=32,SG=4;
  const ns=S.map(s=>s.querySelectorAll('.card').length);const b=lay(ns,W,H,gap,HH,SG,170);
  if(!b||b.s<0.58)return;/* 너무 작아지면 맞춤 대신 아래로 넘김(잘림 방지) */
+ /* v017: 찾기로 품목이 몇 개만 남으면 카드가 화면 높이만큼 늘어나 빈 곳이 커지므로 카드 높이를 260px까지로 (찾기 안 할 때는 예전과 같음) */
+ const CAP=Q?260:1e9;if(b.ch>CAP){b.ch=CAP;b.s=Math.min((b.cw-Math.min(b.ch,b.cw*0.48))/180,b.ch/170);}
  g.classList.add('fit');g.style.setProperty('--s',String(Math.max(0.55,Math.min(1.6,b.s)).toFixed(3)));g.style.setProperty('--ph',Math.floor(Math.min(b.ch-4,b.cw*0.46))+'px');
  if(b.t==='A'){S.forEach((s,i)=>{const k=Math.min(ns[i],b.c);s.style.width=(k*b.cw+(k-1)*gap)+'px';const cg=s.querySelector('.cg');cg.style.gridTemplateColumns='repeat('+k+','+b.cw+'px)';cg.style.gridAutoRows=Math.floor(b.ch)+'px';});return;}
  g.classList.add('stk2');b.parts.forEach((p,j)=>{const ci=b.cols[j];const st=document.createElement('div');st.className='stk';st.style.width=(ci*b.cw+(ci-1)*gap)+'px';g.insertBefore(st,S[p[0]]);
-  let rows=0;p.forEach(si=>rows+=Math.ceil(ns[si]/ci));const chj=Math.floor((H-p.length*(HH+SG)-(rows-1)*gap)/rows);/* 기둥마다 남는 높이를 카드 높이로 채움(아래 빈 공간 없앰) */
+  let rows=0;p.forEach(si=>rows+=Math.ceil(ns[si]/ci));const chj=Math.min(CAP,Math.floor((H-p.length*(HH+SG)-(rows-1)*gap)/rows));/* 기둥마다 남는 높이를 카드 높이로 채움(아래 빈 공간 없앰) */
   st.style.setProperty('--ph',Math.floor(Math.min(chj-4,b.cw*0.46))+'px');
   p.forEach(si=>{const s=S[si];st.appendChild(s);const cg=s.querySelector('.cg');cg.style.gridTemplateColumns='repeat('+ci+','+b.cw+'px)';cg.style.gridAutoRows=chj+'px';});});}
 addEventListener('resize',()=>{clearTimeout(window.__ft);window.__ft=setTimeout(fit,120);});
@@ -265,10 +299,15 @@ document.addEventListener('click',e=>{const t=e.target;
  const k=t.closest('[data-k]');if(k){KF=k.dataset.k;detail(OPEN,true);return;}
  if(t.id==='ov'||t.closest('#px'))closeD();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD();});
+function setQ(v){Q=String(v||'').trim();const i=$('#q');if(i&&i.value!==v)i.value=v;$('#qx').hidden=!Q;$('.srch').classList.toggle('on',!!Q);render();}
+let qT=0;document.addEventListener('input',e=>{if(e.target&&e.target.id==='q'){clearTimeout(qT);const v=e.target.value;qT=setTimeout(()=>setQ(v),120);}});
+document.addEventListener('click',e=>{if(e.target.closest('#qx')||e.target.closest('.qclr')){setQ('');try{$('#q').focus();}catch(_){}}});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='q'&&e.key==='Escape'){e.stopPropagation();setQ('');}},true);
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='sortSel'){SORT=e.target.value;try{localStorage.setItem('stock4_sort',SORT);}catch(_){}render();}});
 function tick(){const t=kst();$('#ck').textContent=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
  const s1=LVAT?'이카운트 재고 '+LVAT:'';$('#ts1').textContent=s1;
- $('#ts2').textContent=D?'입출고 내역 '+String(D.built).slice(5,16).replace('-','/')+' 기준':'';}
+ $('#ts2').textContent=D?'입출고 내역 '+String(D.built).slice(5,16).replace('-','/')+' 기준':'';
+ $('#tsl').textContent=(LVAT?'이카운트 재고 '+LVAT:'')+(D?(LVAT?' · ':'')+'입출고 '+String(D.built).slice(5,16).replace('-','/')+' 기준':'');}
 async function loadLive(){try{const r=await fetch(LIVE+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const m={};for(const x of j.items||[])m[x.code]=x.qty;LV=m;const u=String(j.updatedAt||'');LVAT=u?u.slice(5,7)+'/'+u.slice(8,10)+' '+u.slice(11,16):'';}catch(_){}}
 async function loadData(){let fk=DEF_F;try{fk=localStorage.getItem('dash_fkey_v1')||DEF_F;}catch(_){}
  try{const r=await fetch('stock4.enc.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('자료 파일 '+r.status);let e=await r.json(),d;
