@@ -96,8 +96,31 @@ tbody td{font-weight:600}tr.z1 td{background:#F2F6FB}tr.z0 td{background:#fff}
 #cal .kh{grid-column:1/-1;color:#98a2b3;font-weight:700;font-size:.9em}
 #cal .cc.sun .kh,#cal .cc.sat .kh{color:#adb5bd}
 .p .band{white-space:nowrap;overflow:hidden;flex-wrap:nowrap}.p .band em,.p .band .pbtn{flex:none}
-.ptoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14284B;color:#fff;padding:14px 26px;border-radius:10px;font:800 22px 'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;z-index:50;display:none}</style></head><body>
-<header><div class="brand"><img class="lg" src="brand_logo.png" alt=""><div><div class="co">빵을그리다 주식회사<span class="vtop"> · v019 · 11/26 20:25 업데이트</span></div><h1>빵을그리다 해썹 주요 일지 현황</h1></div></div><div id="tabs" style="display:none"><button id="tb1" class="on">해썹 일지 현황</button><button id="tb2" style="display:none" aria-hidden="true">UTCA 출력일보</button></div><span id="sum" class="sum"></span><button id="prev">◀ 전일자</button><div id="date">-</div><button id="next">다음 ▶</button><button id="last">최신</button></header>
+.ptoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14284B;color:#fff;padding:14px 26px;border-radius:10px;font:800 22px 'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;z-index:50;display:none}</style><style id="kcolor-v020">/* 2026-12-05 v020 사용자 요청 「캘린더를 K-HACCP과 똑같이, 글자가 아니라 색으로 보게」: 일지 칸을 K-HACCP 달력과 같은 색으로 채움(흰 글자). 색 값은 K-HACCP 범례 그림(colorChart.png)과 달력 일지 칸에서 그대로 뽑음 — 미작성 #FF0000 · 검토중 #FFA500 · 검토 반려 #000000 · 작성 예정 #4F7BB0 · 승인중 #9956AF · 승인 완료 #87CEEB · 승인 반려 #3788D8 · 휴일 #CACACA, 오늘 칸 연노랑 rgba(255,220,40,.15) */
+#cal .kc{color:#fff!important;background:#4F7BB0;border-radius:3px!important;padding:.06em .32em!important;line-height:1.28!important;font-weight:700!important;text-shadow:0 0 1px rgba(0,0,0,.28)}
+#cal .kc b{display:none!important}
+#cal .kc.k-ok{background:#87CEEB!important}
+#cal .kc.k-bad{background:#FF0000!important}
+#cal .kc.k-rv{background:#FFA500!important}
+#cal .kc.k-rej{background:#000000!important}
+#cal .kc.k-arej{background:#3788D8!important}
+#cal .kc.k-ing{background:#9956AF!important}
+#cal .kc.k-prep{background:#4F7BB0!important}
+#cal .kc.c{box-shadow:inset .28em 0 #FFD400!important;padding-left:.5em!important}
+#cal .kh.kho{display:block;background:#CACACA;color:#fff;border-radius:3px;padding:.06em .32em;font-weight:700;text-shadow:0 0 1px rgba(0,0,0,.2)}
+#cal .cc.today{box-shadow:none!important;background:rgba(255,220,40,.15)!important}
+#cal .cc.today.sel{background:rgba(255,220,40,.28)!important}
+#cal .clg i.kd{display:inline-block;width:.85em;height:.85em;border-radius:50%;margin:0 4px 0 0;padding:0;vertical-align:-1px}
+#cal .clg span{display:inline-flex;align-items:center}
+#cal .band.kb .bb .b.r{background:#FF0000!important}
+#cal .band.kb .bb .b.o{background:#9956AF!important}
+#cal .band.kb .bb .b.g{background:#87CEEB!important;color:#0b2a40!important}
+#cal .cg.dots .kl{display:flex!important;flex-wrap:wrap;gap:3px;align-content:flex-start;padding-top:2px}
+#cal .cg.dots .kc{width:15px;height:11px;padding:0!important;font-size:0!important;line-height:0!important;border-radius:2px!important;flex:none;overflow:hidden}
+#cal .cg.dots .kc.c{box-shadow:inset 3px 0 #FFD400!important}
+#cal .cg.dots .kh{font-size:11px}
+</style></head><body>
+<header><div class="brand"><img class="lg" src="brand_logo.png" alt=""><div><div class="co">빵을그리다 주식회사<span class="vtop"> · v020 · 12/05 17:51 업데이트</span></div><h1>빵을그리다 해썹 주요 일지 현황</h1></div></div><div id="tabs" style="display:none"><button id="tb1" class="on">해썹 일지 현황</button><button id="tb2" style="display:none" aria-hidden="true">UTCA 출력일보</button></div><span id="sum" class="sum"></span><button id="prev">◀ 전일자</button><div id="date">-</div><button id="next">다음 ▶</button><button id="last">최신</button></header>
 <div id="main"><div id="cal"></div><div id="rt"><div id="mid"></div><div id="ccp"></div></div></div><div id="sheet2"><div id="s2msg">UTCA 출력일보 화면 자료 준비 중<br><span style="font-size:18px">사무실 PC가 다음 갱신 때 보냅니다</span></div><iframe id="utf" title="UTCA 출력일보" style="display:none"></iframe></div><div id="ptoast" class="ptoast"></div>
 <!-- 2026-11-23 업무 대시보드 시트용 복사본(v015 기준): 자료(data.js)·열쇠(key.js)·원본 그림(orig)은 넣지 않음. 열쇠는 대시보드(관리자 열쇠로 푼 자료)가 같은 주소 안에서만 넘겨 줌 -->
 <!-- 2026-11-23 v128: 시트가 안 보이면 대시보드가 window.__ccpPaused=true 로 알려 2분·10분 자료 당김을 멈춤(다시 보이면 __ccpKeyed 로 즉시 1회) --><script>
@@ -221,11 +244,11 @@ function calRender(){var el=$('cal');if(!el)return;var cal=DATA.cal,today=new Da
   if(it.length&&(dow==0||dow==6))busyW[dow]=1;
   cells.push({d:d,cls:cls+(hol&&!it.length?' hol':''),dn:dn,it:it,hol:hol,none:!hol&&!it.length&&d<=today})}
  function chip(x){return '<span class="kc k-'+x.c[0]+(x.cc?' c':'')+(x.n.length>5?' w':'')+'" title="'+esc((x.cc?'CCP · ':'')+x.full+' : '+x.s)+'"><b>'+x.c[1]+'</b>'+esc(x.n)+'</span>'}
- function inner(c){var h=c.dn+'<div class="kl">';if(c.hol&&!c.it.length)h+='<span class="kh">휴일</span>';h+=c.it.map(chip).join('');if(c.none)h+='<span class="kh">일지 없음</span>';return h+'</div>'}
+ function inner(c){var h=c.dn+'<div class="kl">';if(c.hol&&!c.it.length)h+='<span class="kh kho">휴일</span>';h+=c.it.map(chip).join('');if(c.none)h+='<span class="kh">일지 없음</span>';return h+'</div>'}
  var chips=(wb?'<span class="b r">⚠ 확인할 일지 '+wb+'건</span>':'')+(wi?'<span class="b o">결재 진행 '+wi+'건</span>':'')+(!wb&&!wi&&wn?'<span class="b g">✓ 모두 승인 '+wo+'건</span>':'');
  var bar='<i class="cb"></i>';
  el.innerHTML='<div class="band kb"><i>H</i><span class="kt">K-HACCP 종합현황</span><span class="bb">'+chips+'</span><em>'+(t1.getUTCMonth()+1)+'월 · '+esc(String(cal.at||'').slice(6,11)||String(cal.at||''))+' 기준</em></div>'+
-  '<div class="clg"><span><i style="color:#d92d20">✕</i>미작성</span><span><i style="color:#d97706">◐</i>검토중</span><span><i style="color:#ea7a00">◑</i>승인중</span><span><i style="color:#1e8e3e">✓</i>승인 완료</span><span><i style="color:#b42318">↩</i>반려</span><span><i style="color:#98a2b3">○</i>예정</span><span class="sp"></span><span class="cx">'+bar+'CCP 일지 <b style="color:#1556C4">파랑=승인</b> <b style="color:#C62828">빨강=미작성</b></span></div>'+
+  '<div class="clg">'+[['#FF0000','미작성'],['#FFA500','검토중'],['#000000','검토 반려'],['#4F7BB0','작성 예정'],['#9956AF','승인중'],['#87CEEB','승인 완료'],['#3788D8','승인 반려'],['#CACACA','휴일']].map(function(x){return '<span><i class="kd" style="background:'+x[0]+'"></i>'+x[1]+'</span>'}).join('')+'<span class="sp"></span><span class="cx">'+bar+'CCP 일지</span></div>'+
   '<div class="chd">'+'일월화수목금토'.split('').map(function(w,i){return '<div class="'+(i==0?'sun':i==6?'sat':'')+'">'+w+'</div>'}).join('')+'</div><div class="cg"></div>';
  /* 주말 칸: 이달 주말에 일지가 하나도 없으면 좁게, 있으면 평일과 같은 폭 */
  var cols=[0,1,2,3,4,5,6].map(function(i){return (i==0||i==6)&&!busyW[i]?'.26fr':'1fr'}).join(' ');
@@ -242,7 +265,7 @@ function calRender(){var el=$('cal');if(!el)return;var cal=DATA.cal,today=new Da
  var nR=Math.ceil(cells.length/7),CH=cg.children;
  function hov(){return [].some.call(cg.querySelectorAll('.kc'),function(k){return k.scrollWidth>k.clientWidth+1})}
  function need(){cg.style.gridTemplateRows='repeat('+nR+',max-content)';var h=[];for(var r=0;r<nR;r++){var m=0;for(var c=0;c<7;c++){var x=CH[r*7+c];if(x)m=Math.max(m,x.scrollHeight)}h.push(m+1)}return h}
- cg.style.gridTemplateRows='repeat('+nR+',1fr)';var avail=cg.clientHeight,fs,h,sum;
+ /* v020: 달력 폭이 좁으면(아이패드 세로 등) 일지 이름 대신 K-HACCP 색 네모만 — 색으로 한눈에 */cg.classList.toggle('dots',el.clientWidth<520);cg.style.gridTemplateRows='repeat('+nR+',1fr)';var avail=cg.clientHeight,fs,h,sum;
  for(fs=17;fs>=9;fs-=.5){cg.style.fontSize=fs+'px';h=need();sum=h.reduce(function(a,b){return a+b},0);if(sum<=avail&&!hov())break}
  if(fs<9){fs=9;cg.style.fontSize='9px';h=need();sum=h.reduce(function(a,b){return a+b},0)}
  var ex=Math.max(0,avail-sum);cg.style.gridTemplateRows=h.map(function(v){return Math.floor(v+ex/nR)+'px'}).join(' ');
