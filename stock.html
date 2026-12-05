@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="stock-ver" content="v020">
-<meta name="stock-build" content="2026-12-05 17:35 v020 상세 창 가운데 팝업·끌어 옮기기·수불 내역 표 정돈">
+<meta name="stock-ver" content="v021">
+<meta name="stock-build" content="2026-12-05 17:43 v021 팝업 크게·크기 조절·수불 표 넓게">
 <title>오늘의 재고 현황 · 빵을그리다</title>
 <meta name="theme-color" content="#FFFFFF">
 <style>
@@ -265,6 +265,51 @@ table.lg tr.mh td{line-height:1.5}
  #pn .chip.kt{min-height:42px;font-size:15px;padding:0 6px 0 11px;gap:6px}#pn .chip.kt .cn{min-width:26px;height:26px;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){#pn,#pn.show,#ov{transition:none!important}}
+</style>
+<style>/* 2026-12-05 v021 사용자 요청 「PC에서 팝업이 너무 작다, 아래 수불 내역 표가 더 많이 보이게」: 기본 크기 화면의 92%(최대 1600px)·94%, 「크게」 = 거의 전체 화면, 오른쪽 아래 모서리로 크기 조절. 넓은 창(폭 1000px 이상)에서는 위 숫자 칸을 한 줄로 압축하고 칩도 한 줄, 표 글자 한 단계 크게. 휴대폰 시트는 그대로 */
+#pn .rsz{display:none}
+@media (min-width:641px){
+ #pn{width:min(1600px,92vw);height:94vh}
+ #pn.big{width:calc(100vw - 16px)!important;height:calc(100vh - 16px)!important}
+ #pn .rsz{display:block;position:absolute;right:0;bottom:0;width:30px;height:30px;z-index:4;cursor:nwse-resize;touch-action:none;border-bottom-right-radius:20px;background:linear-gradient(135deg,transparent 0 52%,#94a3b8 52% 58%,transparent 58% 68%,#94a3b8 68% 74%,transparent 74% 84%,#94a3b8 84% 90%,transparent 90%)}
+ #pn .rsz:hover{background-color:rgba(148,163,184,.15)}
+ #pn .ph{padding:8px 12px 8px 16px;gap:12px}
+ #pt img{width:56px!important;height:56px!important}
+ #pn .ph h2{font-size:25px}
+ #pn .phm{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap}#pn .ph .sub{margin-top:0}
+ #pn .bd{padding:12px 16px 20px}
+ #pn table.lg th{top:-12px}
+}
+@media (min-width:641px) and (max-width:1199px){#pn{width:96vw;height:94vh}}
+@media (min-width:1000px){
+ #pn .kx{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.2fr);gap:8px}
+ #pn .kc{padding:7px 12px 9px;border-left-width:6px;border-radius:12px}
+ #pn .kc.now{grid-column:auto;display:block}
+ #pn .kc.spg{grid-column:auto;padding:0}
+ #pn .kc .kh{font-size:15px;gap:6px}
+ #pn .kc .kh svg{width:20px;height:20px}
+ #pn .kc>b,#pn .kc .spi>b{font-size:30px;margin-top:3px}
+ #pn .kc.now>b{font-size:34px;margin-top:3px}
+ #pn .kc.now .lab{font-size:14px;padding:1px 8px}
+ #pn .kc.spg .spi{padding:7px 12px 9px}
+ #pn .kc.spg .spi>b{font-size:27px}
+ #pn .kc.spg .spi>small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #pn .ichs{flex-wrap:nowrap;overflow-x:auto;margin:8px 0 0;gap:6px;scrollbar-width:thin}
+ #pn .ich{flex:none;min-height:34px;padding:2px 11px}
+ #pn .info,#pn .warn{margin-top:8px}
+ #pn .kinds{margin:10px 0 8px}
+ #pn .chip.kt{min-height:42px}
+}
+@media (min-width:1200px){
+ #pn table.lg{font-size:18px}
+ #pn table.lg th{font-size:16px;padding:10px 10px}
+ #pn table.lg td{padding:9px 10px;line-height:1.35}
+ #pn table.lg td.c-d{padding-left:16px}#pn table.lg th.c-d{padding-left:16px}
+ #pn table.lg td.r{padding-right:16px}#pn table.lg th.c-n{padding-right:16px}
+ #pn .memo{font-size:16.5px}
+ #pn .k{font-size:15px}
+ #pn .mhw b{font-size:18px}#pn .mc{font-size:15px}
+}
 </style></head><body>
 <header id="top">
  <div class="brand"><img src="brand_logo.png" alt="빵을그리다 로고"><div class="bm"><div><span class="co">빵을그리다 주식회사</span><span class="ver" id="ver"></span></div><h1>오늘의 재고 현황</h1><div class="tsl num" id="tsl"></div><div class="hint">카드를 누르면 입고 · 출고 · 재고 내역</div></div></div>
@@ -274,7 +319,7 @@ table.lg tr.mh td{line-height:1.5}
 </header>
 <main id="grid"><div class="empty">재고 자료를 불러오는 중입니다…</div></main>
 <div id="ov"></div>
-<aside id="pn" role="dialog" aria-modal="true" aria-labelledby="pt" aria-hidden="true"><div class="ph" id="ph" title="머리를 잡고 끌면 창이 움직입니다 · 두 번 누르면 가운데로"><span class="grab" aria-hidden="true"></span><div class="phm"><h2 id="pt"></h2><div class="sub" id="ps"></div></div><div class="pbs"><span class="mvh" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span>끌어서 이동</span></span><button class="pc" id="pcen" type="button" aria-label="창을 가운데로"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span>가운데로</span></button><button class="x" id="px" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="bd" id="pb"></div></aside>
+<aside id="pn" role="dialog" aria-modal="true" aria-labelledby="pt" aria-hidden="true"><div class="ph" id="ph" title="머리를 잡고 끌면 창이 움직입니다 · 두 번 누르면 가운데로"><span class="grab" aria-hidden="true"></span><div class="phm"><h2 id="pt"></h2><div class="sub" id="ps"></div></div><div class="pbs"><span class="mvh" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span>끌어서 이동</span></span><button class="pc" id="pbig" type="button" aria-pressed="false" aria-label="창 크게 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>크게</span></button><button class="pc" id="pcen" type="button" aria-label="창을 가운데로"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span>가운데로</span></button><button class="x" id="px" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="bd" id="pb"></div><span class="rsz" id="prs" title="끌어서 창 크기 조절" aria-hidden="true"></span></aside>
 <script>
 (function(){
 'use strict';
@@ -410,12 +455,17 @@ function detail(code,keep){
  $('#pb').innerHTML=h;if(!keep)$('#pb').scrollTop=0;pnOpen();}
 function closeD(){if(!OPEN&&!$('#pn').classList.contains('show'))return;OPEN=null;const pn=$('#pn');$('#ov').classList.remove('show');pn.classList.remove('show','drag');pn.style.removeProperty('--sy');pn.setAttribute('aria-hidden','true');try{if(PN.last&&document.contains(PN.last))PN.last.focus({preventScroll:true});}catch(_){}PN.last=null;}
 /* 2026-12-04 v020 상세 창 = 가운데 팝업. 머리를 잡고 끌어 옮기기(화면 밖으로는 못 나감), 두 번 누르기·「가운데로」 단추로 가운데 복귀, 위치는 이 기기에 기억. 휴대폰(폭 640 이하)은 아래에서 올라오는 시트, 머리를 아래로 쓸면 닫힘 */
-const PN={dx:0,dy:0,last:null};try{const s=JSON.parse(localStorage.getItem('stock4_pnpos')||'null');if(s&&isFinite(s.dx)&&isFinite(s.dy)){PN.dx=s.dx;PN.dy=s.dy;}}catch(_){}
+const PN={dx:0,dy:0,last:null,size:null,big:false};try{const z=JSON.parse(localStorage.getItem('stock4_pnsize')||'null');if(z&&z.w>200&&z.h>200)PN.size=z;PN.big=localStorage.getItem('stock4_pnbig')==='1';}catch(_){}try{const s=JSON.parse(localStorage.getItem('stock4_pnpos')||'null');if(s&&isFinite(s.dx)&&isFinite(s.dy)){PN.dx=s.dx;PN.dy=s.dy;}}catch(_){}
 const isSheet=()=>innerWidth<=640;
 function pnSet(dx,dy,save){const pn=$('#pn');PN.dx=Math.round(dx);PN.dy=Math.round(dy);pn.style.setProperty('--dx',PN.dx+'px');pn.style.setProperty('--dy',PN.dy+'px');if(save){try{localStorage.setItem('stock4_pnpos',JSON.stringify({dx:PN.dx,dy:PN.dy}));}catch(_){}}}
 function pnClamp(save){if(isSheet()){pnSet(0,0,false);return;}const pn=$('#pn');const w=pn.offsetWidth,h=pn.offsetHeight,m=8;const mx=Math.max(0,(innerWidth-w)/2-m),my=Math.max(0,(innerHeight-h)/2-m);pnSet(Math.max(-mx,Math.min(mx,PN.dx)),Math.max(-my,Math.min(my,PN.dy)),save);}
 function pnCenter(){pnSet(0,0,true);}
-function pnOpen(){const pn=$('#pn');if(pn.classList.contains('show'))return;PN.last=document.activeElement;pn.classList.remove('drag');pn.style.removeProperty('--sy');pnClamp(false);$('#ov').classList.add('show');pn.classList.add('show');pn.setAttribute('aria-hidden','false');setTimeout(()=>{try{$('#px').focus({preventScroll:true});}catch(_){}},30);}
+/* 2026-12-05 v021: 창 크기 = 기본(화면의 92%·94%) / 크게(거의 전체 화면) / 직접 조절(오른쪽 아래 모서리 끌기). 이 기기에 기억 */
+const ICB={"big":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5\"/></svg>","small":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5\"/></svg>"};
+function pnSaveSize(){try{if(PN.size)localStorage.setItem('stock4_pnsize',JSON.stringify(PN.size));else localStorage.removeItem('stock4_pnsize');localStorage.setItem('stock4_pnbig',PN.big?'1':'0');}catch(_){}}
+function pnSize(){const pn=$('#pn'),sh=isSheet();pn.classList.toggle('big',!sh&&PN.big);if(sh||PN.big||!PN.size){pn.style.width='';pn.style.height='';}else{pn.style.width=Math.max(520,Math.min(PN.size.w,innerWidth-16))+'px';pn.style.height=Math.max(360,Math.min(PN.size.h,innerHeight-16))+'px';}
+ const b=$('#pbig');if(b){const on=PN.big||!!PN.size;b.innerHTML=(on?ICB.small:ICB.big)+'<span>'+(on?'기본 크기':'크게')+'</span>';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'창 기본 크기로':'창 크게 보기');}}
+function pnOpen(){const pn=$('#pn');if(pn.classList.contains('show'))return;PN.last=document.activeElement;pn.classList.remove('drag');pn.style.removeProperty('--sy');pnSize();if(PN.big)pnSet(0,0,false);pnClamp(false);$('#ov').classList.add('show');pn.classList.add('show');pn.setAttribute('aria-hidden','false');setTimeout(()=>{try{$('#px').focus({preventScroll:true});}catch(_){}},30);}
 (function(){const ph=$('#ph'),pn=$('#pn');let st=null;
  ph.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button'))return;st={x:e.clientX,y:e.clientY,dx:PN.dx,dy:PN.dy,t:Date.now(),moved:false};pn.classList.add('drag');try{ph.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
  ph.addEventListener('pointermove',e=>{if(!st)return;const mx=e.clientX-st.x,my=e.clientY-st.y;if(Math.abs(mx)+Math.abs(my)>3)st.moved=true;
@@ -426,7 +476,13 @@ function pnOpen(){const pn=$('#pn');if(pn.classList.contains('show'))return;PN.l
  ph.addEventListener('pointerup',end);ph.addEventListener('pointercancel',end);
  ph.addEventListener('dblclick',e=>{if(!e.target.closest('button')&&!isSheet())pnCenter();});
  $('#pcen').addEventListener('click',pnCenter);
- addEventListener('resize',()=>{if(pn.classList.contains('show'))pnClamp(false);});
+ $('#pbig').addEventListener('click',()=>{if(PN.big||PN.size){PN.big=false;PN.size=null;}else PN.big=true;pnSaveSize();pnSize();if(PN.big)pnSet(0,0,true);else pnClamp(true);});
+ const rs=$('#prs');let rz=null;
+ rs.addEventListener('pointerdown',e=>{if(e.button!==0||isSheet())return;rz={x:e.clientX,y:e.clientY,w:pn.offsetWidth,h:pn.offsetHeight,dx:PN.dx,dy:PN.dy};PN.big=false;pn.classList.remove('big');pn.classList.add('drag');try{rs.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();e.stopPropagation();});
+ rs.addEventListener('pointermove',e=>{if(!rz)return;const nw=Math.max(520,Math.min(innerWidth-16,rz.w+(e.clientX-rz.x))),nh=Math.max(360,Math.min(innerHeight-16,rz.h+(e.clientY-rz.y)));pn.style.width=nw+'px';pn.style.height=nh+'px';PN.dx=rz.dx+(nw-rz.w)/2;PN.dy=rz.dy+(nh-rz.h)/2;pnClamp(false);});
+ const rend=()=>{if(!rz)return;pn.classList.remove('drag');PN.size={w:pn.offsetWidth,h:pn.offsetHeight};rz=null;pnSaveSize();pnSize();pnClamp(true);};
+ rs.addEventListener('pointerup',rend);rs.addEventListener('pointercancel',rend);
+ addEventListener('resize',()=>{if(pn.classList.contains('show')){pnSize();pnClamp(false);}});
  /* 키보드: 창 안에서만 Tab 이동 */
  document.addEventListener('keydown',e=>{if(e.key!=='Tab'||!pn.classList.contains('show'))return;const f=[...pn.querySelectorAll('button,[href],input,select,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];if(!pn.contains(document.activeElement)){e.preventDefault();a.focus();}else if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}});
 })();
