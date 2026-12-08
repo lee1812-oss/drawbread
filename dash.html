@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v158"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-09 08:10 v158 업무 1면 냉동고·배송정보 칸 제목 줄 없앰">
+<meta name="dash-ver" content="v159"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-09 08:21 v159 새로고침 = 모든 자료 동기화">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -1509,7 +1509,7 @@ function dsCompanyNaver(data) {
     companyOnly:true, adWithheld:!!(src.ad?.count || src.ad?.line) && !ads.length };
 }
 
-function companyScreenData(p){if(p){p.naver=(p.naver||[]).map(dsCompanyNaver);p.utca=[];/* 2026-12-08 v151: 냉동고 온도 칸용 */try{window.__dashStaff=!!p.staff;if(p.fzKey)window.__fzKey=String(p.fzKey);}catch(_){}}return p;}
+function companyScreenData(p){if(p){p.naver=(p.naver||[]).map(dsCompanyNaver);p.utca=[];/* 2026-12-08 v151: 냉동고 온도 칸용 */try{window.__dashStaff=!!p.staff;if(p.fzKey)window.__fzKey=String(p.fzKey);}catch(_){}/* 2026-12-09 v159: 새로고침 전체 동기화 */try{window.__dashShare=p.staff?null:(p.share||null);window.__dashSync=p.sync||null;}catch(_){}}return p;}
 let D=null,loadErr='',lastLoad=0,openKind=null;
 
 function pickKey(s){s=String(s||'');try{s=decodeURIComponent(s);}catch(_){}const m=s.match(/(?:^|[#?&\s])k=([A-Za-z0-9_-]{16,})/);if(m)return m[1];const t=s.trim();return /^[A-Za-z0-9_-]{16,}$/.test(t)?t:'';}
@@ -3657,5 +3657,67 @@ html.viewonly body::after{content:'보기 전용';position:fixed;right:10px;bott
 })();
 </script>
 
+<style id="v159-sync-style">/* 2026-12-09 v159 조조: 새로고침 단추 아래 「전체 동기화」 상태 한 줄 */
+#bRef{flex-wrap:wrap;align-content:center;row-gap:0;line-height:1.1}
+#bRef .syn{flex-basis:100%;text-align:center;font-size:12.5px;font-weight:800;white-space:nowrap;letter-spacing:-.2px}
+#bRef .syn:empty{display:none}
+#bRef .syn.ok{color:#15803d}#bRef .syn.wait{color:#c2410c}#bRef .syn.err{color:#dc2626}
+body.night #bRef .syn.ok{color:#4ade80}body.night #bRef .syn.wait{color:#fdba74}
+#synToast{position:fixed;top:12px;right:12px;z-index:9999;max-width:440px;background:#0D1C42;color:#fff;font:700 16px/1.45 Pretendard,"Noto Sans KR",sans-serif;padding:12px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.35);word-break:keep-all;display:none}
+#synToast b{color:#FCF1D0}
+</style>
+<script>
+/* 2026-12-09 v159 조조: 「새로고침」 = 모든 자료 동기화 (이혜영 님 요청 「새로고침하면 그 시간에 모든 자료가 동기화되게」)
+   1) 누르는 즉시: 대시보드 자료 + 업무 3면·4면(오늘의 재고 현황)·해썹 일지 현황 화면 + 냉동고 온도를 모두 다시 읽음.
+   2) 관리자 화면은 동시에 「전체 동기화 요청」을 공유 저장소에 남김(D.share, 관리자 열쇠로 암호화된 자료에만 있음).
+      사무실 PC 감시(2분마다)가 받아 두고, 조조 No.37(06:15~20:45 매시 15·45분)이 K-HACCP·공장 운영·재고(4면·가용·현황)·3면 복도·생산 계획을 새로 읽어 게시(약 5분).
+      메일·배송표는 정해진 시각 그대로. 같은 기기에서 2분 안에 다시 누르면 요청은 한 번만.
+   3) 단추 아래 한 줄: 「동기화 대기 · HH:MM쯤」(주황) → 끝나면 「전체 동기화 HH:MM」(초록). 기다리는 동안 1분마다 새 자료가 올라왔는지 보고 저절로 다시 읽음. */
+(function(){'use strict';
+var LSQ='dash_sync_req_v1',LSA='dash_sync_req_at',lm0='',endSeen='',oldRef=null;
+function g(k){try{return localStorage.getItem(k)||'';}catch(_){return '';}}
+function s(k,v){try{localStorage.setItem(k,v);}catch(_){}}
+function kd(ms){return new Date((ms||Date.now())+9*3600e3);}
+function p2(n){return String(n).padStart(2,'0');}
+function hm(ms){var d=kd(ms);return p2(d.getUTCHours())+':'+p2(d.getUTCMinutes());}
+function eta(reqMs){var t=reqMs+2.5*60e3,d=kd(t),h=d.getUTCHours(),m=d.getUTCMinutes(),sh,sm;
+  if(m<15){sh=h;sm=15;}else if(m<45){sh=h;sm=45;}else{sh=h+1;sm=15;}
+  if(sh<6||(sh===6&&sm<15)){sh=6;sm=15;}
+  if(sh>20||(sh===20&&sm>45))return '';
+  var e=sh*60+sm+5;return p2(Math.floor(e/60))+':'+p2(e%60);}
+function SH(){return window.__dashShare||null;}function SY(){return window.__dashSync||{};}function admin(){var x=SH();return !window.__dashStaff&&!!(x&&x.u&&x.k);}
+function toast(h){var t=document.getElementById('synToast');if(!t){t=document.createElement('div');t.id='synToast';t.setAttribute('role','status');document.body.appendChild(t);t.onclick=function(){t.style.display='none';};}
+  t.innerHTML=h;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none';},9000);}
+async function send(){if(!admin())return 'staff';
+  if(Date.now()-(+g(LSA)||0)<2*60e3)return 'recent';
+  var ts=new Date().toISOString(),dd=kd().toISOString().slice(0,10);
+  var row={ts:ts,week:'',code:'dashsync~'+dd+'~'+ts,name:'대시보드 새로고침 요청',kind:'plog',note:JSON.stringify({x:'dashsync',n:JSON.stringify({d:dd,by:(navigator.userAgent.indexOf('Windows')>=0?'PC':'기기')+' 대시보드'})})};
+  var ac=new AbortController(),tm=setTimeout(function(){ac.abort();},9000);
+  try{var r=await fetch(SH().u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SH().k,rows:[row],user:'업무 대시보드',device:'dash'}),signal:ac.signal});var j=await r.json();
+    if(!j||!j.ok)throw new Error((j&&j.error)||'응답 오류');s(LSQ,ts);s(LSA,String(Date.now()));return 'ok';}
+  catch(e){return 'err';}finally{clearTimeout(tm);}}
+function reloadFrames(){['corrFrame','stockFrame','sheetFrame'].forEach(function(id){var f=document.getElementById(id);if(f){try{f.contentWindow.location.reload();}catch(_){}}});
+  try{var b=document.querySelector('#frzCol [data-frzact="re"]');if(b)b.click();}catch(_){}}
+function pending(){var mr=g(LSQ);if(!mr)return false;var sy=SY();if(sy.req&&sy.req>=mr)return false;return Date.now()-Date.parse(mr)<3*3600e3;}
+function paint(){var b=document.getElementById('bRef');if(!b)return;var el=b.querySelector('.syn');if(!el){el=document.createElement('small');el.className='syn';b.appendChild(el);}
+  if(!admin()){el.textContent='';return;}
+  var sy=SY();
+  if(pending()){var mr=Date.parse(g(LSQ)),e=eta(mr);el.className='syn wait';el.textContent=e?'동기화 대기 · '+e+'쯤':'동기화 내일 아침';b.title='전체 동기화 요청 '+hm(mr)+' 접수 — '+(e?e+'쯤 반영 예정':'운영 시간(06:15~20:45) 밖이라 내일 아침 반영');return;}
+  if(sy.endAt){var today=kd().toISOString().slice(0,10),day=sy.endAt.slice(0,10);el.className='syn '+(sy.fail?'err':'ok');el.textContent=(sy.fail?'동기화 실패 ':'전체 동기화 ')+(day===today?'':(+day.slice(5,7))+'/'+(+day.slice(8,10))+' ')+sy.endAt.slice(11,16);
+    var bad=(sy.steps||[]).filter(function(x){return !x.ok;});b.title='마지막 전체 동기화 '+sy.endAt.slice(5,16)+(bad.length?' · 안 된 것: '+bad.map(function(x){return x.n;}).join(', '):' · 모두 성공');return;}
+  el.textContent='';}
+async function poll(){if(document.hidden||!pending())return;
+  try{var r=await fetch('dash.enc.json?h='+Date.now(),{method:'HEAD',cache:'no-store'});var lm=r.headers.get('last-modified')||'';if(!lm0){lm0=lm;return;}if(lm&&lm!==lm0){lm0=lm;if(oldRef)await oldRef.call(document.getElementById('bRef'));}}catch(_){}}
+function watchEnd(){try{var e=SY().endAt||'';if(!endSeen){endSeen=e||'-';return;}if(e&&e!==endSeen){endSeen=e;reloadFrames();paint();}}catch(_){}}
+function wire(){var b=document.getElementById('bRef');if(!b||b._syn)return;b._syn=1;var old=b.onclick;oldRef=old;
+  b.onclick=async function(ev){var r=await send();
+    if(r==='ok'){var e=eta(Date.now());toast('<b>전체 동기화 요청을 보냈어요</b><br>화면은 지금 다시 읽었고, K-HACCP·공장 운영·재고는 '+(e?'<b>'+e+'쯤</b> 새 자료로 바뀌어요(조조가 매시 15·45분에 처리, 약 5분).':'운영 시간(06:15~20:45) 밖이라 <b>내일 아침</b>에 바뀌어요.')+'<br>메일·배송표는 정해진 시각 그대로예요.');}
+    else if(r==='recent'){toast('<b>방금 보낸 동기화 요청이 처리 대기 중이에요</b><br>화면 자료만 다시 읽었어요.');}
+    else if(r==='err'){toast('<b>동기화 요청을 보내지 못했어요</b> (인터넷 확인)<br>화면 자료는 다시 읽었어요.');}
+    reloadFrames();paint();lm0='';return old&&old.call(this,ev);};}
+function start(){wire();paint();setInterval(function(){wire();paint();watchEnd();},5000);setInterval(poll,60000);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 </body>
 </html>
