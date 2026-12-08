@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v152"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-08 20:35 v152 냉동고 2 = 공장 복도 웹캠">
+<meta name="dash-ver" content="v153"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-08 20:38 v153 냉동고 2 = 공장 복도 웹캠, 잘못 읽은 값 그래프 제외">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -3472,8 +3472,10 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
   function load(force){if(!key()){paint();return Promise.resolve();}if(BUSY)return Promise.resolve();BUSY=true;
     return call({a:'list'}).then(function(r){BUSY=false;if(!r||!r.ok){ERR=r&&r.err==='key'?'냉동고 지킴이 열쇠가 바뀐 것 같아요. 조조에게 말씀해 주세요.':'온도 서버에서 답이 없어요. 잠시 뒤 다시 해 볼게요.';if(r&&r.err==='key')DEVS=[];paint();return;}ERR='';DEVS=r.devs||[];LAST=Date.now();paint();sparks(force);})
       .catch(function(){BUSY=false;ERR='인터넷 연결을 확인해 주세요.';paint();});}
-  function sparks(force){var c=cfg();for(var i=0;i<5;i++){(function(d){if(!d)return;if(!force&&SPARKAT[d.id]&&Date.now()-SPARKAT[d.id]<5*60000)return;SPARKAT[d.id]=Date.now();call({a:'series',dev:d.id,hours:6}).then(function(r){if(r&&r.ok){var vv=(r.pts||[]).filter(function(p){return p[1]!=null;}).map(function(p){return p[1];});SPARK[d.id]={svg:spark(r.pts,d.limit),lo:vv.length?Math.min.apply(null,vv):null,hi:vv.length?Math.max.apply(null,vv):null};paint();}}).catch(function(){});})(devOf(i,c));}}
+  function sparks(force){var c=cfg();for(var i=0;i<5;i++){(function(d){if(!d)return;if(!force&&SPARKAT[d.id]&&Date.now()-SPARKAT[d.id]<5*60000)return;SPARKAT[d.id]=Date.now();call({a:'series',dev:d.id,hours:6}).then(function(r){if(r&&r.ok){r.pts=okPts(r.pts);var vv=(r.pts||[]).filter(function(p){return p[1]!=null;}).map(function(p){return p[1];});SPARK[d.id]={svg:spark(r.pts,d.limit),lo:vv.length?Math.min.apply(null,vv):null,hi:vv.length?Math.max.apply(null,vv):null};paint();}}).catch(function(){});})(devOf(i,c));}}
 
+  /* v153: 냉동고에서 나올 수 없는 값(30℃ 넘음 = 웹캠이 잘못 읽은 값)은 그래프·최고값에서 뺌. 서버 기록은 그대로 */
+  function okPts(a){return (a||[]).map(function(p){return (p&&p[1]!=null&&p[1]>30)?[p[0],null].concat(p.slice(2)):p;});}
   function ensure(){var el=document.getElementById('frzCol');var m=document.getElementById('main');if(!el){el=document.createElement('section');el.id='frzCol';el.setAttribute('aria-label','냉동고 온도');if(m)m.after(el);else document.body.append(el);el.addEventListener('click',onClick);paint();}else if(m&&el.previousElementSibling!==m&&el.parentElement===document.body&&m.parentElement===document.body){m.after(el);}return el;}
   function onClick(e){var a=e.target.closest('[data-frzact]');if(a){var k=a.dataset.frzact;if(k==='re')load(true);else if(k==='key')askKey();else if(k==='iv')openAll();return;}var c=e.target.closest('[data-frz]');if(c)openDlg(+c.dataset.frz);}
   function askKey(){var v=prompt('냉동고 지킴이 회사 열쇠를 넣어 주세요.\n(이 PC 브라우저에만 저장되고 화면에는 보이지 않아요)');if(!v)return;v=String(v).trim();if(v.length<8){alert('열쇠가 너무 짧아요.');return;}var o=fz();o.key=v;try{localStorage.setItem(FZLS,JSON.stringify(o));}catch(e){}ERR='';load(true);}
@@ -3503,7 +3505,7 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
     D.classList.add('show');D.querySelector('#frzDev').addEventListener('change',function(){var x=DEVS.filter(function(z){return z.id===this.value;},this)[0];['frzLim','frzMin','frzIv'].forEach(function(id){D.querySelector('#'+id).disabled=!x;});if(x){D.querySelector('#frzLim').value=x.limit;D.querySelector('#frzMin').value=x.minutes;D.querySelector('#frzIv').value=String(x.interval);}});
     graph();}
   function graph(){var i=CUR;if(i<0)return;var d=devOf(i),G=document.getElementById('frzGr'),T=document.getElementById('frzTb');if(!d||!G)return;var hrs=HRS;G.innerHTML='<p class="hint">불러오는 중…</p>';
-    call({a:'series',dev:d.id,hours:hrs}).then(function(r){if(CUR!==i||hrs!==HRS)return;var pts=(r&&r.ok&&r.pts)||[];var v=pts.filter(function(p){return p[1]!=null;});
+    call({a:'series',dev:d.id,hours:hrs}).then(function(r){if(CUR!==i||hrs!==HRS)return;if(r&&r.pts)r.pts=okPts(r.pts);var pts=(r&&r.ok&&r.pts)||[];var v=pts.filter(function(p){return p[1]!=null;});
       if(v.length<2){G.innerHTML='<p class="hint">이 기간에 기록이 아직 충분하지 않아요.</p>';T.innerHTML='<p class="hint" style="padding:8px">기록 없음</p>';return;}
       var W=700,H=280,L=70,R=10,TP=12,B=34,t0=Date.now()-hrs*3600000,t1=Date.now(),lo=Infinity,hi=-Infinity;v.forEach(function(p){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1]);});lo=Math.min(lo,d.limit);hi=Math.max(hi,d.limit);lo=Math.floor(lo-1);hi=Math.ceil(hi+1);
       var X=function(t){return L+(t-t0)/(t1-t0)*(W-L-R);},Y=function(x){return TP+(hi-x)/(hi-lo)*(H-TP-B);};var s='';
