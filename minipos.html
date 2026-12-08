@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#3B2414">
+<title>빵을그리다 · 미니 포스기 업무 화면</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#F4EFE7;--ink:#24170D;--brown:#5A3A22;--deep:#3B2414;--line:#E2D6C4;--gold:#BF913C}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',system-ui,sans-serif;word-break:keep-all;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{display:flex;flex-direction:column}
+/* 머리 */
+.top{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--deep);color:#fff;min-height:68px}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand b{font-size:24px;font-weight:800;letter-spacing:-.3px}
+.brand span{font-size:15px;color:#E9D9BF;font-weight:600}
+.ver{background:var(--gold);color:#24170D;font-weight:800;border-radius:8px;padding:4px 9px;font-size:14px;white-space:nowrap}
+.sp{flex:1}
+.clock{text-align:right;line-height:1.1}
+.clock .t{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.clock .d{font-size:15px;color:#E9D9BF;font-weight:600}
+.tbtn{min-height:54px;min-width:120px;padding:0 16px;border-radius:12px;border:2px solid #E9D9BF;background:transparent;color:#fff;font-size:18px;font-weight:800;font-family:inherit}
+.tbtn:active{background:#ffffff22}
+/* 8칸 */
+.grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:14px;padding:14px 16px}
+.k{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;border:0;border-radius:20px;padding:18px 18px 16px;color:#fff;text-align:left;font-family:inherit;box-shadow:0 3px 0 rgba(0,0,0,.18),0 8px 18px rgba(60,36,20,.14);overflow:hidden;min-height:0}
+.k:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.k .no{font-size:17px;font-weight:800;background:rgba(255,255,255,.2);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.k svg{position:absolute;right:16px;top:16px;width:46px;height:46px;opacity:.9}
+.k .nm{font-size:clamp(24px,3.1vw,40px);font-weight:800;line-height:1.15;letter-spacing:-.6px;text-wrap:balance}
+.k .sub{font-size:clamp(15px,1.5vw,19px);font-weight:600;opacity:.92;margin-top:6px;line-height:1.3}
+.c1{background:linear-gradient(160deg,#22396F,#0D1C42)}
+.c2{background:linear-gradient(160deg,#2F5D8A,#1C3D60)}
+.c3{background:linear-gradient(160deg,#8B5A2B,#5E3A18)}
+.c4{background:linear-gradient(160deg,#A46A1F,#6E4410)}
+.c5{background:linear-gradient(160deg,#2E7D4F,#1B5434)}
+.k.off{background:#E9E1D4;color:#6B5B4B;box-shadow:none;border:2px dashed #C9B89F}
+.k.off .no{background:#D9CCB8;color:#4A3B2D}
+.k.off svg{opacity:.35}
+/* 아래 줄 */
+.foot{display:flex;align-items:center;gap:10px;padding:0 18px 12px;font-size:16px;font-weight:700;color:#4A3B2D}
+.dot{width:14px;height:14px;border-radius:50%;background:#9A8F84;flex:none}
+.dot.ok{background:#2E7D4F}.dot.bad{background:#B3261E}
+/* 면 보기 */
+#view{position:fixed;inset:0;display:none;flex-direction:column;background:#fff;z-index:20}
+#view.on{display:flex}
+.vbar{display:flex;align-items:center;gap:12px;padding:6px 10px;background:var(--deep);color:#fff;min-height:60px}
+.close{min-height:54px;padding:0 22px;border-radius:12px;border:0;background:#FCF1D0;color:#24170D;font-size:20px;font-weight:800;font-family:inherit;display:flex;align-items:center;gap:8px}
+.close:active{background:#F0DDA8}
+.vt{font-size:20px;font-weight:800}
+.vnote{font-size:15px;color:#E9D9BF;font-weight:600}
+#frame{flex:1;border:0;width:100%;background:#fff}
+#vmsg{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#24170D;border:3px solid #B3261E;border-radius:16px;padding:18px 22px;font-size:19px;font-weight:700;max-width:80%;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+/* 방송 받는 창: 평소엔 숨김, 방송이 오면 맨 앞 */
+#bang{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:-1;opacity:0;pointer-events:none}
+#bang.front{z-index:50;opacity:1;pointer-events:auto}
+@media (max-height:620px){.top{min-height:58px;padding:6px 12px}.clock .t{font-size:26px}.grid{gap:10px;padding:10px 12px}.k{padding:14px 14px 12px}.k svg{width:38px;height:38px}}
+</style><script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><b>빵을그리다 업무 화면</b><span>공장 복도 · 미니 포스기</span></div>
+  <span class="ver" id="ver"></span>
+  <div class="sp"></div>
+  <button class="tbtn" id="fs" type="button">전체 화면</button>
+  <div class="clock"><div class="t" id="ct">--:--</div><div class="d" id="cd"></div></div>
+</div>
+<div class="grid" id="grid"></div>
+<div class="foot"><span class="dot" id="bdot"></span><span id="btxt">생산실 방송 연결 확인 중</span></div>
+
+<div id="view">
+  <div class="vbar">
+    <button class="close" id="close" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>닫기 · 처음 화면</button>
+    <div><div class="vt" id="vt"></div><div class="vnote">아래 화면은 업무 대시보드입니다</div></div>
+    <div class="sp"></div>
+    <button class="tbtn" id="fs2" type="button">전체 화면</button>
+  </div>
+  <iframe id="frame" title="업무 대시보드"></iframe>
+  <div id="vmsg"></div>
+</div>
+
+<iframe id="bang" title="생산실 방송 받는 화면" allow="autoplay" src="../pos/bang.html"></iframe>
+
+<script>
+var APP_VER='v001', APP_BUILT='2026-12-08 21:35';
+var $=function(i){return document.getElementById(i)};
+$('ver').textContent=APP_VER+' · '+APP_BUILT.slice(5,10).replace('-','.')+' '+APP_BUILT.slice(11);
+var IC={
+ board:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>',
+ list:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+ box:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg>',
+ chart:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V4M4 20h16"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="3" height="4"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="#6B5B4B" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>'
+};
+/* 8칸: 앞 5칸은 지금 있는 면, 뒤 3칸은 새 면이 생기면 채움 */
+var FACES=[
+ {no:'1면',nm:'업무 1면',sub:'냉동고 온도 · 배송 정보',q:'dash',c:'c1',ic:'board'},
+ {no:'2면',nm:'업무 2면',sub:'업무 대시보드 2면',q:'dash2',c:'c2',ic:'list'},
+ {no:'3면',nm:'업무 3면',sub:'오늘 쓴 원료 · 재고 맞추기',q:'dash3',c:'c3',ic:'box'},
+ {no:'4면',nm:'오늘의 재고 현황',sub:'금주 재고 · 재고수불부',q:'dash4',c:'c4',ic:'chart'},
+ {no:'5면',nm:'해썹 일지 현황',sub:'오늘 작성한 일지 확인',q:'haccp',c:'c5',ic:'check'},
+ {no:'6면',nm:'준비 중',sub:'새 면을 만들면 여기에 생겨요',off:1},
+ {no:'7면',nm:'준비 중',sub:'새 면을 만들면 여기에 생겨요',off:1},
+ {no:'8면',nm:'준비 중',sub:'새 면을 만들면 여기에 생겨요',off:1}
+];
+$('grid').innerHTML=FACES.map(function(f,i){return '<button type="button" class="k '+(f.off?'off':f.c)+'" data-i="'+i+'"'+(f.off?' aria-disabled="true"':'')+'>'+(f.off?IC.plus:IC[f.ic])+'<span class="no">'+f.no+'</span><span><div class="nm">'+f.nm+'</div><div class="sub">'+f.sub+'</div></span></button>';}).join('');
+
+function tick(){var d=new Date(),w='일월화수목금토'[d.getDay()];$('ct').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);$('cd').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+w+')';}
+tick();setInterval(tick,5000);
+
+/* 전체 화면 켜기·끄기 (어느 화면에서든 같은 단추) */
+function fsLabel(){var on=!!document.fullscreenElement;$('fs').textContent=$('fs2').textContent=on?'전체 화면 끄기':'전체 화면';}
+function fsToggle(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen({navigationUI:'hide'});}catch(e){}}
+$('fs').onclick=$('fs2').onclick=fsToggle;document.addEventListener('fullscreenchange',fsLabel);
+
+/* 면 열기·닫기 */
+var openI=-1,chk=null;
+function openFace(i){var f=FACES[i];if(!f||f.off)return;openI=i;$('vt').textContent=f.no+' · '+f.nm;$('vmsg').style.display='none';
+  $('frame').src='dash.html?sheet='+f.q;$('view').classList.add('on');history.pushState({face:i},'');
+  clearTimeout(chk);chk=setTimeout(function(){try{var d=$('frame').contentDocument;if(d&&d.body&&!d.getElementById('sheetBar')){var m=$('vmsg');m.innerHTML='이 기기는 아직 <b>직원용 대시보드</b>로 열려 있어서<br>면을 골라 볼 수 없어요.<br>조조에게 「미니 포스기 관리자 연결」을 말씀해 주세요.';m.style.display='block';}}catch(e){}},9000);}
+function closeFace(back){if(openI<0)return;openI=-1;clearTimeout(chk);$('view').classList.remove('on');$('frame').src='about:blank';if(!back&&history.state&&history.state.face!=null)history.back();}
+$('grid').addEventListener('click',function(e){var b=e.target.closest('.k');if(b)openFace(+b.dataset.i);unlockSound();});
+$('close').onclick=function(){closeFace(false);};
+addEventListener('popstate',function(){closeFace(true);});
+
+/* 생산실 방송: 같은 기기 등록(미니포스기)으로 뒤에서 계속 받고, 방송이 오면 맨 앞에 띄움 */
+var bangFront=false;
+function bangDoc(){try{return $('bang').contentDocument;}catch(e){return null;}}
+function unlockSound(){var d=bangDoc();if(!d)return;try{var sb=d.getElementById('sndBar');if(sb&&sb.offsetParent!==null){var b=sb.querySelector('button')||sb;b.click();}}catch(e){}}
+setInterval(function(){var d=bangDoc(),ov=d&&d.getElementById('ov'),gate=d&&d.getElementById('gate');
+  var need=!!(ov&&/(^|\s)on(\s|$)/.test(ov.className));
+  var needGate=!!(gate&&gate.offsetParent!==null&&getComputedStyle(gate).display!=='none');
+  var f=need||needGate;if(f!==bangFront){bangFront=f;$('bang').classList.toggle('front',f);}
+  var dot=d&&d.getElementById('dot'),stt=d&&d.getElementById('stt'),t=stt?stt.textContent.trim():'';
+  if(!d||!stt){$('bdot').className='dot bad';$('btxt').textContent='생산실 방송 화면을 불러오는 중';}
+  else{var bad=/끊|오류|안 ?됨|실패|없/.test(t);$('bdot').className='dot '+(bad?'bad':'ok');$('btxt').textContent='생산실 방송 · '+(t||'받는 중');}
+},700);
+document.addEventListener('pointerdown',unlockSound,{once:true});
+</script>
+</body></html>
