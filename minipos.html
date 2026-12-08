@@ -101,7 +101,7 @@ body{display:flex;flex-direction:column}
 <iframe id="bang" title="생산실 방송 받는 화면" allow="autoplay" src="../pos/bang.html"></iframe>
 
 <script>
-var APP_VER='v004', APP_BUILT='2026-12-08 21:46';
+var APP_VER='v005', APP_BUILT='2026-12-08 22:10';
 var $=function(i){return document.getElementById(i)};
 $('ver').textContent=APP_VER+' · '+APP_BUILT.slice(5,10).replace('-','.')+' '+APP_BUILT.slice(11);
 var IC={
@@ -136,7 +136,7 @@ $('fs').onclick=$('fs2').onclick=fsToggle;document.addEventListener('fullscreenc
 /* 면 열기·닫기 */
 var openI=-1,chk=null;
 function openFace(i){var f=FACES[i];if(!f||f.off)return;if(toMonitor(i))return;openI=i;$('vt').textContent=f.no+' · '+f.nm;$('vmsg').style.display='none';
-  $('frame').src='dash.html?sheet='+f.q;$('view').classList.add('on');history.pushState({face:i},'');
+  $('frame').src='dash.html?view=1&sheet='+f.q;$('view').classList.add('on');history.pushState({face:i},'');
   var t0=Date.now();clearInterval(chk);chk=setInterval(function(){try{var d=$('frame').contentDocument;if(!d||!d.body)return;
     /* 대시보드 안에 든 방송 칸은 끔: 이 화면이 이미 방송을 받으므로 소리가 두 번 나지 않게 */
     [].forEach.call(d.querySelectorAll('iframe'),function(x){if(/bang\.html/.test(x.getAttribute('src')||'')){x.setAttribute('src','about:blank');}});
@@ -164,7 +164,7 @@ document.addEventListener('pointerdown',unlockSound,{once:true});
 
 /* ── 업무 모니터 앱(미니포스기 HDMI 모니터)과 연결: 앱 안에서 열렸을 때만 동작 ── */
 var JM=window.JojoMonitor||null,monMode=true,monI=-1,toastT=null;
-function absUrl(q){return new URL('dash.html?sheet='+q,location.href).href;}
+function absUrl(q){return new URL('dash.html?view=1&sheet='+q,location.href).href;}
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){e.style.display='none';},2600);}
 function monOk(){try{return !!(JM&&JM.has()&&JM.canOverlay());}catch(e){return false;}}
 function toMonitor(i){if(!JM||!monMode)return false;
