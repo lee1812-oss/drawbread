@@ -85,7 +85,7 @@ body{display:flex;flex-direction:column}
 <iframe id="bang" title="생산실 방송 받는 화면" allow="autoplay" src="../pos/bang.html"></iframe>
 
 <script>
-var APP_VER='v001', APP_BUILT='2026-12-08 21:35';
+var APP_VER='v002', APP_BUILT='2026-12-08 21:12';
 var $=function(i){return document.getElementById(i)};
 $('ver').textContent=APP_VER+' · '+APP_BUILT.slice(5,10).replace('-','.')+' '+APP_BUILT.slice(11);
 var IC={
@@ -102,7 +102,7 @@ var FACES=[
  {no:'2면',nm:'업무 2면',sub:'업무 대시보드 2면',q:'dash2',c:'c2',ic:'list'},
  {no:'3면',nm:'업무 3면',sub:'오늘 쓴 원료 · 재고 맞추기',q:'dash3',c:'c3',ic:'box'},
  {no:'4면',nm:'오늘의 재고 현황',sub:'금주 재고 · 재고수불부',q:'dash4',c:'c4',ic:'chart'},
- {no:'5면',nm:'해썹 일지 현황',sub:'오늘 작성한 일지 확인',q:'haccp',c:'c5',ic:'check'},
+ {no:'5면',nm:'해썹 일지 현황',sub:'해썹 일지 작성 현황',q:'haccp',c:'c5',ic:'check'},
  {no:'6면',nm:'준비 중',sub:'새 면을 만들면 여기에 생겨요',off:1},
  {no:'7면',nm:'준비 중',sub:'새 면을 만들면 여기에 생겨요',off:1},
  {no:'8면',nm:'준비 중',sub:'새 면을 만들면 여기에 생겨요',off:1}
@@ -121,8 +121,13 @@ $('fs').onclick=$('fs2').onclick=fsToggle;document.addEventListener('fullscreenc
 var openI=-1,chk=null;
 function openFace(i){var f=FACES[i];if(!f||f.off)return;openI=i;$('vt').textContent=f.no+' · '+f.nm;$('vmsg').style.display='none';
   $('frame').src='dash.html?sheet='+f.q;$('view').classList.add('on');history.pushState({face:i},'');
-  clearTimeout(chk);chk=setTimeout(function(){try{var d=$('frame').contentDocument;if(d&&d.body&&!d.getElementById('sheetBar')){var m=$('vmsg');m.innerHTML='이 기기는 아직 <b>직원용 대시보드</b>로 열려 있어서<br>면을 골라 볼 수 없어요.<br>조조에게 「미니 포스기 관리자 연결」을 말씀해 주세요.';m.style.display='block';}}catch(e){}},9000);}
-function closeFace(back){if(openI<0)return;openI=-1;clearTimeout(chk);$('view').classList.remove('on');$('frame').src='about:blank';if(!back&&history.state&&history.state.face!=null)history.back();}
+  var t0=Date.now();clearInterval(chk);chk=setInterval(function(){try{var d=$('frame').contentDocument;if(!d||!d.body)return;
+    /* 대시보드 안에 든 방송 칸은 끔: 이 화면이 이미 방송을 받으므로 소리가 두 번 나지 않게 */
+    [].forEach.call(d.querySelectorAll('iframe'),function(x){if(/bang\.html/.test(x.getAttribute('src')||'')){x.setAttribute('src','about:blank');}});
+    var staff=!d.getElementById('sheetBar')&&Date.now()-t0>20000,m=$('vmsg');
+    if(staff&&m.style.display!=='block'){m.innerHTML='이 기기는 아직 <b>직원용 대시보드</b>로 열려 있어서<br>면을 골라 볼 수 없어요.<br>조조에게 「미니 포스기 관리자 연결」을 말씀해 주세요.';m.style.display='block';}
+    if(!staff&&d.getElementById('sheetBar'))m.style.display='none';}catch(e){}},2500);}
+function closeFace(back){if(openI<0)return;openI=-1;clearInterval(chk);$('view').classList.remove('on');$('frame').src='about:blank';if(!back&&history.state&&history.state.face!=null)history.back();}
 $('grid').addEventListener('click',function(e){var b=e.target.closest('.k');if(b)openFace(+b.dataset.i);unlockSound();});
 $('close').onclick=function(){closeFace(false);};
 addEventListener('popstate',function(){closeFace(true);});
