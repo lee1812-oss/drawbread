@@ -38,7 +38,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 </style><script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head>
 <body>
-<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span class="step" id="stepTag">설치</span></header>
+<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v005 · 12.09 05:50</span><span class="step" id="stepTag">설치</span></header>
 <main>
 <!-- 0 회사 열쇠 -->
 <section id="s0" class="panel hide"><h2>회사 열쇠 넣기</h2><p class="muted">처음 한 번만 넣으면 이 공폰에 저장돼요.</p>
@@ -51,7 +51,8 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 <section id="s2" class="hide">
   <div class="panel"><h2>온도 숫자만 네모로 그려 주세요</h2><p class="muted">손가락으로 숫자(마이너스 부호 포함) 둘레를 끌어서 네모를 그려요. ℃ 표시는 빼고 숫자만.</p>
     <div class="cam" id="camBox"><video id="v" playsinline muted autoplay></video><canvas id="ov"></canvas></div>
-    <div class="row" id="zoomRow" style="margin-top:10px"></div></div>
+    <div class="row" id="zoomRow" style="margin-top:10px"></div>
+    <button class="btn wide" id="autoGo" style="margin-top:10px">자동으로 숫자 칸 찾기</button><p id="autoMsg" class="muted">같은 모양 온도판이면 「현재온도」 숫자를 스스로 찾아요. 현재온도·설정온도 두 숫자가 화면에 다 보여야 해요.</p></div>
   <div class="panel"><h2>숫자 칸 수</h2><p class="muted">「-18.5」처럼 보이면 4칸(부호·1·8·5), 「-18」이면 3칸</p>
     <div class="row" id="nRow"></div>
     <h2 style="margin-top:14px">소수점</h2><div class="row" id="dpRow"></div>
@@ -67,7 +68,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
     <div class="read" id="rVal" style="margin:8px 0">--<small>℃</small></div>
     <div class="kv"><span>기준</span><b id="rLim">-18℃ 이하</b><span>다음 읽기</span><b id="rNext">-</b><span>서버</span><b id="rSrv">-</b><span>화면 켜짐 유지</span><b id="rWake">-</b><span>배터리</span><b id="rBat">-</b><span>믿음도</span><b id="rConf">-</b></div></div>
   <div class="panel"><div class="cam"><video id="v2" playsinline muted autoplay></video><canvas id="ov2"></canvas></div><p class="muted">노란 네모 안 숫자만 읽고, 사진도 숫자 칸만 저장해요(직원이 찍히지 않게).</p></div>
-  <div class="row"><button class="btn" id="dimGo">🌙 화면 어둡게</button><button class="btn" id="redo">숫자 칸 다시 지정</button><button class="btn" id="photoMode"></button></div>
+  <div class="row"><button class="btn" id="dimGo">🌙 화면 어둡게</button><button class="btn" id="redo">숫자 칸 다시 지정</button><button class="btn" id="autoGo2">숫자 칸 자동 맞추기</button><button class="btn" id="photoMode"></button></div>
   <p class="muted">이 화면을 켜 둔 채로 두세요. 다른 앱으로 가면 읽기가 멈춰요. 보는 화면: <a href="./">냉동고 지킴이 보기</a></p>
 </section>
 </main>
@@ -75,12 +76,13 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 <div id="alarm" class="hide"><div style="font-size:30px;font-weight:800">🚨 냉동고 온도 높음</div><div class="read" id="aVal">--</div><div id="aTxt" style="font-size:22px;margin:10px 0 20px"></div><button class="btn" id="aOk" style="background:#fff">확인했어요</button></div>
 <script src="fz_common.js"></script>
 <script src="fz_seg7.js"></script>
+<script src="fz_auto.js"></script>
 <script>
 (function(){
 var $=function(id){return document.getElementById(id);};
 var S=Fz.load(); S.dev=S.dev||('fz'+Fz.rid(8)); S.n=S.n||4; S.dp=(S.dp===undefined?1:S.dp); S.photo=S.photo||'roi'; S.interval=S.interval||1; S.limit=(S.limit===undefined?-18:S.limit); S.minutes=S.minutes||10; Fz.save(S);
 function put(k,v){S[k]=v;Fz.set(k,v);}
-var stream=null,track=null,timer=null,wake=null,last=null,overSince=0,alarmAck=0,batt=null,q=Fz.get('q',[]);
+var miss=0,autoAt=0,autoBusy=false,stream=null,track=null,timer=null,wake=null,last=null,overSince=0,alarmAck=0,batt=null,q=Fz.get('q',[]);
 function step(n){['s0','s1','s2','s3'].forEach(function(x,i){$(x).classList.toggle('hide',i!==n);});$('stepTag').textContent=['설치 1/3','설치 2/3','설치 3/3','지키는 중'][n];window.scrollTo(0,0);}
 // 0. 열쇠
 $('keyGo').onclick=function(){var k=$('key').value.trim();if(k.length<8){$('keyMsg').textContent='열쇠가 너무 짧아요';return;}put('key',k);$('keyMsg').textContent='확인 중…';
@@ -156,19 +158,19 @@ function rawWithLamps(t){var lc=lampCode();t=String(t||'');if(!lc)return t;if(t.
 function tick(){
   clearTimeout(timer);$('rNext').textContent='읽는 중…';
   measure().then(function(r){
-    if(r.num!==null)last=r.num;
+    if(r.num!==null)last=r.num;miss=(r.num===null?miss+1:0);
     $('rVal').innerHTML=(r.num===null?'못 읽음':r.text+'<small>℃</small>');$('rConf').textContent=(r.conf||0)+'%'+(r.again?' (두 번 확인)':'')+(r.by==='tesseract'?' (보조 읽기)':'');
     var st=r.num===null?'못읽음':(r.num>S.limit?'높음':'정상');setChip(st);$('rVal').style.color=st==='높음'?'#c62828':'#1f1f1f';
     if(st==='높음'){if(!overSince)overSince=Date.now();}else overSince=0;
     var body={a:'post',dev:S.dev,name:S.name,v:r.num,raw:rawWithLamps(r.text),conf:r.conf||0,thumb:thumb(),batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
     return send(body);
-  }).catch(function(e){$('rSrv').textContent='오류 '+(e&&e.message||'');}).then(function(){localAlarm();schedule();});}
+  }).catch(function(e){$('rSrv').textContent='오류 '+(e&&e.message||'');}).then(function(){localAlarm();schedule();if(miss>=3)autoFix('3번 연속 못 읽음').then(autoDone);});}
 function send(body){return Fz.api(body).then(function(res){
     if(!res.ok){$('rSrv').textContent=res.err==='key'?'열쇠 오류':'저장 실패';return;}
     $('rSrv').textContent='저장됨 '+new Date().toTimeString().slice(0,5);
     if(res.cfg){put('limit',res.cfg.limit);put('minutes',res.cfg.minutes);put('interval',res.cfg.interval);if(res.cfg.name)put('name',res.cfg.name);$('rLim').textContent=S.limit+'℃ 이하 · '+S.minutes+'분';$('rName').textContent=S.name;}
     if(res.alarm)serverAlarm=true;else serverAlarm=false;
-    if(res.cmd==='now')setTimeout(tick,1500);
+    if(res.cmd==='now')setTimeout(tick,1500);if(res.cmd==='auto')autoFix('원격 요청',true).then(autoDone);if(res.cmd==='reload')setTimeout(function(){location.reload();},500);
     flush();
   }).catch(function(){ // 와이파이 끊김: 사진 빼고 모아 뒀다가 다시 보냄
     body.thumb='';q.push(body);if(q.length>300)q=q.slice(-300);Fz.set('q',q);$('rSrv').textContent='연결 안 됨 · 모아 둔 기록 '+q.length+'건';});}
@@ -195,7 +197,15 @@ if(!Fz.demo&&!S.key)step(0);else if(!S.name)step(1);
 else camOn().then(function(){drawOv();if(S.running&&S.roi)runStart();else step(2);}).catch(function(){step(1);});
 /* 2026-12-08 v003: 실시간 위치 잡기 화면(wonryo/live.html)에서 휴대폰으로 지정한 숫자 칸을 바로 받음 */
 window.addEventListener('storage',function(e){if(e.key!=='fz.live.roi'||!e.newValue)return;try{var o=JSON.parse(e.newValue),W=vw(),H=vh();if(!W||!H||!(o.nw>0))return;put('roi',{x:Math.round(o.nx*W),y:Math.round(o.ny*H),w:Math.round(o.nw*W),h:Math.round(o.nh*H)});put('tune',null);drawOv();if(S.running)setTimeout(tick,800);}catch(x){}});
-window.FzCam={tick:tick,S:S};
+/* 2026-12-09 v005 조조: 숫자 칸 자동 찾기(fz_auto.js). 카메라 위치가 바뀌어 3번 연속 못 읽으면(4분에 한 번까지) 같은 모양 컨트롤 박스에서 「현재온도」 칸을 스스로 다시 찾음.
+   현재온도·설정온도 두 숫자가 함께 읽힐 때만 왼쪽(현재온도)으로 바꿈 — 하나만 보이면 설정온도를 현재온도로 착각할 수 있어 그대로 둠. 서버 명령 auto(바로 찾기)·reload(새로 열기)도 받음 */
+function autoFix(why,force){if(autoBusy||!window.FzAuto||!$('v').videoWidth)return Promise.resolve(null);if(!force&&Date.now()-autoAt<240000)return Promise.resolve(null);autoBusy=true;autoAt=Date.now();
+  return new Promise(function(ok){setTimeout(function(){var r;try{r=FzAuto.find($('v'),{n:S.n,dp:S.dp});}catch(e){r={ok:false,why:String(e&&e.message||e)};}
+    autoBusy=false;var lg=Fz.get('autoLog',[]);lg.push({t:Date.now(),why:why,ok:!!r.ok,val:r.text||'',msg:r.why||''});Fz.set('autoLog',lg.slice(-30));
+    if(r.ok){put('roi',r.roi);put('tune',null);drawOv();miss=0;}ok(r);},60);});}
+function autoDone(a){if(!a)return;var m=a.ok?('숫자 칸 자동으로 맞춤 · '+a.text+'℃ (설정 '+a.other+')'):('자동 맞춤 못 함 · '+a.why);if($('rSrv'))$('rSrv').textContent=m;$('autoMsg').textContent=m;if(a.ok&&S.running)setTimeout(tick,1500);}
+$('autoGo').onclick=$('autoGo2').onclick=function(){$('autoMsg').textContent='찾는 중… (10초쯤)';if($('rSrv'))$('rSrv').textContent='숫자 칸 찾는 중…';autoFix('직접 누름',true).then(function(a){autoDone(a||{ok:false,why:'카메라가 아직 안 켜짐'});});};
+window.FzCam={tick:tick,S:S,autoFix:autoFix};
 })();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
