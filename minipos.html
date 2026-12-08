@@ -67,6 +67,7 @@ body{display:flex;flex-direction:column}
 .inapp .mon{display:flex}
 .k.onmon{outline:5px solid #FCF1D0;outline-offset:-9px}
 .k .mbadge{position:absolute;left:18px;top:60px;background:#FCF1D0;color:#24170D;font-size:15px;font-weight:800;border-radius:999px;padding:5px 12px;white-space:nowrap}
+#diag{position:fixed;inset:70px 20px 40px;background:#fff;color:#24170D;border:3px solid #22396F;border-radius:14px;padding:14px 16px;font:15px/1.45 monospace;white-space:pre-wrap;overflow:auto;z-index:60;display:none}
 #toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#24170D;color:#fff;font-size:20px;font-weight:800;padding:14px 26px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none;z-index:40;white-space:nowrap}
 .vlink{margin-top:12px;min-height:54px;padding:0 20px;border-radius:12px;border:0;background:#22396F;color:#fff;font-size:19px;font-weight:800;font-family:inherit}
 @media (max-height:620px){.top{min-height:58px;padding:6px 12px}.clock .t{font-size:26px}.grid{gap:10px;padding:10px 12px}.k{padding:14px 14px 12px}.k svg{width:38px;height:38px}}
@@ -84,6 +85,7 @@ body{display:flex;flex-direction:column}
 <div class="grid" id="grid"></div>
 <div class="foot"><span class="dot" id="bdot"></span><span id="btxt">생산실 방송 연결 확인 중</span><span class="mon"><span class="dot" id="mdot"></span><span id="mtxt">모니터 확인 중</span></span></div>
 <div id="toast"></div>
+<div id="diag"></div>
 
 <div id="view">
   <div class="vbar">
@@ -99,7 +101,7 @@ body{display:flex;flex-direction:column}
 <iframe id="bang" title="생산실 방송 받는 화면" allow="autoplay" src="../pos/bang.html"></iframe>
 
 <script>
-var APP_VER='v003', APP_BUILT='2026-12-08 21:55';
+var APP_VER='v004', APP_BUILT='2026-12-08 21:46';
 var $=function(i){return document.getElementById(i)};
 $('ver').textContent=APP_VER+' · '+APP_BUILT.slice(5,10).replace('-','.')+' '+APP_BUILT.slice(11);
 var IC={
@@ -171,7 +173,7 @@ function toMonitor(i){if(!JM||!monMode)return false;
 function markMon(){[].forEach.call(document.querySelectorAll('.k'),function(b){var on=+b.dataset.i===monI;b.classList.toggle('onmon',on);var m=b.querySelector('.mbadge');if(on&&!m){m=document.createElement('span');m.className='mbadge';m.textContent='모니터에 표시 중';b.appendChild(m);}if(!on&&m)m.remove();});}
 function setMode(m){monMode=m;$('mMon').classList.toggle('on',m);$('mHere').classList.toggle('on',!m);try{localStorage.setItem('minipos_mon_mode',m?'1':'0');}catch(e){}}
 function monStatus(){if(!JM)return;var has=false,perm=false;try{has=JM.has();perm=JM.canOverlay();}catch(e){}
-  var t,ok=false;if(!has)t='모니터 연결 안 됨 (HDMI 선 확인)';else if(!perm)t='모니터 권한 필요 (다른 앱 위에 표시)';else{ok=true;t='모니터: '+(monI>=0?FACES[monI].no+' · '+FACES[monI].nm:'업무 화면')+' 표시 중';}
+  var t,ok=false,rd=false;try{rd=JM.ready();}catch(e){}if(!has)t='모니터 연결 안 됨 (HDMI 선 확인)';else if(!perm)t='모니터 권한 필요 (다른 앱 위에 표시)';else if(!rd)t='모니터 화면 준비 중';else{ok=true;t='모니터: '+(monI>=0?FACES[monI].no+' · '+FACES[monI].nm:'업무 화면')+' 표시 중';}
   $('mdot').className='dot '+(ok?'ok':'bad');$('mtxt').textContent=t;}
 if(JM){document.body.classList.add('inapp');
   try{var av=JM.version();$('ver').textContent=$('ver').textContent+' · 앱 '+av;}catch(e){}
@@ -179,6 +181,8 @@ if(JM){document.body.classList.add('inapp');
   try{setMode(localStorage.getItem('minipos_mon_mode')!=='0');}catch(e){setMode(true);}
   $('mMon').onclick=function(){setMode(true);toast('이제 칸을 누르면 모니터에 띄워요');};
   $('mHere').onclick=function(){setMode(false);toast('이제 칸을 누르면 이 화면에서 봐요');};
-  markMon();monStatus();setInterval(monStatus,3000);}
+  markMon();monStatus();setInterval(monStatus,3000);
+  /* 버전 표시를 누르면 원격 점검 기록 (조조 확인용) */
+  $('ver').style.cursor='pointer';$('ver').onclick=function(){var g=$('diag');if(g.style.display==='block'){g.style.display='none';return;}try{g.textContent=JM.diag()+'\n(다시 누르면 닫힘)';}catch(e){g.textContent='기록 없음 '+e;}g.style.display='block';};}
 </script>
 </body></html>
