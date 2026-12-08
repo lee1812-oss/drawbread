@@ -103,7 +103,7 @@ body{display:flex;flex-direction:column}
 <iframe id="bang" title="생산실 방송 받는 화면" allow="autoplay" src="../pos/bang.html"></iframe>
 
 <script>
-var APP_VER='v006', APP_BUILT='2026-12-08 22:25';
+var APP_VER='v007', APP_BUILT='2026-12-08 22:30';
 var $=function(i){return document.getElementById(i)};
 $('ver').textContent=APP_VER+' · '+APP_BUILT.slice(5,10).replace('-','.')+' '+APP_BUILT.slice(11);
 var IC={
@@ -189,7 +189,7 @@ if(JM){document.body.classList.add('inapp');
   var vo=$('ver').onclick;$('ver').onclick=function(){vo();if($('diag').style.display!=='block')$('adm').style.display='none';};
   /* 관리자 연결: 사람이 직접 입력한 열쇠를 이 앱 저장소에만 넣음(코드·주소에 남기지 않음) */
   $('admk').oninput=function(){$('admn').textContent='('+this.value.length+'자)';};
-  $('admb').onclick=function(){var v=($('admk').value||'').trim(),m=v.match(/[?&#]k=([^&#\s]+)/);if(m)v=decodeURIComponent(m[1]);if(v.length<8){$('admr').textContent='열쇠가 짧아요';return;}var f=document.createElement('iframe');f.style.cssText='position:fixed;width:10px;height:10px;left:-50px;top:-50px;border:0';f.src='dash.html?view=1&k='+encodeURIComponent(v);$('admk').value='';$('admn').textContent='';$('admr').textContent='연결 중...';document.body.appendChild(f);setTimeout(function(){var ok='';try{ok=f.contentDocument.title||'';}catch(e){}try{f.parentNode.removeChild(f);}catch(e){}try{JM.reload();}catch(e){}$('admr').textContent='연결 시도 끝 · 모니터 새로 불러옴';},9000);};
+  $('admb').onclick=function(){var v=($('admk').value||'').trim(),m=v.match(/[?&#]k=([^&#\s]+)/);if(m)v=decodeURIComponent(m[1]);if(v.length<8){$('admr').textContent='열쇠가 짧아요';return;}$('admk').value='';$('admn').textContent='';try{localStorage.setItem('dash_key_v1',v);localStorage.setItem('dash_key_bak',v);localStorage.setItem('dash_view_v1','1');}catch(e){$('admr').textContent='저장 실패';return;}$('admr').textContent='저장함 · 모니터 새로 불러오는 중';setTimeout(function(){try{JM.reload();}catch(e){}},500);};
 }
 </script>
 </body></html>
