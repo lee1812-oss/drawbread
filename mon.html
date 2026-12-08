@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<!-- v002 (12/09 08:10): 모니터 화면이 크게 확대돼 잘리던 문제 → 화면 폭을 1920으로 고정하고, 크기 맞춤을 1.5초마다 다시 계산
- 업무 모니터 화면 틀 (미니포스기 HDMI 24인치 모니터용, 2026-12-09 조조)
- - 대시보드를 항상 1920×1080 크기로 그린 뒤 모니터에 맞게 줄여서 보여 줌(작은 기기에서도 「업무 1면」 큰 화면 배치가 나오게)
- - 모니터 가장자리가 잘리는 것(오버스캔) 대비 여백: 기본 7%, 미니포스기 점검 창에서 바꾸면 이 기기에 저장(mon_pad_v1)
- - 보기 전용 고정: 조작 단추 숨김. 열쇠는 주소·이 파일에 넣지 않음 -->
+<!-- 업무 모니터 화면 틀 (미니포스기 HDMI 24인치 모니터용)
+ v003 (12/09 08:25): 면을 바꿀 때 대시보드를 처음부터 다시 불러오지 않고, 이미 떠 있는 대시보드 안에서 면 단추만 눌러 바로 바꿈(주소 #s=면).
+   크기 맞춤은 값이 바뀔 때만 다시 그림(v002의 1.5초마다 다시 그리기가 기기를 느리게 할 수 있어 줄임)
+ v002 (12/09 08:10): 화면 폭 1920 고정(확대·잘림 방지)
+ v001 (12/09 07:30): 대시보드를 1920×1080으로 그린 뒤 모니터에 맞게 줄여 보여 줌, 가장자리 여백 기본 7%(mon_pad_v1), 보기 전용 고정. 열쇠는 주소·이 파일에 넣지 않음 -->
 <meta name="viewport" content="width=1920,user-scalable=no">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <title>업무 모니터</title>
@@ -16,25 +16,32 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000}
 <div id="mv"></div>
 <iframe id="f" title="업무 대시보드" scrolling="no"></iframe>
 <script>
-var MON_VER='v002',MON_BUILT='2026-12-09 08:10';
-var q=new URLSearchParams(location.search),s=q.get('s')||'dash';
-if(!/^[a-z0-9_-]{1,20}$/.test(s))s='dash';
+var MON_VER='v003',MON_BUILT='2026-12-09 08:25';
+var BTN={dash:'.sh-dash',dash2:'.sh-dash2',dash3:'.sh-corr',dash4:'.sh-stock',haccp:'.sh-haccp'};
+function want(){var h=(location.hash||'').match(/s=([a-z0-9_-]{1,20})/),q=new URLSearchParams(location.search).get('s'),s=(h&&h[1])||q||'dash';return BTN[s]?s:'dash';}
 try{localStorage.setItem('dash_view_v1','1');}catch(e){}
-var f=document.getElementById('f'),lastPad=null;
-function pad(){var p=parseFloat(q.get('pad'));if(isNaN(p)){try{p=parseFloat(localStorage.getItem('mon_pad_v1'));}catch(e){}}if(isNaN(p))p=7;return Math.max(0,Math.min(15,p));}
+var f=document.getElementById('f'),lastPad=null,lastT='',cur=null,loaded=false;
+function pad(){var p=parseFloat(new URLSearchParams(location.search).get('pad'));if(isNaN(p)){try{p=parseFloat(localStorage.getItem('mon_pad_v1'));}catch(e){}}if(isNaN(p))p=7;return Math.max(0,Math.min(15,p));}
 function fit(){var de=document.documentElement,W=de.clientWidth||window.innerWidth,H=de.clientHeight||window.innerHeight;if(!W||!H)return;var p=pad();lastPad=p;var k=1-2*p/100,sc=Math.min(W*k/1920,H*k/1080);
- f.style.transform='translate('+Math.round((W-1920*sc)/2)+'px,'+Math.round((H-1080*sc)/2)+'px) scale('+sc+')';}
-function lock(){try{var d=f.contentDocument;if(!d||!d.documentElement)return;
+ var t='translate('+Math.round((W-1920*sc)/2)+'px,'+Math.round((H-1080*sc)/2)+'px) scale('+sc.toFixed(4)+')';if(t!==lastT){f.style.transform=t;lastT=t;}}
+function doc(){try{return f.contentDocument;}catch(e){return null;}}
+function lock(){var d=doc();if(!d||!d.documentElement)return;
  d.documentElement.classList.add('viewonly');
  if(!d.getElementById('monLock')){var st=d.createElement('style');st.id='monLock';
   st.textContent='html.viewonly #bCall,html.viewonly #bCards,html.viewonly .myb-hbtn,html.viewonly #apLaunch,html.viewonly #fitSel,html.viewonly #mybEdit,html.viewonly .myb-edit{display:none!important}';
   (d.head||d.documentElement).appendChild(st);}
- [].forEach.call(d.querySelectorAll('iframe'),function(x){if(/bang\.html/.test(x.getAttribute('src')||''))x.setAttribute('src','about:blank');});
-}catch(e){}}
-f.onload=lock;
-f.src='dash.html?view=1&sheet='+encodeURIComponent(s);
+ [].forEach.call(d.querySelectorAll('iframe'),function(x){if(/bang\.html/.test(x.getAttribute('src')||''))x.setAttribute('src','about:blank');});}
+/* 면 바꾸기: 대시보드가 떠 있으면 안의 면 단추를 누르고(바로 바뀜), 아직 안 떴거나 단추가 없으면 그 면 주소로 새로 엶 */
+function go(){var s=want();if(s===cur&&loaded)return;var d=doc(),b=null;
+ if(loaded&&d){try{b=d.querySelector('#sheetBar '+BTN[s]);}catch(e){}}
+ if(b){try{b.click();cur=s;return;}catch(e){}}
+ cur=s;loaded=false;f.src='dash.html?view=1&sheet='+encodeURIComponent(s);}
+f.onload=function(){loaded=true;lock();fit();};
+window.addEventListener('hashchange',go);
 fit();window.addEventListener('resize',fit);window.addEventListener('load',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);
-setInterval(function(){fit();lock();},1500);
+go();
+setInterval(function(){fit();},3000);
+setInterval(function(){lock();},6000);
 document.getElementById('mv').textContent='모니터 틀 '+MON_VER+' · '+MON_BUILT;
 </script>
 </body></html>

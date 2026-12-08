@@ -103,7 +103,7 @@ body{display:flex;flex-direction:column}
 <iframe id="bang" title="생산실 방송 받는 화면" allow="autoplay" src="../pos/bang.html"></iframe>
 
 <script>
-var APP_VER='v008', APP_BUILT='2026-12-09 07:30';
+var APP_VER='v009', APP_BUILT='2026-12-09 08:25';
 var $=function(i){return document.getElementById(i)};
 $('ver').textContent=APP_VER+' · '+APP_BUILT.slice(5,10).replace('-','.')+' '+APP_BUILT.slice(11);
 var IC={
@@ -166,7 +166,7 @@ document.addEventListener('pointerdown',unlockSound,{once:true});
 
 /* ── 업무 모니터 앱(미니포스기 HDMI 모니터)과 연결: 앱 안에서 열렸을 때만 동작 ── */
 var JM=window.JojoMonitor||null,monMode=true,monI=-1,toastT=null;
-function absUrl(q){return new URL('mon.html?s='+q,location.href).href;}
+function absUrl(q){return new URL('mon.html#s='+q,location.href).href;}/* v009: #s= 로 보내면 모니터가 대시보드를 다시 불러오지 않고 면만 바꿈(mon.html v003) */
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){e.style.display='none';},2600);}
 function monOk(){try{return !!(JM&&JM.has()&&JM.canOverlay());}catch(e){return false;}}
 function toMonitor(i){if(!JM||!monMode)return false;
