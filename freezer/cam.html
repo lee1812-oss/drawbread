@@ -133,6 +133,19 @@ function thumb(){var v=$('v'),c=document.createElement('canvas'),x=c.getContext(
   if(S.photo==='full'){c.width=480;c.height=Math.round(480*vh()/vw());x.drawImage(v,0,0,c.width,c.height);}
   else{var r=S.roi,px=r.w*0.12,py=r.h*0.2,sx=Math.max(0,r.x-px),sy=Math.max(0,r.y-py),sw=Math.min(vw()-sx,r.w+px*2),sh=Math.min(vh()-sy,r.h+py*2),W=Math.min(320,Math.round(sw));c.width=W;c.height=Math.round(W*sh/sw);x.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);}
   return c.toDataURL('image/jpeg',0.6);}
+/* 2026-12-08 v004 조조: 컨트롤러 램프 4개(콤프·제상·에바팬·이상) 켜짐/꺼짐 읽기. 위치는 숫자 칸 기준(S.lamps, 공장 복도 컨트롤러 실측). 판정이 애매하면 「?」(확인 불가)로 보냄. 서버 기록 칸이 따로 없어 raw 글자 끝에 「~1010」처럼 붙임 */
+function fzLamps(src,roi,L){L=L||{dy:-0.67,xs:[0.31,0.78,1.22,1.71],r:0.05};var W=src.videoWidth||src.naturalWidth||src.width,H=src.videoHeight||src.naturalHeight||src.height;if(!W||!H||!roi)return {code:'????',m:[]};
+  var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,W,H);var DD=x.getImageData(0,0,W,H).data;
+  var rr=Math.max(3,Math.round(roi.w*L.r)),cy=Math.round(roi.y+roi.h*L.dy);
+  function lum(px,py,rad){var a=[];for(var yy=-rad;yy<=rad;yy++)for(var xx=-rad;xx<=rad;xx++){if(xx*xx+yy*yy>rad*rad)continue;var X=px+xx,Y=py+yy;if(X<0||Y<0||X>=W||Y>=H)return null;var k=(Y*W+X)*4;a.push(Math.max(DD[k],DD[k+1],DD[k+2]));}a.sort(function(p,q){return q-p;});return a;}
+  var code='',m=[];for(var i=0;i<L.xs.length;i++){var px=Math.round(roi.x+roi.w*L.xs[i]);var a=lum(px,cy,rr);if(!a){code+='?';m.push(null);continue;}
+    var top=a.slice(0,Math.max(1,Math.round(a.length*0.25))),tl=top.reduce(function(s,v){return s+v;},0)/top.length;
+    var bx=Math.round(px+roi.w*(i<L.xs.length-1?(L.xs[i+1]-L.xs[i])/2:-(L.xs[i]-L.xs[i-1])/2)),b=lum(bx,cy,rr);var bl=b?b[Math.floor(b.length/2)]:null;
+    var df=bl==null?null:tl-bl;m.push([Math.round(tl),bl,df==null?null:Math.round(df)]);
+    code+=(bl==null||bl>215)?'?':(df>=50&&tl>=150)?'1':(df<=25)?'0':'?';}
+  return {code:code,m:m};}
+function lampCode(){try{if(S.lamps===false)return '';var r=fzLamps($('v'),S.roi,S.lamps||null);return r.code;}catch(e){return '????';}}
+function rawWithLamps(t){var lc=lampCode();t=String(t||'');if(!lc)return t;if(t.length>7)t=t.slice(0,7);return t+'~'+lc;}
 function tick(){
   clearTimeout(timer);$('rNext').textContent='읽는 중…';
   measure().then(function(r){
@@ -140,7 +153,7 @@ function tick(){
     $('rVal').innerHTML=(r.num===null?'못 읽음':r.text+'<small>℃</small>');$('rConf').textContent=(r.conf||0)+'%'+(r.again?' (두 번 확인)':'')+(r.by==='tesseract'?' (보조 읽기)':'');
     var st=r.num===null?'못읽음':(r.num>S.limit?'높음':'정상');setChip(st);$('rVal').style.color=st==='높음'?'#c62828':'#1f1f1f';
     if(st==='높음'){if(!overSince)overSince=Date.now();}else overSince=0;
-    var body={a:'post',dev:S.dev,name:S.name,v:r.num,raw:r.text,conf:r.conf||0,thumb:thumb(),batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
+    var body={a:'post',dev:S.dev,name:S.name,v:r.num,raw:rawWithLamps(r.text),conf:r.conf||0,thumb:thumb(),batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
     return send(body);
   }).catch(function(e){$('rSrv').textContent='오류 '+(e&&e.message||'');}).then(function(){localAlarm();schedule();});}
 function send(body){return Fz.api(body).then(function(res){

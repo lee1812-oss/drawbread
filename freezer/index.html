@@ -124,7 +124,7 @@ function drawDev(first){
   if(first){$('sLimit').value=d.limit;$('sMin').value=d.minutes;$('sInt').value=d.interval;$('sMsg').textContent='';}
   Fz.api({a:'series',dev:cur,hours:24}).then(function(r){if(r.ok)chart(r.pts||[],d.limit);});
   Fz.api({a:'thumb',dev:cur}).then(function(r){if(r.ok&&r.img){$('dPhoto').src=r.img.indexOf('data:')===0?r.img:'data:image/jpeg;base64,'+r.img;}});
-  $('dRaw').textContent='읽은 글자 「'+(d.raw||'-')+'」';
+  var rw=String(d.raw||''),lp=rw.split('~')[1]||'';rw=rw.split('~')[0];$('dRaw').textContent='읽은 글자 「'+(rw||'-')+'」'+(lp.length===4?' · 램프 '+['콤프','제상','에바팬','이상'].map(function(n,i){return n+' '+({'1':'켜짐','0':'꺼짐'}[lp[i]]||'확인 불가');}).join(', '):'');
   Fz.api({a:'events',days:7}).then(function(r){var ev=(r.evs||[]).filter(function(e){return !e.dev||e.dev===cur||e.name===d.name;});
     $('dEv').innerHTML=ev.length?ev.slice(0,40).map(function(e){return '<div class="ev"><span class="w">'+esc(String(e.t).slice(5,16))+'</span>'+esc(e.text)+(e.tg&&e.tg!=='보냄'?' <span class="muted">(알림 '+esc(e.tg)+')</span>':'')+'</div>';}).join(''):'<div class="muted">이상 기록이 없어요.</div>';});
 }
