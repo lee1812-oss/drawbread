@@ -87,7 +87,7 @@ body{display:flex;flex-direction:column}
 <div class="foot"><span class="dot" id="bdot"></span><span id="btxt">생산실 방송 연결 확인 중</span><span class="mon"><span class="dot" id="mdot"></span><span id="mtxt">모니터 확인 중</span></span></div>
 <div id="toast"></div>
 <div id="diag"></div>
-<div id="adm"><b>관리자 연결</b> <span id="admn"></span><br><input id="admk" type="password" autocomplete="off" placeholder="관리자 열쇠 또는 관리자 링크"> <button id="admb" type="button">연결</button> <span id="admr"></span></div>
+<div id="adm"><div id="padRow" style="margin-bottom:8px"><b>모니터 여백</b> <button id="padM" type="button">− 줄이기</button> <b id="padV">7%</b> <button id="padP" type="button">+ 늘리기</button> <span style="font-size:13px">모니터 가장자리가 잘리면 늘리기</span></div><b>관리자 연결</b> <span id="admn"></span><br><input id="admk" type="password" autocomplete="off" placeholder="관리자 열쇠 또는 관리자 링크"> <button id="admb" type="button">연결</button> <span id="admr"></span></div>
 
 <div id="view">
   <div class="vbar">
@@ -103,7 +103,7 @@ body{display:flex;flex-direction:column}
 <iframe id="bang" title="생산실 방송 받는 화면" allow="autoplay" src="../pos/bang.html"></iframe>
 
 <script>
-var APP_VER='v007', APP_BUILT='2026-12-08 22:30';
+var APP_VER='v008', APP_BUILT='2026-12-09 07:30';
 var $=function(i){return document.getElementById(i)};
 $('ver').textContent=APP_VER+' · '+APP_BUILT.slice(5,10).replace('-','.')+' '+APP_BUILT.slice(11);
 var IC={
@@ -166,7 +166,7 @@ document.addEventListener('pointerdown',unlockSound,{once:true});
 
 /* ── 업무 모니터 앱(미니포스기 HDMI 모니터)과 연결: 앱 안에서 열렸을 때만 동작 ── */
 var JM=window.JojoMonitor||null,monMode=true,monI=-1,toastT=null;
-function absUrl(q){return new URL('dash.html?view=1&sheet='+q,location.href).href;}
+function absUrl(q){return new URL('mon.html?s='+q,location.href).href;}
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){e.style.display='none';},2600);}
 function monOk(){try{return !!(JM&&JM.has()&&JM.canOverlay());}catch(e){return false;}}
 function toMonitor(i){if(!JM||!monMode)return false;
@@ -179,7 +179,7 @@ function monStatus(){if(!JM)return;var has=false,perm=false;try{has=JM.has();per
   $('mdot').className='dot '+(ok?'ok':'bad');$('mtxt').textContent=t;}
 if(JM){document.body.classList.add('inapp');
   try{var av=JM.version();$('ver').textContent=$('ver').textContent+' · 앱 '+av;}catch(e){}
-  try{var cur=JM.current()||'',mq=(cur.match(/[?&]sheet=([^&#]+)/)||[])[1];FACES.forEach(function(f,i){if(!f.off&&f.q===mq)monI=i;});}catch(e){}
+  try{var cur=JM.current()||'',mq=(cur.match(/[?&](?:sheet|s)=([^&#]+)/)||[])[1];FACES.forEach(function(f,i){if(!f.off&&f.q===mq)monI=i;});}catch(e){}
   try{setMode(localStorage.getItem('minipos_mon_mode')!=='0');}catch(e){setMode(true);}
   $('mMon').onclick=function(){setMode(true);toast('이제 칸을 누르면 모니터에 띄워요');};
   $('mHere').onclick=function(){setMode(false);toast('이제 칸을 누르면 이 화면에서 봐요');};
@@ -191,5 +191,15 @@ if(JM){document.body.classList.add('inapp');
   $('admk').oninput=function(){$('admn').textContent='('+this.value.length+'자)';};
   $('admb').onclick=function(){var v=($('admk').value||'').trim(),m=v.match(/[?&#]k=([^&#\s]+)/);if(m)v=decodeURIComponent(m[1]);if(v.length<8){$('admr').textContent='열쇠가 짧아요';return;}$('admk').value='';$('admn').textContent='';try{localStorage.setItem('dash_key_v1',v);localStorage.setItem('dash_key_bak',v);localStorage.setItem('dash_view_v1','1');}catch(e){$('admr').textContent='저장 실패';return;}$('admr').textContent='저장함 · 모니터 새로 불러오는 중';setTimeout(function(){try{JM.reload();}catch(e){}},500);};
 }
+
+/* v008 (12/09): 모니터는 mon.html 틀로 띄움(1920×1080 큰 화면 배치·보기 전용·가장자리 여백). 예전 주소로 떠 있으면 새 틀로 바꿈 */
+function padGet(){var p=7;try{var v=parseFloat(localStorage.getItem('mon_pad_v1'));if(!isNaN(v))p=v;}catch(e){}return p;}
+function padShow(){$('padV').textContent=padGet()+'%';}
+function padSet(d){var p=Math.max(0,Math.min(15,padGet()+d));try{localStorage.setItem('mon_pad_v1',String(p));}catch(e){}padShow();toast('모니터 여백 '+p+'% (3초 안에 바뀜)');}
+$('padM').onclick=function(){padSet(-1);};$('padP').onclick=function(){padSet(1);};padShow();
+try{var vo2=$('ver').onclick;$('ver').onclick=function(){vo2();try{var g=$('diag');if(g.style.display==='block'){var cv=(navigator.userAgent.match(/Chrome\/([\d.]+)/)||[])[1]||'?';g.textContent=g.textContent.replace('\n(다시 누르면 닫힘)','\n웹뷰 '+cv+' · 여백 '+padGet()+'%\n(다시 누르면 닫힘)');}}catch(e){}};}catch(e){}
+try{if(JM&&monMode&&monOk()){var cu=JM.current()||'';if(!/\/mon\.html/.test(cu)){var fi=monI>=0?monI:0;JM.show(absUrl(FACES[fi].q));monI=fi;markMon();}}}catch(e){}
+/* 새 판이 올라오면 화면을 보고 있지 않을 때 저절로 새로 불러옴(10분마다 확인) */
+setInterval(function(){try{if($('view').classList.contains('on'))return;fetch('minipos.html?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)location.replace(location.pathname+'?v='+m[1]);}).catch(function(){});}catch(e){}},600000);
 </script>
 </body></html>
