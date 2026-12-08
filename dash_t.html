@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v154"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-08 21:04 v154 냉동고 칸 고급화, 노트북도 1면 배치">
+<meta name="dash-ver" content="v155"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-08 21:11 v155 냉동고 램프(콤프·제상·에바팬·이상) 표시">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -3447,6 +3447,14 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
 /* v154: 칸이 작을 때(노트북) — 옆 글은 아래로, 통계 줄은 숨겨 그래프 자리 확보 */
 @container (max-width:430px){.frz-c .fz-mid{flex-direction:column;align-items:flex-start;gap:2px}.frz-c .fz-sd{padding-bottom:0}}
 @container (max-height:330px){.frz-c .sl{display:none}.frz-c .fz-mg{display:none}}
+/* v155 램프 칸 */
+.frz-c .fz-lp{display:flex;gap:6px;margin-top:8px;flex:none}
+.frz-c .fz-lc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 4px;border-radius:9px;border:1px solid #e2e8f0;background:#f1f5f9;color:#475569;line-height:1.15;text-align:center}
+.frz-c .fz-lc b{font-size:clamp(12px,min(3.6cqw,6cqh),16px);font-weight:800;white-space:nowrap}
+.frz-c .fz-lc em{font-style:normal;font-size:clamp(11px,min(3.2cqw,5.5cqh),14px);font-weight:700;white-space:nowrap}
+.frz-c .fz-lc.on{background:#dcfce7;border-color:#86efac;color:#15803d}
+.frz-c .fz-lc.al{background:#dc2626;border-color:#b91c1c;color:#fff}
+.frz-c .fz-lc.unk{background:#fff7ed;border:1px dashed #fdba74;color:#9a3412}
 </style>
 <script>
 /* 2026-12-08 v150 조조: 「냉동고 온도」 칸 — 업무 1면. 칸마다 이름·연결 장치·기준·기록 간격을 바꿀 수 있고(편집), 누르면 그래프와 변화 기록이 열림.
@@ -3497,6 +3505,10 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
     var html='<div class="fz-cg"><div class="fz-ya">'+yh+'</div><div class="fz-pl">'+svg+(last&&last[0]>=t0?'<b class="fz-dot" style="left:'+(X(last[0])/10).toFixed(2)+'%;top:'+Y(last[1]).toFixed(2)+'%"></b>':'')+'</div></div><div class="fz-xa"><span>6시간 전</span><span>4시간 전</span><span>2시간 전</span><span>지금</span></div>';
     return {html:html,lo:mn,hi:mx,avg:avg};}
 
+  /* v155: 컨트롤러 램프 4개(콤프·제상·에바팬·이상). 웹캠 화면(cam.html v004)이 raw 끝에 「~1010」으로 보냄(1=켜짐, 0=꺼짐, ?=확인 불가). 신호가 오래됐거나 값이 없으면 지어내지 않고 「확인 불가」 */
+  function lampHtml(d){var lp=String(d&&d.raw||'').split('~')[1]||'',old=!d||!d.seen||Date.now()-d.seen>Math.max(10,(d.interval||1)*2.5)*60000,N=['콤프','제상','에바팬','이상'];
+    var h=N.map(function(n,i){var c=(lp.length===4&&!old)?lp.charAt(i):'?',cl=c==='1'?(i===3?'al':'on'):c==='0'?'off':'unk',t=c==='1'?(i===3?'이상 있음':'켜짐'):c==='0'?(i===3?'없음':'꺼짐'):'확인 불가';return '<span class="fz-lc '+cl+'"><b>'+n+'</b><em>'+(c==='1'?'● ':c==='0'?'○ ':'')+t+'</em></span>';}).join('');
+    return '<div class="fz-lp" title="컨트롤러 램프 · '+(d&&d.seen?hm(d.seen)+' 기준':'')+'">'+h+'</div>';}
   function cardHtml(i,c){var nm=c.names[i],d=devOf(i,c),s=stOf(d);
     if(!d)return '<div class="frz-c none" data-frz="'+i+'"><div class="fz-hd"><span class="nm">'+esc(nm)+'</span><span class="bd">'+s[1]+'</span></div><div class="nn"><em aria-hidden="true">＋</em><b>측정 장치 연결 전</b><span>웹캠·공폰을 달면 여기에 온도가 나와요</span></div></div>';
     var tv=d.v==null?'--':Number(d.v).toFixed(1),ch=prevTrack(d),sp=SPARK[d.id]||null,stale=s[0]==='warn';
@@ -3504,7 +3516,7 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
     var mg='';if(d.v!=null&&d.limit!=null){var gap=Math.round((d.limit-d.v)*10)/10;mg=gap>=0?'기준 <b>'+d.limit+'℃</b>까지 <b class="fz-okc">'+gap.toFixed(1)+'℃</b> 여유':'기준 <b>'+d.limit+'℃</b>보다 <b class="fz-hic">'+Math.abs(gap).toFixed(1)+'℃</b> 높음';}
     return '<div class="frz-c '+s[0]+'" data-frz="'+i+'"><div class="fz-hd"><span class="nm">'+esc(nm)+'</span><span class="bd"><i></i>'+esc(s[1])+'</span></div>'
       +'<div class="fz-mid"><div class="tp'+(stale?' fz-stl':'')+'">'+tv+'<small>℃</small></div><div class="fz-sd"><div class="dl">'+(stale&&d.vt?'<em>마지막으로 읽은 값 · '+hm(d.vt)+'</em>':dl)+'</div><div class="fz-mg">'+mg+'</div></div></div>'
-      +'<div class="sp">'+(sp?sp.html:'<div class="fz-sp0">그래프를 불러오는 중이에요</div>')+'</div>'
+      +lampHtml(d)+'<div class="sp">'+(sp?sp.html:'<div class="fz-sp0">그래프를 불러오는 중이에요</div>')+'</div>'
       +(sp?'<div class="sl"><span>최저 <b>'+sp.lo.toFixed(1)+'℃</b></span><span>평균 <b>'+sp.avg.toFixed(1)+'℃</b></span><span>최고 <b>'+sp.hi.toFixed(1)+'℃</b></span></div>':'')
       +'<div class="ft">'+d.minutes+'분 넘게 기준 초과면 알림 · '+d.interval+'분마다 기록 · <b>'+(d.vt?hm(d.vt)+' 읽음':'아직 못 읽음')+'</b>'+(d.seen&&Date.now()-d.seen>15*60000?' · 마지막 신호 '+hm(d.seen):'')+'</div></div>';}
 
