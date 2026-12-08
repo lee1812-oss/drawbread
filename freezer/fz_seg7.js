@@ -1,4 +1,7 @@
-/* 빵을그리다 냉동고 지킴이 — 7세그먼트 숫자 읽기 엔진 v001
+/* 빵을그리다 냉동고 지킴이 — 7세그먼트 숫자 읽기 엔진 v003 (2026-12-08)
+ * v003: ① 자리 간격이 넓은 온도판(간격/높이 1.0 넘음)도 읽게 시험 범위를 넓힘
+ *       ③ 켜진 획으로 설명되지 않는 빛이 많으면 감점(8을 3으로 읽던 문제)
+ *       ② 숫자 왼쪽에 따로 있는 「-」 표시등을 찾아 영하로 읽음(전에는 빠뜨리고 감점까지 해서 엉뚱한 숫자를 고름)
  * 브라우저 안에서만 계산한다(사진을 밖으로 보내지 않고 숫자를 읽음).
  * 방법: 숫자 칸 네모를 잘라 → 색(빨강/초록 LED·어두운 LCD) 골라 밝기 보정 → 흑백으로 나눔 →
  *       자리마다 7개 획(a~g) 위치의 밝기를 재서 켜짐/꺼짐 → 글자로 바꿈.
@@ -164,17 +167,51 @@
     return { text: txt, num: num, bad: bad };
   }
 
+  // v003: 첫 숫자 왼쪽에 납작한 가로 막대(따로 있는 「-」 표시등)가 있는지
+  function minusLeft(P, vb, s, xLim, pitch) {
+    var W = P.W, Hd = vb.bot - vb.top + 1, yc = (vb.top + vb.bot) / 2, y, x, xx, n = 0, x1 = 1e9, x2 = -1e9, y1 = 1e9, y2 = -1e9;
+    var yA = Math.max(0, Math.round(vb.top - Hd * 0.1)), yB = Math.min(P.H - 1, vb.bot);
+    for (y = yA; y <= yB; y++) for (x = 0; x < W; x++) if (P.bin[y * W + x]) {
+      xx = x - (yc - y) * s; if (xx >= xLim || xx < xLim - pitch * 1.6) continue;
+      n++; if (xx < x1) x1 = xx; if (xx > x2) x2 = xx; if (y < y1) y1 = y; if (y > y2) y2 = y;
+    }
+    if (n < 3) return false;
+    var h = y2 - y1 + 1, w = x2 - x1 + 1, mid = ((y1 + y2) / 2 - vb.top) / Hd;
+    return h <= Hd * 0.3 && w >= h * 0.9 && mid > 0.25 && mid < 0.75 && n <= w * h * 1.01;
+  }
+
+  // v003: 켜진 획으로 설명되지 않는 빛의 비율(8을 3으로 읽는 것처럼 획을 빠뜨린 해석을 걸러냄)
+  var REG = { a: [.12, .88, -.04, .16], b: [.74, 1.08, .06, .52], c: [.74, 1.08, .48, .94], d: [.12, .88, .84, 1.04], e: [-.08, .26, .48, .94], f: [-.08, .26, .06, .52], g: [.12, .88, .4, .6] };
+  var SEGK = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+  function unexplained(P, vb, s, xR, pitch, wr, cells, first) {
+    var W = P.W, Hd = vb.bot - vb.top + 1, yc = (vb.top + vb.bot) / 2, dw = pitch * wr, n = cells.length, y, x, xx, j, k, tot = 0, bad = 0;
+    var xS = xR - (n - 1 - first) * pitch - dw - dw * 0.08;
+    for (y = vb.top; y <= vb.bot; y++) { var v = (y - vb.top) / Math.max(1, Hd - 1);
+      for (x = 0; x < W; x++) { if (!P.bin[y * W + x]) continue; xx = x - (yc - y) * s; if (xx < xS || xx > xR + 1) continue; tot++;
+        var ok = false;
+        for (j = first; j < n && !ok; j++) { var bits = cells[j].bits, x0 = xR - (n - 1 - j) * pitch - dw, u = (xx - x0) / dw;
+          if (u < -0.15 || u > 1.15) continue;
+          for (k = 0; k < 7; k++) if (bits[k] === '1') { var R = REG[SEGK[k]]; if (u >= R[0] && u <= R[1] && v >= R[2] && v <= R[3]) { ok = true; break; } } }
+        if (!ok) bad++; } }
+    return tot ? bad / tot : 0;
+  }
+
   function decode(P, vb, o) {
     var E = o.E || edges(P, vb, o.s), xR = E.R, Hd = vb.bot - vb.top + 1, pitch = Hd * o.p, cells = [], i;
     for (i = 0; i < o.n; i++) cells.unshift(sampleCell(P, vb, o.s, xR, pitch, o.wr, i));
     // 맨 왼쪽 글자보다 더 왼쪽에 켜진 점이 남으면(부호·숫자를 빠뜨림) 감점
     var first = -1; for (i = 0; i < cells.length; i++) if (cells[i].ch !== ' ') { first = i; break; }
-    var leftMiss = 0;
-    if (first >= 0) { var x0 = xR - (o.n - 1 - first) * pitch - pitch * o.wr; if (E.L < x0 - pitch * 0.25) leftMiss = 1; }
-    if (E.L < xR - o.n * pitch - pitch * 0.3) leftMiss = 1;
+    var leftMiss = 0, minus = false;
+    if (first >= 0) {
+      var x0 = xR - (o.n - 1 - first) * pitch - pitch * o.wr;
+      minus = cells[first].ch !== '-' && minusLeft(P, vb, o.s, x0 - pitch * 0.04, pitch);
+      if (!minus) { if (E.L < x0 - pitch * 0.25) leftMiss = 1; if (E.L < xR - o.n * pitch - pitch * 0.3) leftMiss = 1; }
+    }
+    var unexp = first >= 0 ? unexplained(P, vb, o.s, xR, pitch, o.wr, cells, first) : 0;
     var f = format(cells.map(function (c) { return c.ch; }), o.dp);
+    if (minus && f.num !== null && f.text.charAt(0) !== '-') { f.text = '-' + f.text; f.num = -f.num; }
     var clar = cells.reduce(function (a, c) { return a + c.clar; }, 0) / cells.length;
-    var score = clar - f.bad * 0.25 - cells.filter(function (c) { return c.near; }).length * 0.15 - leftMiss * 0.4;
+    var score = clar - unexp * 1.5 - f.bad * 0.25 - cells.filter(function (c) { return c.near; }).length * 0.15 - leftMiss * 0.4;
     if (f.num === null) score -= 0.3;
     // 숫자 자리가 하나도 없으면 실격
     if (!/\d/.test(f.text)) score -= 0.5;
@@ -182,8 +219,8 @@
   }
 
   var S_LIST = [-0.05, 0, 0.05, 0.1, 0.15, 0.2, 0.25];
-  var P_LIST = [0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95];
-  var WR_LIST = [0.7, 0.8, 0.9];
+  var P_LIST = [0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4];
+  var WR_LIST = [0.5, 0.6, 0.7, 0.8, 0.9];
 
   /**
    * read(src, cfg) → { text, num, conf(0~100), params }
@@ -224,7 +261,7 @@
         var vb = vBounds(P);
         [-0.1, -0.05, 0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3].forEach(function (s) {
           var E = edges(P, vb, s);
-          for (var p = 0.5; p <= 1.01; p += 0.025) WR_LIST.concat([0.75, 0.85]).forEach(function (wr) {
+          for (var p = 0.5; p <= 1.51; p += 0.025) WR_LIST.concat([0.75, 0.85]).forEach(function (wr) {
             var r = decode(P, vb, { s: s, p: p, wr: wr, n: cfg.n, dp: cfg.dp || 0, E: E });
             r.params = { ch: ch, rot: rot, s: s, p: Math.round(p * 1000) / 1000, wr: wr };
             if (!anyBest || r.score > anyBest.score) anyBest = r;
