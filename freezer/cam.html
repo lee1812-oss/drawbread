@@ -173,6 +173,8 @@ function runStart(){if(!S.roi){alert('숫자 칸을 먼저 그려 주세요');re
 // 시작 지점
 if(!Fz.demo&&!S.key)step(0);else if(!S.name)step(1);
 else camOn().then(function(){drawOv();if(S.running&&S.roi)runStart();else step(2);}).catch(function(){step(1);});
+/* 2026-12-08 v003: 실시간 위치 잡기 화면(wonryo/live.html)에서 휴대폰으로 지정한 숫자 칸을 바로 받음 */
+window.addEventListener('storage',function(e){if(e.key!=='fz.live.roi'||!e.newValue)return;try{var o=JSON.parse(e.newValue),W=vw(),H=vh();if(!W||!H||!(o.nw>0))return;put('roi',{x:Math.round(o.nx*W),y:Math.round(o.ny*H),w:Math.round(o.nw*W),h:Math.round(o.nh*H)});put('tune',null);drawOv();if(S.running)setTimeout(tick,800);}catch(x){}});
 window.FzCam={tick:tick,S:S};
 })();
 </script>
