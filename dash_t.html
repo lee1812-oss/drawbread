@@ -3444,6 +3444,9 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
 #frzDlg .msg.ok{color:#15803d}#frzDlg .msg.bad{color:#dc2626}
 .frz-c .fz-hd{width:auto!important;margin:0!important;max-width:none!important}
 .frz-c .fz-hd .bd{margin-left:auto!important}
+/* v154: 칸이 작을 때(노트북) — 옆 글은 아래로, 통계 줄은 숨겨 그래프 자리 확보 */
+@container (max-width:430px){.frz-c .fz-mid{flex-direction:column;align-items:flex-start;gap:2px}.frz-c .fz-sd{padding-bottom:0}}
+@container (max-height:330px){.frz-c .sl{display:none}.frz-c .fz-mg{display:none}}
 </style>
 <script>
 /* 2026-12-08 v150 조조: 「냉동고 온도」 칸 — 업무 1면. 칸마다 이름·연결 장치·기준·기록 간격을 바꿀 수 있고(편집), 누르면 그래프와 변화 기록이 열림.

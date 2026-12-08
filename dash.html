@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v153"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-08 20:38 v153 냉동고 2 = 공장 복도 웹캠, 잘못 읽은 값 그래프 제외">
+<meta name="dash-ver" content="v154"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-08 21:04 v154 냉동고 칸 고급화, 노트북도 1면 배치">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -1280,7 +1280,7 @@ function current(){return grid?grid.save(false).map(n=>[n.id,n.w,n.h,n.x,n.y]):[
 let BAROPEN=false;
 function paintBar(){const bar=document.getElementById('mybBar');if(!bar)return;bar.classList.toggle('myb-collapsed',WALL1?(!EDIT&&!(BAROPEN&&UNLOCK)):(S.tab==='all'&&!EDIT&&!BAROPEN));bar.querySelectorAll('.myb-tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===S.tab)));bar.classList.toggle('editing',EDIT);document.getElementById('mybBoard')?.classList.toggle('editing',EDIT);}
 let WALLMODE=false; /* 2026-12-08 v150: 업무 1면·2면 배치도 「화면 편집」으로 바꾸고 이 PC에 저장(dash_wall_lay_v1). 없으면 기본 배치 */ const WLS='dash_wall_lay_v1'; function wallSaved(k){try{const o=JSON.parse(localStorage.getItem(WLS)||'{}');const a=o&&o[k];return Array.isArray(a)&&a.length?a:null;}catch(_){return null;}} function wallLay(k){const s=wallSaved(k);if(s){const e=expand(s);if(e.length)return e;}return expand(PRESET[k]);} function wallSave(k,arr){try{const o=JSON.parse(localStorage.getItem(WLS)||'{}')||{};if(arr)o[k]=arr;else delete o[k];localStorage.setItem(WLS,JSON.stringify(o));}catch(_){}}
-function wallAll(){const b=document.body.classList;return !STAFFV&&(b.contains('fp-24')||b.contains('fp-27')||b.contains('fp-32'));}
+function wallAll(){const b=document.body.classList;/* v154: 노트북(fp-lap)도 업무 1면 = 냉동고 온도 | 배송정보 | 키오스크·포스기·미니 포스기 (사용자 요청 12/08) */return !STAFFV&&(b.contains('fp-24')||b.contains('fp-27')||b.contains('fp-32')||b.contains('fp-lap'));}
 function p2On(){return !STAFFV&&document.body.classList.contains('sheet-p2')&&document.body.classList.contains('wall');}
 async function show(tab){S.tab=tab;keep();paintBar();if(p2On()){WALLMODE=true;try{GS=await loadGS();}catch(e){return;}document.body.classList.add('myb-on','myb-wall');build(wallLay('wall2'),true);grid.setStatic(true);if(EDIT){EDIT=false;paintBar();}return;}if(tab==='all'&&wallAll()){WALLMODE=true;try{GS=await loadGS();}catch(e){WALLMODE=false;document.body.classList.remove('myb-on','myb-wall');return;}document.body.classList.add('myb-on','myb-wall');build(wallLay('wall'),true);grid.setStatic(true);return;}WALLMODE=false;document.body.classList.remove('myb-wall');if(tab==='all'){EDIT=false;paintBar();document.body.classList.remove('myb-on');document.getElementById('mybList')?.classList.remove('show');try{dispatchEvent(new Event('resize'));}catch(_){}return;}
   try{GS=await loadGS();}catch(e){alert('맞춤 화면 도구를 불러오지 못했어요(인터넷 확인). 전체 화면으로 돌아갑니다.\n'+e.message);S.tab='all';keep();paintBar();return;}
@@ -3372,27 +3372,45 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
 .frz-h .frz-t{margin-left:auto;font-size:15px;color:#FCF1D0;white-space:nowrap}
 .frz-h button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #FCF1D0;background:transparent;color:#FCF1D0;font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
 .frz-h button:hover{background:rgba(252,241,208,.15)}
-.frz-g{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(150px,1fr);gap:8px;padding:8px;min-height:0}
-.frz-c{grid-column:span 2;display:flex;flex-direction:column;min-width:0;min-height:0;padding:10px 12px;border:2px solid #e5e7eb;border-radius:12px;background:#fff;cursor:pointer;container-type:inline-size;position:relative;overflow:hidden}
+.frz-g{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);gap:10px;padding:10px;min-height:0;background:#eef1f6}
+.frz-c{grid-column:span 2;display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 14px 10px;border:1px solid #dfe3ea;border-top:5px solid #9ca3af;border-radius:14px;background:#fff;cursor:pointer;container-type:size;position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(13,28,66,.06),0 4px 14px rgba(13,28,66,.06);transition:box-shadow .15s}
 .frz-c:nth-child(1),.frz-c:nth-child(2){grid-column:span 3}
-.frz-c:hover{border-color:#22396F}
-.frz-c .nm{display:flex;align-items:center;gap:8px;font-size:clamp(17px,7cqw,26px);font-weight:800;color:#0D1C42;white-space:nowrap}
-.frz-c .bd{margin-left:auto;flex:none;font-size:clamp(14px,5cqw,18px);font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
-.frz-c .tp{font-size:clamp(34px,25cqw,120px);font-weight:900;line-height:1.02;letter-spacing:-2px;font-variant-numeric:tabular-nums;margin:2px 0 0;white-space:nowrap}
-.frz-c .tp small{font-size:.38em;font-weight:800;letter-spacing:0;margin-left:2px}
-.frz-c .dl{font-size:clamp(15px,5.5cqw,20px);font-weight:700;color:#374151;white-space:nowrap}
-.frz-c .sp{flex:1;min-height:24px;margin:4px 0 2px}
-.frz-c .sp svg{width:100%;height:100%;display:block}
-.frz-c .ft{font-size:clamp(14px,4.6cqw,17px);color:#374151;line-height:1.35}
+.frz-c:hover{box-shadow:0 0 0 2px #22396F,0 6px 18px rgba(13,28,66,.12)}
+.frz-c .fz-hd{display:flex;align-items:center;gap:8px;flex:none}
+.frz-c .nm{font-size:clamp(17px,min(6.5cqw,11cqh),28px);font-weight:800;color:#0D1C42;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px}
+.frz-c .bd{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;font-size:clamp(14px,min(4.6cqw,8cqh),18px);font-weight:800;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.frz-c .bd i{width:9px;height:9px;border-radius:50%;background:currentColor;display:inline-block}
+.frz-c .fz-mid{display:flex;align-items:flex-end;gap:14px;flex:none;margin-top:2px}
+.frz-c .tp{font-size:clamp(34px,min(19cqw,30cqh),132px);font-weight:900;line-height:.98;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap;color:#0D1C42}
+.frz-c .tp small{font-size:.34em;font-weight:800;letter-spacing:0;margin-left:3px;vertical-align:.95em;color:#374151}
+.frz-c .tp.fz-stl{color:#9ca3af}
+.frz-c .fz-sd{min-width:0;padding-bottom:.35em;display:flex;flex-direction:column;gap:4px}
+.frz-c .dl,.frz-c .fz-mg{font-size:clamp(14px,min(4.4cqw,7.5cqh),19px);font-weight:700;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frz-c .dl em,.frz-c .fz-sp0{font-style:normal;font-weight:600;color:#6b7280}
+.frz-c .dl .up,.frz-c .fz-hic{color:#dc2626}.frz-c .dl .dn{color:#1d4ed8}.frz-c .fz-okc{color:#15803d}
+.frz-c .sp{flex:1;min-height:40px;margin:8px 0 2px;display:flex;flex-direction:column}
+.frz-c .fz-sp0{flex:1;display:flex;align-items:center;justify-content:center;font-size:15px}
+.frz-c .fz-cg{flex:1;display:flex;min-height:0}
+.frz-c .fz-ya{position:relative;width:clamp(44px,11cqw,64px);flex:none}
+.frz-c .fz-yl{position:absolute;right:6px;transform:translateY(-50%);font-style:normal;font-size:clamp(12px,min(3.4cqw,6cqh),15px);font-weight:700;color:#4b5563;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1}
+.frz-c .fz-yl.fz-lim{color:#dc2626;font-weight:800}
+.frz-c .fz-pl{position:relative;flex:1;min-width:0;border-left:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;background:linear-gradient(#fff,#fff)}
+.frz-c .fz-pl svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.frz-c .fz-dot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;border:3px solid #22396F;box-shadow:0 0 0 4px rgba(34,57,111,.15)}
+.frz-c .fz-xa{display:flex;justify-content:space-between;padding:3px 0 0 clamp(44px,11cqw,64px);font-size:clamp(12px,min(3.3cqw,6cqh),14px);font-weight:600;color:#6b7280;white-space:nowrap}
+.frz-c .sl{display:flex;gap:6px;flex-wrap:nowrap;margin-top:6px;flex:none;overflow:hidden}
+.frz-c .sl span{flex:1;min-width:0;text-align:center;background:#f3f5f9;border-radius:8px;padding:4px 6px;font-size:clamp(13px,min(3.8cqw,6.5cqh),16px);font-weight:600;color:#374151;white-space:nowrap}
+.frz-c .sl b{color:#0D1C42;font-weight:800;font-variant-numeric:tabular-nums}
+.frz-c .ft{margin-top:6px;flex:none;font-size:clamp(13px,min(3.8cqw,6.5cqh),16px);color:#4b5563;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .frz-c .ft b{color:#111827}
-.frz-c.ok{border-color:#86efac;background:#f7fdf9}.frz-c.ok .tp{color:#0D1C42}.frz-c.ok .bd{background:#dcfce7;color:#15803d}
-.frz-c.hi{border-color:#dc2626;background:#fef2f2}.frz-c.hi .tp{color:#dc2626}.frz-c.hi .bd{background:#dc2626;color:#fff}
-.frz-c.warn{border-color:#f59e0b;background:#fffbeb}.frz-c.warn .tp{color:#b45309}.frz-c.warn .bd{background:#fef3c7;color:#b45309}
-.frz-c.none{border-style:dashed;background:#f9fafb}.frz-c.none .tp{color:#9ca3af;font-size:clamp(26px,14cqw,56px)}.frz-c.none .bd{background:#e5e7eb;color:#374151}
-.frz-c .nn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:#374151}
-.frz-c .nn b{font-size:clamp(20px,9cqw,34px);font-weight:800;color:#6b7280}
-.frz-c .nn span{font-size:clamp(15px,5cqw,19px);font-weight:600}
-.frz-c .sl{font-size:clamp(13px,4.4cqw,16px);color:#374151;font-weight:600;white-space:nowrap}
+.frz-c.ok{border-top-color:#16a34a}.frz-c.ok .bd{background:#dcfce7;color:#15803d}
+.frz-c.hi{border-top-color:#dc2626;background:#fff7f7;box-shadow:0 0 0 2px #dc2626}.frz-c.hi .tp{color:#dc2626}.frz-c.hi .bd{background:#dc2626;color:#fff}
+.frz-c.warn{border-top-color:#f59e0b}.frz-c.warn .bd{background:#fef3c7;color:#b45309}
+.frz-c.none{border-top-color:#cbd5e1;background:#f8fafc;box-shadow:none;border-style:solid}.frz-c.none .bd{background:#e5e7eb;color:#374151}.frz-c.none .nm{color:#475569}
+.frz-c .nn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:#4b5563}
+.frz-c .nn em{font-style:normal;width:clamp(40px,12cqw,60px);height:clamp(40px,12cqw,60px);border-radius:50%;border:2px dashed #94a3b8;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,6cqw,32px);font-weight:700;color:#64748b}
+.frz-c .nn b{font-size:clamp(18px,min(6.5cqw,11cqh),28px);font-weight:800;color:#475569}
+.frz-c .nn span{font-size:clamp(14px,min(4.4cqw,7.5cqh),18px);font-weight:600}
 .frz-msg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;font-size:19px;color:#374151}
 .frz-msg button{min-height:54px;padding:0 22px;border-radius:12px;border:0;background:#22396F;color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
 /* 자세히 창 */
@@ -3415,7 +3433,7 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
 #frzDlg .btn.p{background:#22396F;color:#fff;width:100%;margin-top:14px}
 #frzDlg .hs{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #9ca3af;background:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 #frzDlg .hs[aria-pressed=true]{background:#22396F;color:#fff;border-color:#22396F}
-#frzDlg .gr{height:260px}
+#frzDlg .gr{height:300px}
 #frzDlg .gr svg{width:100%;height:100%;display:block}
 #frzDlg table{width:100%;border-collapse:collapse;font-size:17px}
 #frzDlg th,#frzDlg td{padding:7px 8px;border-bottom:1px solid #e5e7eb;text-align:left;white-space:nowrap}
@@ -3424,6 +3442,11 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
 #frzDlg .up{color:#dc2626;font-weight:800}#frzDlg .dn{color:#1d4ed8;font-weight:800}
 #frzDlg .msg{margin-top:10px;font-size:17px;font-weight:700}
 #frzDlg .msg.ok{color:#15803d}#frzDlg .msg.bad{color:#dc2626}
+.frz-c .fz-hd{width:auto!important;margin:0!important;max-width:none!important}
+.frz-c .fz-hd .bd{margin-left:auto!important}
+/* v154: 칸이 작을 때(노트북) — 옆 글은 아래로, 통계 줄은 숨겨 그래프 자리 확보 */
+@container (max-width:430px){.frz-c .fz-mid{flex-direction:column;align-items:flex-start;gap:2px}.frz-c .fz-sd{padding-bottom:0}}
+@container (max-height:330px){.frz-c .sl{display:none}.frz-c .fz-mg{display:none}}
 </style>
 <script>
 /* 2026-12-08 v150 조조: 「냉동고 온도」 칸 — 업무 1면. 칸마다 이름·연결 장치·기준·기록 간격을 바꿀 수 있고(편집), 누르면 그래프와 변화 기록이 열림.
@@ -3455,12 +3478,35 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
   function stOf(d){if(!d)return['none','연결 전'];var s=d.st||'';if(s==='끊김')return['warn','신호 끊김'];if(s==='못읽음'||d.v==null)return['warn','숫자 못 읽음'];if(s==='높음')return['hi',d.overMin>=d.minutes?'기준 초과 '+d.overMin+'분':'기준 넘음 '+d.overMin+'분'];return['ok','정상'];}
   function prevTrack(d){if(!d||d.v==null)return null;var P=J(localStorage.getItem(PREV),{});var o=P[d.id];if(!o){P[d.id]={v:d.v,t:d.vt,pv:null,pt:null};}else if(o.v!==d.v){P[d.id]={v:d.v,t:d.vt,pv:o.v,pt:o.t};}try{localStorage.setItem(PREV,JSON.stringify(P));}catch(e){}var q=P[d.id];return q.pv==null?null:{dv:Math.round((q.v-q.pv)*10)/10,pt:q.pt};}
 
-  function spark(pts,limit){if(!pts||pts.length<2)return '';var v=pts.filter(function(p){return p[1]!=null;});if(v.length<2)return '';var t0=v[0][0],t1=v[v.length-1][0]||t0+1,lo=Infinity,hi=-Infinity;v.forEach(function(p){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1]);});if(limit!=null){lo=Math.min(lo,limit);hi=Math.max(hi,limit);}if(hi-lo<2){hi+=1;lo-=1;}var W=300,H=60,X=function(t){return (t-t0)/Math.max(1,t1-t0)*W;},Y=function(x){return 4+(hi-x)/(hi-lo)*(H-8);};var d=v.map(function(p,i){return (i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1);}).join(' ');var lm=limit!=null?'<line x1="0" x2="'+W+'" y1="'+Y(limit).toFixed(1)+'" y2="'+Y(limit).toFixed(1)+'" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 4"/>':'';return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+lm+'<path d="'+d+'" fill="none" stroke="#22396F" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>';}
+  function spark(pts,limit,iv){if(!pts||pts.length<2)return null;var v=pts.filter(function(p){return p[1]!=null;});if(v.length<2)return null;
+    /* v154: 카드 그래프 — 최근 6시간 고정 축, 기준 넘는 구역 옅은 빨강, 기준선, 면 채움, 끊긴 구간은 띄움, 마지막 점 표시. 글자는 HTML(늘어나지 않게) */
+    var t1=Date.now(),t0=t1-6*3600000,lo=Infinity,hi=-Infinity,sum=0;v.forEach(function(p){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1]);sum+=p[1];});
+    var mn=lo,mx=hi,avg=sum/v.length;if(limit!=null){lo=Math.min(lo,limit);hi=Math.max(hi,limit);}lo=Math.floor(lo-1);hi=Math.ceil(hi+1);if(hi-lo<4){hi+=1;lo-=1;}
+    var X=function(t){return Math.max(0,Math.min(1000,(t-t0)/(t1-t0)*1000));},Y=function(x){return (hi-x)/(hi-lo)*100;};
+    var segs=[],cur=[],pt=null;pts.forEach(function(p){if(p[0]<t0)return;if(p[1]==null)return;if(pt&&p[0]-pt>Math.max(15,(iv||1)*2.5)*60000){if(cur.length)segs.push(cur);cur=[];}cur.push(p);pt=p[0];});if(cur.length)segs.push(cur);
+    var line='',area='';segs.forEach(function(s){if(s.length===1)s=[s[0],[s[0][0]+60000,s[0][1]]];var d=s.map(function(p,i){return (i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(2);}).join(' ');line+=d+' ';area+=d+' L'+X(s[s.length-1][0]).toFixed(1)+' 100 L'+X(s[0][0]).toFixed(1)+' 100 Z ';});
+    var gid='fzg'+Math.random().toString(36).slice(2,7),yl=limit!=null?Y(limit):null,last=v[v.length-1];
+    var svg='<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22396F" stop-opacity=".30"/><stop offset="1" stop-color="#22396F" stop-opacity=".02"/></linearGradient></defs>'
+      +(yl!=null?'<rect x="0" y="0" width="1000" height="'+yl.toFixed(2)+'" fill="#dc2626" fill-opacity=".06"/>':'')
+      +[0.25,0.5,0.75].map(function(f){return '<line x1="'+(f*1000)+'" x2="'+(f*1000)+'" y1="0" y2="100" stroke="#e5e7eb" stroke-width="1" vector-effect="non-scaling-stroke"/>';}).join('')
+      +'<path d="'+area+'" fill="url(#'+gid+')"/>'
+      +(yl!=null?'<line x1="0" x2="1000" y1="'+yl.toFixed(2)+'" y2="'+yl.toFixed(2)+'" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>':'')
+      +'<path d="'+line+'" fill="none" stroke="#22396F" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+    var lab=function(y,t,c){return '<i class="fz-yl'+(c?' fz-'+c:'')+'" style="top:'+y.toFixed(2)+'%">'+t+'</i>';};
+    var yh=lab(0,hi+'°')+lab(100,lo+'°')+(yl!=null&&yl>12&&yl<88?lab(yl,'기준 '+limit+'°','lim'):'');
+    var html='<div class="fz-cg"><div class="fz-ya">'+yh+'</div><div class="fz-pl">'+svg+(last&&last[0]>=t0?'<b class="fz-dot" style="left:'+(X(last[0])/10).toFixed(2)+'%;top:'+Y(last[1]).toFixed(2)+'%"></b>':'')+'</div></div><div class="fz-xa"><span>6시간 전</span><span>4시간 전</span><span>2시간 전</span><span>지금</span></div>';
+    return {html:html,lo:mn,hi:mx,avg:avg};}
 
   function cardHtml(i,c){var nm=c.names[i],d=devOf(i,c),s=stOf(d);
-    if(!d)return '<div class="frz-c none" data-frz="'+i+'"><div class="nm">'+esc(nm)+'<span class="bd">'+s[1]+'</span></div><div class="nn"><b>측정 장치 연결 전</b><span>웹캠·공폰을 달고 이 칸을 눌러 연결하세요</span></div></div>';
-    var tv=d.v==null?'--':Number(d.v).toFixed(1), ch=prevTrack(d), dl=ch?('직전보다 '+(ch.dv>0?'▲ ':ch.dv<0?'▼ ':'')+Math.abs(ch.dv).toFixed(1)+'℃ <span style="font-weight:600;color:#6b7280">('+hm(ch.pt)+' '+'기준)</span>'):'변화 기록 쌓는 중';
-    return '<div class="frz-c '+s[0]+'" data-frz="'+i+'"><div class="nm">'+esc(nm)+'<span class="bd">'+esc(s[1])+'</span></div><div class="tp">'+tv+'<small>℃</small></div><div class="dl">'+dl+'</div><div class="sp">'+(SPARK[d.id]?SPARK[d.id].svg:'')+'</div>'+(SPARK[d.id]&&SPARK[d.id].lo!=null?'<div class="sl">최근 6시간 · 최저 '+SPARK[d.id].lo.toFixed(1)+'℃ · 최고 '+SPARK[d.id].hi.toFixed(1)+'℃</div>':'')+'<div class="ft">기준 <b>'+d.limit+'℃</b> 넘어 <b>'+d.minutes+'분</b>이면 알림 · 기록 <b>'+d.interval+'분</b>마다<br>'+(d.vt?hm(d.vt)+' 읽음':'아직 못 읽음')+(d.seen&&Date.now()-d.seen>15*60000?' · 신호 '+hm(d.seen):'')+'</div></div>';}
+    if(!d)return '<div class="frz-c none" data-frz="'+i+'"><div class="fz-hd"><span class="nm">'+esc(nm)+'</span><span class="bd">'+s[1]+'</span></div><div class="nn"><em aria-hidden="true">＋</em><b>측정 장치 연결 전</b><span>웹캠·공폰을 달면 여기에 온도가 나와요</span></div></div>';
+    var tv=d.v==null?'--':Number(d.v).toFixed(1),ch=prevTrack(d),sp=SPARK[d.id]||null,stale=s[0]==='warn';
+    var dl=ch?'<span class="'+(ch.dv>0?'up':ch.dv<0?'dn':'')+'">'+(ch.dv>0?'▲ ':ch.dv<0?'▼ ':'')+Math.abs(ch.dv).toFixed(1)+'℃</span> <em>'+hm(ch.pt)+' 대비</em>':'<em>변화 기록 쌓는 중</em>';
+    var mg='';if(d.v!=null&&d.limit!=null){var gap=Math.round((d.limit-d.v)*10)/10;mg=gap>=0?'기준 <b>'+d.limit+'℃</b>까지 <b class="fz-okc">'+gap.toFixed(1)+'℃</b> 여유':'기준 <b>'+d.limit+'℃</b>보다 <b class="fz-hic">'+Math.abs(gap).toFixed(1)+'℃</b> 높음';}
+    return '<div class="frz-c '+s[0]+'" data-frz="'+i+'"><div class="fz-hd"><span class="nm">'+esc(nm)+'</span><span class="bd"><i></i>'+esc(s[1])+'</span></div>'
+      +'<div class="fz-mid"><div class="tp'+(stale?' fz-stl':'')+'">'+tv+'<small>℃</small></div><div class="fz-sd"><div class="dl">'+(stale&&d.vt?'<em>마지막으로 읽은 값 · '+hm(d.vt)+'</em>':dl)+'</div><div class="fz-mg">'+mg+'</div></div></div>'
+      +'<div class="sp">'+(sp?sp.html:'<div class="fz-sp0">그래프를 불러오는 중이에요</div>')+'</div>'
+      +(sp?'<div class="sl"><span>최저 <b>'+sp.lo.toFixed(1)+'℃</b></span><span>평균 <b>'+sp.avg.toFixed(1)+'℃</b></span><span>최고 <b>'+sp.hi.toFixed(1)+'℃</b></span></div>':'')
+      +'<div class="ft">'+d.minutes+'분 넘게 기준 초과면 알림 · '+d.interval+'분마다 기록 · <b>'+(d.vt?hm(d.vt)+' 읽음':'아직 못 읽음')+'</b>'+(d.seen&&Date.now()-d.seen>15*60000?' · 마지막 신호 '+hm(d.seen):'')+'</div></div>';}
 
   function paint(){var el=document.getElementById('frzCol');if(!el)return;var c=cfg(),h;
     var head='<div class="frz-h"><h2>냉동고 온도</h2><span class="frz-t">'+(LAST?hm(LAST)+' 갱신':'')+'</span><button type="button" data-frzact="iv">기록 간격</button><button type="button" data-frzact="re">새로고침</button></div>';
@@ -3472,10 +3518,16 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
   function load(force){if(!key()){paint();return Promise.resolve();}if(BUSY)return Promise.resolve();BUSY=true;
     return call({a:'list'}).then(function(r){BUSY=false;if(!r||!r.ok){ERR=r&&r.err==='key'?'냉동고 지킴이 열쇠가 바뀐 것 같아요. 조조에게 말씀해 주세요.':'온도 서버에서 답이 없어요. 잠시 뒤 다시 해 볼게요.';if(r&&r.err==='key')DEVS=[];paint();return;}ERR='';DEVS=r.devs||[];LAST=Date.now();paint();sparks(force);})
       .catch(function(){BUSY=false;ERR='인터넷 연결을 확인해 주세요.';paint();});}
-  function sparks(force){var c=cfg();for(var i=0;i<5;i++){(function(d){if(!d)return;if(!force&&SPARKAT[d.id]&&Date.now()-SPARKAT[d.id]<5*60000)return;SPARKAT[d.id]=Date.now();call({a:'series',dev:d.id,hours:6}).then(function(r){if(r&&r.ok){r.pts=okPts(r.pts);var vv=(r.pts||[]).filter(function(p){return p[1]!=null;}).map(function(p){return p[1];});SPARK[d.id]={svg:spark(r.pts,d.limit),lo:vv.length?Math.min.apply(null,vv):null,hi:vv.length?Math.max.apply(null,vv):null};paint();}}).catch(function(){});})(devOf(i,c));}}
+  function sparks(force){var c=cfg();for(var i=0;i<5;i++){(function(d){if(!d)return;if(!force&&SPARKAT[d.id]&&Date.now()-SPARKAT[d.id]<5*60000)return;SPARKAT[d.id]=Date.now();call({a:'series',dev:d.id,hours:6}).then(function(r){if(r&&r.ok){r.pts=okPts(r.pts);var vv=(r.pts||[]).filter(function(p){return p[1]!=null;}).map(function(p){return p[1];});SPARK[d.id]=spark(r.pts,d.limit,d.interval);paint();}}).catch(function(){});})(devOf(i,c));}}
 
   /* v153: 냉동고에서 나올 수 없는 값(30℃ 넘음 = 웹캠이 잘못 읽은 값)은 그래프·최고값에서 뺌. 서버 기록은 그대로 */
-  function okPts(a){return (a||[]).map(function(p){return (p&&p[1]!=null&&p[1]>30)?[p[0],null].concat(p.slice(2)):p;});}
+  function okPts(a){a=(a||[]).map(function(p){return (p&&p[1]!=null&&p[1]>30)?[p[0],null].concat(p.slice(2)):p;});
+    /* v154: 튀는 값 거르기 — 평소 온도(중앙값 ±5℃)를 믿을 값으로 두고, 그 값들에서 1분에 0.5℃ 넘게 변하지 않는 값만 이어 붙임. 웹캠이 잘못 읽은 순간 값(설치 중 +13℃ 등)은 빼고, 천천히 오르는 실제 고장은 그대로 보임 */
+    var ix=[];a.forEach(function(p,i){if(p&&p[1]!=null)ix.push(i);});if(ix.length<3)return a;
+    var vs=ix.map(function(i){return a[i][1];}).sort(function(x,y){return x-y;}),md=vs[Math.floor(vs.length/2)],ok={};
+    ix.forEach(function(i){if(Math.abs(a[i][1]-md)<=5)ok[i]=1;});
+    for(var it=0,ch=true;ch&&it<50;it++){ch=false;for(var q=0;q<ix.length;q++){var i=ix[q];if(ok[i])continue;[q-1,q+1].forEach(function(r){if(ok[i]||r<0||r>=ix.length)return;var j=ix[r];if(!ok[j])return;var dt=Math.max(1,Math.abs(a[i][0]-a[j][0])/60000);if(Math.abs(a[i][1]-a[j][1])/dt<=0.5){ok[i]=1;ch=true;}});}}
+    return a.map(function(p,i){return (p&&p[1]!=null&&!ok[i])?[p[0],null].concat(p.slice(2)):p;});}
   function ensure(){var el=document.getElementById('frzCol');var m=document.getElementById('main');if(!el){el=document.createElement('section');el.id='frzCol';el.setAttribute('aria-label','냉동고 온도');if(m)m.after(el);else document.body.append(el);el.addEventListener('click',onClick);paint();}else if(m&&el.previousElementSibling!==m&&el.parentElement===document.body&&m.parentElement===document.body){m.after(el);}return el;}
   function onClick(e){var a=e.target.closest('[data-frzact]');if(a){var k=a.dataset.frzact;if(k==='re')load(true);else if(k==='key')askKey();else if(k==='iv')openAll();return;}var c=e.target.closest('[data-frz]');if(c)openDlg(+c.dataset.frz);}
   function askKey(){var v=prompt('냉동고 지킴이 회사 열쇠를 넣어 주세요.\n(이 PC 브라우저에만 저장되고 화면에는 보이지 않아요)');if(!v)return;v=String(v).trim();if(v.length<8){alert('열쇠가 너무 짧아요.');return;}var o=fz();o.key=v;try{localStorage.setItem(FZLS,JSON.stringify(o));}catch(e){}ERR='';load(true);}
@@ -3507,13 +3559,19 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
   function graph(){var i=CUR;if(i<0)return;var d=devOf(i),G=document.getElementById('frzGr'),T=document.getElementById('frzTb');if(!d||!G)return;var hrs=HRS;G.innerHTML='<p class="hint">불러오는 중…</p>';
     call({a:'series',dev:d.id,hours:hrs}).then(function(r){if(CUR!==i||hrs!==HRS)return;if(r&&r.pts)r.pts=okPts(r.pts);var pts=(r&&r.ok&&r.pts)||[];var v=pts.filter(function(p){return p[1]!=null;});
       if(v.length<2){G.innerHTML='<p class="hint">이 기간에 기록이 아직 충분하지 않아요.</p>';T.innerHTML='<p class="hint" style="padding:8px">기록 없음</p>';return;}
-      var W=700,H=280,L=70,R=10,TP=12,B=34,t0=Date.now()-hrs*3600000,t1=Date.now(),lo=Infinity,hi=-Infinity;v.forEach(function(p){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1]);});lo=Math.min(lo,d.limit);hi=Math.max(hi,d.limit);lo=Math.floor(lo-1);hi=Math.ceil(hi+1);
-      var X=function(t){return L+(t-t0)/(t1-t0)*(W-L-R);},Y=function(x){return TP+(hi-x)/(hi-lo)*(H-TP-B);};var s='';
-      for(var k=0;k<=4;k++){var yv=lo+(hi-lo)*k/4,yy=Y(yv);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="#e5e7eb"/><text x="'+(L-6)+'" y="'+(yy+5)+'" text-anchor="end" font-size="19" fill="#374151">'+yv.toFixed(0)+'℃</text>';}
-      for(k=0;k<=4;k++){var tt=t0+(t1-t0)*k/4;s+='<text x="'+X(tt)+'" y="'+(H-8)+'" text-anchor="'+(k===0?'start':k===4?'end':'middle')+'" font-size="19" fill="#374151">'+(hrs>24?mdhm(tt):hm(tt))+'</text>';}
-      s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(d.limit)+'" y2="'+Y(d.limit)+'" stroke="#dc2626" stroke-width="2" stroke-dasharray="7 5"/><text x="'+(W-R)+'" y="'+(Y(d.limit)-6)+'" text-anchor="end" font-size="19" font-weight="700" fill="#dc2626">기준 '+d.limit+'℃</text>';
-      s+='<path d="'+v.map(function(p,j){return (j?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1);}).join(' ')+'" fill="none" stroke="#22396F" stroke-width="2.5"/>';
-      G.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="온도 그래프">'+s+'</svg>';
+      /* v154: 자세히 그래프 고급화 — 기준 넘는 구역, 면 채움, 끊긴 구간 띄움, 마지막 값 표시, 눈금 정리 */
+      var W=760,H=300,L=64,R=16,TP=14,B=36,t0=Date.now()-hrs*3600000,t1=Date.now(),lo=Infinity,hi=-Infinity;v.forEach(function(p){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1]);});lo=Math.min(lo,d.limit);hi=Math.max(hi,d.limit);lo=Math.floor(lo-1);hi=Math.ceil(hi+1);
+      var stp=(hi-lo)>16?4:(hi-lo)>8?2:1;lo=Math.floor(lo/stp)*stp;hi=Math.ceil(hi/stp)*stp;
+      var X=function(t){return L+(t-t0)/(t1-t0)*(W-L-R);},Y=function(x){return TP+(hi-x)/(hi-lo)*(H-TP-B);};var s='<defs><linearGradient id="frzDg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22396F" stop-opacity=".28"/><stop offset="1" stop-color="#22396F" stop-opacity=".02"/></linearGradient></defs>';
+      s+='<rect x="'+L+'" y="'+TP+'" width="'+(W-L-R)+'" height="'+(Y(d.limit)-TP).toFixed(1)+'" fill="#dc2626" fill-opacity=".06"/>';
+      for(var yv=lo;yv<=hi+1e-9;yv+=stp){var yy=Y(yv);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy.toFixed(1)+'" y2="'+yy.toFixed(1)+'" stroke="#e5e7eb"/><text x="'+(L-8)+'" y="'+(yy+6).toFixed(1)+'" text-anchor="end" font-size="17" font-weight="600" fill="#374151">'+yv+'℃</text>';}
+      for(var k=0;k<=4;k++){var tt=t0+(t1-t0)*k/4,xx=X(tt);s+='<line x1="'+xx.toFixed(1)+'" x2="'+xx.toFixed(1)+'" y1="'+TP+'" y2="'+(H-B)+'" stroke="#f1f5f9"/><text x="'+xx.toFixed(1)+'" y="'+(H-10)+'" text-anchor="'+(k===0?'start':k===4?'end':'middle')+'" font-size="17" font-weight="600" fill="#374151">'+(k===4?'지금':(hrs>24?mdhm(tt):hm(tt)))+'</text>';}
+      var segs=[],cu=[],pt=null;pts.forEach(function(p){if(p[0]<t0)return;if(p[1]==null)return;if(pt&&p[0]-pt>Math.max(15,(d.interval||1)*2.5,hrs*2)*60000){if(cu.length)segs.push(cu);cu=[];}cu.push(p);pt=p[0];});if(cu.length)segs.push(cu);
+      segs.forEach(function(g){if(g.length===1)g=[g[0],[g[0][0]+60000,g[0][1]]];var dd=g.map(function(p,j){return (j?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1);}).join(' ');s+='<path d="'+dd+' L'+X(g[g.length-1][0]).toFixed(1)+' '+(H-B)+' L'+X(g[0][0]).toFixed(1)+' '+(H-B)+' Z" fill="url(#frzDg)"/>';s+='<path d="'+dd+'" fill="none" stroke="#22396F" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';});
+      s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(d.limit).toFixed(1)+'" y2="'+Y(d.limit).toFixed(1)+'" stroke="#dc2626" stroke-width="2" stroke-dasharray="7 5"/><rect x="'+(W-R-118)+'" y="'+(Y(d.limit)-27).toFixed(1)+'" width="118" height="23" rx="6" fill="#fff" fill-opacity=".9"/><text x="'+(W-R-6)+'" y="'+(Y(d.limit)-9).toFixed(1)+'" text-anchor="end" font-size="17" font-weight="800" fill="#dc2626">기준 '+d.limit+'℃</text>';
+      var lp=v[v.length-1];if(lp[0]>=t0){var lx=X(lp[0]),ly=Y(lp[1]);s+='<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="6" fill="#fff" stroke="#22396F" stroke-width="3"/><text x="'+(lx-10).toFixed(1)+'" y="'+(ly-12).toFixed(1)+'" text-anchor="end" font-size="19" font-weight="900" fill="#0D1C42">'+lp[1].toFixed(1)+'℃</text>';}
+      s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'" stroke="#9ca3af"/>';
+      G.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="온도 그래프" style="font-family:inherit">'+s+'</svg>';
       var rows=[],pv=null;v.forEach(function(p){if(pv==null||Math.abs(p[1]-pv)>=0.05){rows.push([p[0],p[1],pv==null?null:Math.round((p[1]-pv)*10)/10]);pv=p[1];}});rows.reverse();
       T.innerHTML='<table><thead><tr><th>시각</th><th>온도</th><th>변화</th></tr></thead><tbody>'+rows.slice(0,300).map(function(r){return '<tr><td>'+mdhm(r[0])+'</td><td><b>'+r[1].toFixed(1)+'℃</b>'+(r[1]>d.limit?' <span class="up">기준 넘음</span>':'')+'</td><td>'+(r[2]==null?'-':'<span class="'+(r[2]>0?'up':'dn')+'">'+(r[2]>0?'▲ ':'▼ ')+Math.abs(r[2]).toFixed(1)+'</span>')+'</td></tr>';}).join('')+'</tbody></table>';
     }).catch(function(){G.innerHTML='<p class="hint">기록을 불러오지 못했어요(인터넷 확인).</p>';});}
