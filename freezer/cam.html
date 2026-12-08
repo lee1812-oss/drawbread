@@ -125,8 +125,12 @@ function readFramesC(k,cf){var out=[];return new Promise(function(ok){(function 
 function readBest(k){var cs=[cfg()];if((S.n||4)>=4)cs.push(Object.assign({},cfg(),{n:3,tune:null}));var res=[];return cs.reduce(function(p,cf){return p.then(function(){return readFramesC(k,cf).then(function(rs){res.push(FzSeg7.vote(rs));});});},Promise.resolve()).then(function(){/* 두 방식(4자리·3자리)이 같은 숫자를 읽으면 믿음도를 올려 인정(12/08 실측: 맞게 읽고도 믿음도 48%로 버려지던 문제) */if(res.length>1&&res[0].num!==null&&res[1].num!==null&&res[0].num===res[1].num){var a0=res[0].conf>=res[1].conf?res[0]:res[1];a0.conf=Math.max(a0.conf||0,60);a0.agree=true;return a0;}res.sort(function(a,b){return ((b.num!==null)-(a.num!==null))||((b.conf||0)-(a.conf||0));});return res[0];});}
 function readOnce(){return readBest(3).then(function(v){
   if(v.num===null||v.conf<55){return FzSeg7.tesseract($('v'),cfg()).then(function(t){/* v004: 보조 읽기는 직전 값과 3℃ 안일 때만 믿음(설치 중 +13℃·60℃ 같은 오독 방지) */var tOk=t&&t.num!==null&&last!==null&&Math.abs(t.num-last)<=3;return tOk&&(v.num===null||t.text===v.text)?t:(v.conf<55?{text:v.text,num:null,conf:v.conf}:v);});}return v;});}
+/* v004 조조: 냉동고 온도는 1분에 크게 못 바뀜 — 직전 값과 많이 다르면(3℃ 또는 지난 시간 × 0.5℃ 넘게) 같은 값이 3번 연속 나와야 인정. 「7→1」 같은 오독으로 거짓 알림이 가는 것을 막음 */
+var lastT=0,pend=[];
+function guard(r){if(r.num===null)return r;var lim=Math.max(3,(Date.now()-lastT)/60000*0.5);if(last===null||Math.abs(r.num-last)<=lim){pend=[];lastT=Date.now();return r;}
+  pend.push(r.num);if(pend.length>=3&&Math.max.apply(null,pend)-Math.min.apply(null,pend)<=1){pend=[];lastT=Date.now();return r;}return {text:r.text+'?',num:null,conf:r.conf,jump:true};}
 function measure(){
-  return readOnce().then(function(r){
+  return readOnce().then(guard).then(function(r){
     if(r.num!==null&&last!==null&&Math.abs(r.num-last)>=4){ // 갑자기 크게 바뀌면 5초 뒤 한 번 더
       return new Promise(function(ok){setTimeout(ok,5000);}).then(readOnce).then(function(r2){
         if(r2.num!==null&&Math.abs(r2.num-r.num)<=1){r2.again=true;return r2;}return{text:r.text+'/'+(r2.text||'?'),num:null,conf:0,jump:true};});}

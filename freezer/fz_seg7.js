@@ -144,6 +144,8 @@
     var bits = fr.map(function (f) { return f > 0.5 ? '1' : '0'; }).join('');
     var clar = fr.reduce(function (a, f) { return a + Math.abs(2 * f - 1); }, 0) / 7;
     var ch = TABLE[bits], near = false;
+    /* v004 조조: 윗획(a)이 짧고 오른쪽에 붙은 「7」을 「1」로 읽던 문제(공장 복도 컨트롤러) — b·c만 켜졌는데 윗획 자리에 잉크가 조금이라도(20% 이상) 있으면 7 */
+    if (ch === '1' && fr[0] >= 0.2) ch = '7';
     if (ch === undefined) {
       // 한 획만 다르면 가까운 숫자로(믿음도 깎음)
       var best = null, bd = 9;
