@@ -120,8 +120,11 @@ $('tuneGo').onclick=function(){var t=$('truth').value.trim();if(!/^-?\d+(\.\d)?$
 $('startGo').onclick=function(){runStart();};
 // 3. 지키기
 function readFrames(k){var out=[];return new Promise(function(ok){(function one(i){if(i>=k){ok(out);return;}try{out.push(FzSeg7.read($('v'),cfg()));}catch(e){out.push(null);}setTimeout(function(){one(i+1);},400);})(0);});}
-function readOnce(){return readFrames(3).then(function(rs){var v=FzSeg7.vote(rs);
-  if(v.num===null||v.conf<55){return FzSeg7.tesseract($('v'),cfg()).then(function(t){return t&&(v.num===null||t.text===v.text)?t:(v.conf<55?{text:v.text,num:null,conf:v.conf}:v);});}return v;});}
+function readFramesC(k,cf){var out=[];return new Promise(function(ok){(function one(i){if(i>=k){ok(out);return;}try{out.push(FzSeg7.read($('v'),cf));}catch(e){out.push(null);}setTimeout(function(){one(i+1);},400);})(0);});}
+/* v004 조조: 4자리 설정이면 「부호 + 3자리」(n=3, 맞춤값 없이)로도 읽어 믿음도 높은 쪽을 씀. 공장 복도 컨트롤러에서 3자리 읽기가 훨씬 정확(12/08 실측) */
+function readBest(k){var cs=[cfg()];if((S.n||4)>=4)cs.push(Object.assign({},cfg(),{n:3,tune:null}));var res=[];return cs.reduce(function(p,cf){return p.then(function(){return readFramesC(k,cf).then(function(rs){res.push(FzSeg7.vote(rs));});});},Promise.resolve()).then(function(){res.sort(function(a,b){return ((b.num!==null)-(a.num!==null))||((b.conf||0)-(a.conf||0));});return res[0];});}
+function readOnce(){return readBest(3).then(function(v){
+  if(v.num===null||v.conf<55){return FzSeg7.tesseract($('v'),cfg()).then(function(t){/* v004: 보조 읽기는 직전 값과 3℃ 안일 때만 믿음(설치 중 +13℃·60℃ 같은 오독 방지) */var tOk=t&&t.num!==null&&last!==null&&Math.abs(t.num-last)<=3;return tOk&&(v.num===null||t.text===v.text)?t:(v.conf<55?{text:v.text,num:null,conf:v.conf}:v);});}return v;});}
 function measure(){
   return readOnce().then(function(r){
     if(r.num!==null&&last!==null&&Math.abs(r.num-last)>=4){ // 갑자기 크게 바뀌면 5초 뒤 한 번 더
