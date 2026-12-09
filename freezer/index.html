@@ -88,7 +88,7 @@ var $=function(id){return document.getElementById(id);},devs=[],cur=null,sound=f
 if(tv)document.body.classList.add('tv');
 function show(v){['vKey','vList','vDev'].forEach(function(x){$(x).classList.toggle('hide',x!==v);});}
 function T(v){return v===null||v===undefined||v===''?'--':(Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'')}
-function stOf(d){return Fz.ST[d.st]||Fz.ST['']}
+function stOf(d){if(d.st==='못읽음'&&d.v!=null&&d.vt&&d.seen&&d.seen-d.vt<5*60000)return Fz.ST[d.v>d.limit?'높음':'정상'];/* v007 2026-12-09: 잠깐 못 읽은 것은 5분까지 마지막 값으로 */return Fz.ST[d.st]||Fz.ST['']}
 function start(){ if(!Fz.demo&&!Fz.get('key')){show('vKey');return;} show(cur?'vDev':'vList'); refresh(); setInterval(refresh,60000); }
 $('kGo').onclick=function(){var k=$('kIn').value.trim();if(k.length<8){$('kMsg').textContent='열쇠가 너무 짧아요';return;}Fz.set('key',k);$('kMsg').textContent='확인 중…';
   Fz.api({a:'list'}).then(function(r){if(!r.ok){Fz.set('key','');$('kMsg').textContent='열쇠가 맞지 않아요';return;}start();}).catch(function(){$('kMsg').textContent='인터넷 연결을 확인해 주세요';});};
