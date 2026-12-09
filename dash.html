@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v178"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-09 16:57 v178 냉동고 기준 단추 창">
+<meta name="dash-ver" content="v179"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-09 16:59 v179 냉동고 기준 창 가운데">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -3462,8 +3462,8 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
 .frz-c .fz-sb[aria-pressed=true]{background:#22396F;color:#fff}
 .frz-c.hi .fz-sb{border-color:#fff;background:rgba(255,255,255,.15);color:#fff}
 #frzStd{position:fixed;inset:0;z-index:2147482000;display:none;background:rgba(1,7,54,.18);font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
-#frzStd.show{display:block}
-#frzStd .fz-pop{position:absolute;background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 16px 40px rgba(13,28,66,.35);padding:12px 16px 14px;color:#111827;text-align:left}
+#frzStd.show{display:flex;align-items:center;justify-content:center;padding:16px}
+#frzStd .fz-pop{position:relative;width:min(480px,100%);max-height:100%;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 16px 40px rgba(13,28,66,.35);padding:12px 16px 14px;color:#111827;text-align:left}
 #frzStd .fz-ph{display:flex;align-items:center;gap:8px;padding-bottom:8px;margin-bottom:2px;border-bottom:2px solid #0D1C42}
 #frzStd .fz-ph b{font-size:20px;font-weight:900;color:#0D1C42}
 #frzStd .fz-px{margin-left:auto;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #9ca3af;background:#fff;color:#111827;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
@@ -3691,7 +3691,7 @@ html.viewonly body::after{content:'보기 전용';position:fixed;right:10px;bott
   function stdClose(){STDI=-1;var P=document.getElementById('frzStd');if(P)P.classList.remove('show');}
   function fillStd(){var i=STDI;if(i<0)return;var c=cfg(),d=devOf(i,c),nm=c.names[i];if(!d){stdClose();return;}var mg='';if(d.v!=null&&d.limit!=null){var gap=Math.round((d.limit-d.v)*10)/10;mg=gap>=0?'기준 '+d.limit+'℃까지 '+gap.toFixed(1)+'℃ 여유':'기준 '+d.limit+'℃보다 '+Math.abs(gap).toFixed(1)+'℃ 높음';}
     var P=document.getElementById('frzStd');if(!P){P=document.createElement('div');P.id='frzStd';document.body.append(P);P.addEventListener('click',function(e){if(e.target===P||e.target.closest('[data-frzstd]')){stdClose();paint();}});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&P.classList.contains('show')){stdClose();paint();}});}
-    P.innerHTML=stdPop(i,nm,d,mg);P.classList.add('show');var b=P.firstChild,r=STDA||{left:100,bottom:100},w=Math.min(460,innerWidth-24);b.style.width=w+'px';var x=Math.max(12,Math.min(r.left,innerWidth-w-12)),y=r.bottom+8;b.style.left=x+'px';b.style.top=y+'px';var h=b.offsetHeight;if(y+h>innerHeight-12){b.style.top=Math.max(12,innerHeight-h-12)+'px';}}
+    P.innerHTML=stdPop(i,nm,d,mg);P.classList.add('show');}
   function stdPop(i,nm,d,mg){var row=function(k,v){return '<div class="fz-pr"><span>'+k+'</span><b>'+v+'</b></div>';};
     return '<div class="fz-pop" role="dialog" aria-label="'+esc(nm)+' 기준"><div class="fz-ph"><b>'+esc(nm)+' 기준</b><button type="button" class="fz-px" data-frzstd="'+i+'">닫기</button></div>'
       +row('이탈 기준',d.limit!=null?d.limit+'℃보다 높으면 이탈':'-')
