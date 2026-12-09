@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v173"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-09 16:46 v173 냉동고 자세히 창 한 화면 배치">
+<meta name="dash-ver" content="v174"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-09 16:48 v174 냉동고 자세히 창 그래프 크기 맞춤">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -3558,7 +3558,7 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
 #frzDlg .fz2 .bx{min-height:0;min-width:0;display:flex;flex-direction:column;background:#fff;box-shadow:0 1px 3px rgba(13,28,66,.06)}
 #frzDlg .fz2 .bx h4{flex:none;flex-wrap:nowrap;white-space:nowrap}
 #frzDlg .fz2 .gbx .gr{flex:1;min-height:160px;height:auto}
-#frzDlg .fz2 .gbx .lbw{flex:none;padding-bottom:2px}
+#frzDlg .fz2 .gbx .lbw{flex:none;padding-bottom:2px;min-height:126px}
 #frzDlg .fz2 .rbx .sub{flex:none;margin:-2px 0 8px;font-size:15px;font-weight:600;color:#374151}
 #frzDlg .fz2 .rbx .tw{flex:1;min-height:0;max-height:none}
 #frzDlg .fz2 .rbx table{font-size:16px}
@@ -3731,13 +3731,13 @@ html.viewonly body::after{content:'보기 전용';position:fixed;right:10px;bott
       var segs=[],cu=[],pt=null;pts.forEach(function(p){if(p[0]<t0)return;if(p[1]==null)return;if(pt&&p[0]-pt>Math.max(15,(d.interval||1)*2.5,hrs*2)*60000){if(cu.length)segs.push(cu);cu=[];}cu.push(p);pt=p[0];});if(cu.length)segs.push(cu);
       var LN2='',AR2='';segs.forEach(function(g){if(g.length===1)g=[g[0],[g[0][0]+60000,g[0][1]]];var dd=smoothD(g.map(function(p){return [X(p[0]),Y(p[1])];}));LN2+=dd+' ';AR2+=dd+' L'+X(g[g.length-1][0]).toFixed(1)+' '+(H-B)+' L'+X(g[0][0]).toFixed(1)+' '+(H-B)+' Z ';});
       var yLm=Y(d.limit);s+='<path d="'+AR2+'" fill="url(#frzDg)"/><path d="'+LN2+'" fill="none" stroke="#0D1C42" stroke-opacity=".18" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 3)"/><path d="'+LN2+'" fill="none" stroke="#1d3a8a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><clipPath id="frzDc"><rect x="0" y="0" width="'+W+'" height="'+Math.max(0,yLm).toFixed(1)+'"/></clipPath><path d="'+LN2+'" clip-path="url(#frzDc)" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
-      s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(d.limit).toFixed(1)+'" y2="'+Y(d.limit).toFixed(1)+'" stroke="#dc2626" stroke-width="2" stroke-dasharray="7 5"/><rect x="'+(W-R-118)+'" y="'+(Y(d.limit)-27).toFixed(1)+'" width="118" height="23" rx="6" fill="#fff" fill-opacity=".9"/><text x="'+(W-R-6)+'" y="'+(Y(d.limit)-9).toFixed(1)+'" text-anchor="end" font-size="17" font-weight="800" fill="#dc2626">기준 '+d.limit+'℃</text>';
+      s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(d.limit).toFixed(1)+'" y2="'+Y(d.limit).toFixed(1)+'" stroke="#dc2626" stroke-width="2" stroke-dasharray="7 5"/><rect x="'+(L+6)+'" y="'+(Y(d.limit)-27).toFixed(1)+'" width="118" height="23" rx="6" fill="#fff" fill-opacity=".92" stroke="#fca5a5"/><text x="'+(L+65)+'" y="'+(Y(d.limit)-9).toFixed(1)+'" text-anchor="middle" font-size="17" font-weight="800" fill="#dc2626">기준 '+d.limit+'℃</text>';
       var lp=v[v.length-1];if(lp[0]>=t0){var lx=X(lp[0]),ly=Y(lp[1]);s+='<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="6" fill="#fff" stroke="#22396F" stroke-width="3"/><text x="'+(lx-10).toFixed(1)+'" y="'+(ly-12).toFixed(1)+'" text-anchor="end" font-size="19" font-weight="900" fill="#0D1C42">'+lp[1].toFixed(1)+'℃</text>';}
       s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'" stroke="#9ca3af"/>';
       G.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="온도 그래프" style="font-family:inherit">'+s+'</svg>';var LB=document.getElementById('frzLb'),LT=document.getElementById('frzLt');if(LB)LB.innerHTML='<div style="padding-left:'+(L/W*100).toFixed(2)+'%;padding-right:'+(R/W*100).toFixed(2)+'%">'+bandHtml(pts,t0,t1,d.interval,true)+'</div>';var ce=lampChanges(pts,t0,t1,d.interval);
       var rows=[],pv=null;v.forEach(function(p){if(pv==null||Math.abs(p[1]-pv)>=0.05){rows.push([p[0],p[1],pv==null?null:Math.round((p[1]-pv)*10)/10]);pv=p[1];}});
       var ev=[];rows.forEach(function(r){ev.push({t:r[0],k:'t',r:r});});ce.forEach(function(e){ev.push({t:e.t,k:'l',e:e});});ev.sort(function(a,b){return b.t-a.t||(a.k==='l'?-1:1);});
-      var tf=function(t){return hrs>24?mdhm(t):hm(t);};T.setAttribute('data-f',FLT);
+      var td0=new Date();td0.setHours(0,0,0,0);var tf=function(t){return t<td0.getTime()?mdhm(t):hm(t);};/* 오늘이 아닌 기록은 날짜도 */T.setAttribute('data-f',FLT);
       T.innerHTML=ev.length?'<table><thead><tr><th>시각</th><th>구분</th><th>값·상태</th><th>변화·얼마 동안</th></tr></thead><tbody>'+ev.slice(0,600).map(function(x){if(x.k==='t'){var r=x.r;return '<tr class="k-temp"><td>'+tf(r[0])+'</td><td><span class="kd kt">온도</span></td><td><b>'+r[1].toFixed(1)+'℃</b>'+(r[1]>d.limit?' <span class="up">기준 넘음</span>':'')+'</td><td>'+(r[2]==null?'-':'<span class="'+(r[2]>0?'up':'dn')+'">'+(r[2]>0?'▲ ':'▼ ')+Math.abs(r[2]).toFixed(1)+'℃</span>')+'</td></tr>';}
         var e=x.e;return '<tr class="k-lamp"><td>'+tf(e.t)+'</td><td><span class="kd" style="background:'+LC[e.k]+'">'+LN[e.k]+'</span></td><td>'+(e.s==='1'?'<span class="lon'+(e.k===3?' lal':'')+'">● '+(e.k===3?'이상 있음':'켜짐')+'</span>':e.s==='0'?'<span class="loff">○ '+(e.k===3?'없음':'꺼짐')+'</span>':'<span class="lunk">확인 불가</span>')+'</td><td>'+(e.open?'지금까지 '+dur(e.b-e.t):dur(e.b-e.t)+' 동안')+'</td></tr>';}).join('')+'</tbody></table>':'<p class="hint" style="padding:8px">이 기간에 기록이 없어요.</p>';
     }).catch(function(){G.innerHTML='<p class="hint">기록을 불러오지 못했어요(인터넷 확인).</p>';});}
