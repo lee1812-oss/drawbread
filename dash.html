@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v164"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-09 11:32 v164 냉동고 잠깐 못 읽음은 5분까지 마지막 값으로 표시">
+<meta name="dash-ver" content="v165"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-09 16:24 v165 냉동고 카드 정상 노랑·이탈 빨강 배경">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -3438,6 +3438,19 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
 .frz-c.warn{border-top-color:#f59e0b}.frz-c.warn .bd{background:#fef3c7;color:#b45309}
 .frz-c.def{border-top-color:#2563eb}.frz-c.def .bd{background:#dbeafe;color:#1d4ed8} /* 2026-12-09 v162: 제상(성에 녹이기) 중 = 파랑 「제상 중」 */
 .frz-c.none{border-top-color:#cbd5e1;background:#f8fafc;box-shadow:none;border-style:solid}.frz-c.none .bd{background:#e5e7eb;color:#374151}.frz-c.none .nm{color:#475569}
+/* v165 2026-12-09 사용자 요청: 냉동고 카드 정상=노란 배경, 이탈(기준 넘음·초과)=붉은 배경으로 확연하게 */
+.frz-c.ok{background:#fef08a;border-color:#eab308;border-top-color:#ca8a04}
+.frz-c.ok .bd{background:#15803d;color:#fff}
+.frz-c.ok .dl em,.frz-c.ok .fz-xa,.frz-c.ok .fz-yl{color:#44403c}
+.frz-c.ok .sl span{background:rgba(255,255,255,.55)}
+.frz-c.hi{background:#dc2626;border-color:#991b1b;border-top-color:#7f1d1d;box-shadow:0 0 0 3px #7f1d1d}
+.frz-c.hi .nm,.frz-c.hi .tp,.frz-c.hi .tp small,.frz-c.hi .dl,.frz-c.hi .fz-mg,.frz-c.hi .fz-tm,.frz-c.hi .ft,.frz-c.hi .ft b,.frz-c.hi .fz-hic,.frz-c.hi .fz-okc,.frz-c.hi .dl .up,.frz-c.hi .dl .dn,.frz-c.hi .fz-yl,.frz-c.hi .fz-bl,.frz-c.hi .fz-sp0,.frz-c.hi .sl span,.frz-c.hi .sl b{color:#fff}
+.frz-c.hi .dl em,.frz-c.hi .fz-xa{color:#fee2e2}
+.frz-c.hi .fz-yl.fz-lim{color:#dc2626}
+.frz-c.hi .bd{background:#fff;color:#b91c1c}
+.frz-c.hi .sl span{background:rgba(255,255,255,.18)}
+.frz-c.hi .fz-pl{border-color:#fecaca}
+
 .frz-c .nn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:#4b5563}
 .frz-c .nn em{font-style:normal;width:clamp(40px,12cqw,60px);height:clamp(40px,12cqw,60px);border-radius:50%;border:2px dashed #94a3b8;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,6cqw,32px);font-weight:700;color:#64748b}
 .frz-c .nn b{font-size:clamp(18px,min(6.5cqw,11cqh),28px);font-weight:800;color:#475569}
