@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v166"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-09 16:27 v166 냉동고 측정 시각 오전·오후·시계 표시">
+<meta name="dash-ver" content="v167"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-09 16:32 v167 냉동고 그래프 입체 곡선·램프 켜짐 꺼짐 구분">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -3456,6 +3456,26 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
 .frz-c.ok .fz-tm{background:#0D1C42}
 .frz-c.hi .fz-tm{background:#fff;color:#b91c1c!important}
 .frz-c.warn .fz-tm,.frz-c.def .fz-tm{background:#64748b}
+/* v167 2026-12-09 사용자 요청: 그래프 입체감, 램프 켜짐/꺼짐 확실히 구분 */
+.frz-c .fz-pl{border:1px solid #cbd5e1;border-radius:8px;background:linear-gradient(180deg,#ffffff 0%,#f1f5fb 100%);box-shadow:inset 0 2px 5px rgba(13,28,66,.12),0 1px 0 rgba(255,255,255,.8)}
+.frz-c .fz-dot{width:14px;height:14px;margin:-7px 0 0 -7px;background:#0D1C42;border:3px solid #fff;box-shadow:0 0 0 2px #0D1C42,0 2px 6px rgba(13,28,66,.45);animation:fzPulse 1.8s ease-out infinite}
+@keyframes fzPulse{0%{box-shadow:0 0 0 2px #0D1C42,0 0 0 2px rgba(29,58,138,.45)}100%{box-shadow:0 0 0 2px #0D1C42,0 0 0 12px rgba(29,58,138,0)}}
+.frz-c .fz-lc{position:relative;gap:2px;padding:5px 4px 4px;border-radius:10px;border:1.5px dashed #cbd5e1;background:rgba(255,255,255,.55);color:#94a3b8;box-shadow:none}
+.frz-c .fz-lc b{display:inline-flex;align-items:center;gap:4px}
+.frz-c .fz-lc em{font-weight:700}
+.frz-c .fz-led{width:.62em;height:.62em;border-radius:50%;flex:none;background:#cbd5e1;box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.frz-c .fz-lc.off{color:#64748b}
+.frz-c .fz-lc.off em{color:#64748b;font-weight:600}
+.frz-c .fz-lc.on,.frz-c .fz-lc.al{border:1.5px solid transparent;color:#fff;box-shadow:0 3px 8px rgba(13,28,66,.28),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.15)}
+.frz-c .fz-lc.on em,.frz-c .fz-lc.al em{color:#fff;font-weight:900}
+.frz-c .fz-lc.on .fz-led,.frz-c .fz-lc.al .fz-led{background:radial-gradient(circle at 35% 35%,#fff 0 25%,#fef9c3 45%,#fde047 100%);box-shadow:0 0 6px 2px rgba(254,240,138,.95)}
+.frz-c .fz-lc.on.k0{background:linear-gradient(180deg,#4f83f1,#1d4ed8);border-color:#1e40af}
+.frz-c .fz-lc.on.k1{background:linear-gradient(180deg,#fb8a3c,#c2410c);border-color:#9a3412}
+.frz-c .fz-lc.on.k2{background:linear-gradient(180deg,#22b3a3,#0f766e);border-color:#115e59}
+.frz-c .fz-lc.al{background:linear-gradient(180deg,#f05252,#b91c1c);border-color:#7f1d1d;animation:fzBlink 1s steps(2,start) infinite}
+@keyframes fzBlink{50%{filter:brightness(1.25)}}
+.frz-c .fz-lc.unk{border:1.5px dashed #fdba74;background:#fff7ed;color:#9a3412}
+.frz-c.hi .fz-lc.off,.frz-c.hi .fz-lc.unk{background:rgba(255,255,255,.85)}
 
 .frz-c .nn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:#4b5563}
 .frz-c .nn em{font-style:normal;width:clamp(40px,12cqw,60px);height:clamp(40px,12cqw,60px);border-radius:50%;border:2px dashed #94a3b8;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,6cqw,32px);font-weight:700;color:#64748b}
@@ -3566,20 +3586,28 @@ html.viewonly body::after{content:'보기 전용';position:fixed;right:10px;bott
   function stOf(d){if(!d)return['none','연결 전'];var s=d.st||'';if(s==='끊김')return['warn','신호 끊김'];if(s==='제상')return['def','제상 중'+(d.defMin?' '+d.defMin+'분':'')];if(s==='못읽음'&&d.v!=null&&d.vt&&d.seen&&d.seen-d.vt<5*60000)return d.v>d.limit?['hi','기준 넘음']:['ok','정상'];/* v164 2026-12-09: 한두 번 못 읽은 것은 5분까지 마지막 값으로 표시 */if(s==='못읽음'||d.v==null)return['warn','숫자 못 읽음'];if(s==='높음')return['hi',d.overMin>=d.minutes?'기준 초과 '+d.overMin+'분':'기준 넘음 '+d.overMin+'분'];return['ok','정상'];}
   function prevTrack(d){if(!d||d.v==null)return null;var P=J(localStorage.getItem(PREV),{});var o=P[d.id];if(!o){P[d.id]={v:d.v,t:d.vt,pv:null,pt:null};}else if(o.v!==d.v){P[d.id]={v:d.v,t:d.vt,pv:o.v,pt:o.t};}try{localStorage.setItem(PREV,JSON.stringify(P));}catch(e){}var q=P[d.id];return q.pv==null?null:{dv:Math.round((q.v-q.pv)*10)/10,pt:q.pt};}
 
+  /* v167 2026-12-09 사용자 요청: 그래프를 입체·전문적으로 — 부드러운 곡선(값은 그대로 지나감, 넘치지 않는 단조 곡선), 그림자·광택, 기준 넘는 부분 선 빨강 */
+  function smoothD(P){var n=P.length;if(n<3)return P.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(2);}).join(' ');var dx=[],m=[],t=[];for(var i=0;i<n-1;i++){dx[i]=P[i+1][0]-P[i][0]||0.001;m[i]=(P[i+1][1]-P[i][1])/dx[i];}t[0]=m[0];t[n-1]=m[n-2];for(i=1;i<n-1;i++){t[i]=(m[i-1]*m[i]<=0)?0:3*(dx[i-1]+dx[i])/((2*dx[i]+dx[i-1])/m[i-1]+(dx[i]+2*dx[i-1])/m[i]);}var d='M'+P[0][0].toFixed(1)+' '+P[0][1].toFixed(2);for(i=0;i<n-1;i++){var h=dx[i]/3;d+=' C'+(P[i][0]+h).toFixed(1)+' '+(P[i][1]+t[i]*h).toFixed(2)+' '+(P[i+1][0]-h).toFixed(1)+' '+(P[i+1][1]-t[i+1]*h).toFixed(2)+' '+P[i+1][0].toFixed(1)+' '+P[i+1][1].toFixed(2);}return d;}
   function spark(pts,limit,iv){if(!pts||pts.length<2)return null;var v=pts.filter(function(p){return p[1]!=null;});if(v.length<2)return null;
     /* v154: 카드 그래프 — 최근 6시간 고정 축, 기준 넘는 구역 옅은 빨강, 기준선, 면 채움, 끊긴 구간은 띄움, 마지막 점 표시. 글자는 HTML(늘어나지 않게) */
     var t1=Date.now(),t0=t1-6*3600000,lo=Infinity,hi=-Infinity,sum=0;v.forEach(function(p){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1]);sum+=p[1];});
     var mn=lo,mx=hi,avg=sum/v.length;if(limit!=null){lo=Math.min(lo,limit);hi=Math.max(hi,limit);}lo=Math.floor(lo-1);hi=Math.ceil(hi+1);if(hi-lo<4){hi+=1;lo-=1;}
     var X=function(t){return Math.max(0,Math.min(1000,(t-t0)/(t1-t0)*1000));},Y=function(x){return (hi-x)/(hi-lo)*100;};
     var segs=[],cur=[],pt=null;pts.forEach(function(p){if(p[0]<t0)return;if(p[1]==null)return;if(pt&&p[0]-pt>Math.max(15,(iv||1)*2.5)*60000){if(cur.length)segs.push(cur);cur=[];}cur.push(p);pt=p[0];});if(cur.length)segs.push(cur);
-    var line='',area='';segs.forEach(function(s){if(s.length===1)s=[s[0],[s[0][0]+60000,s[0][1]]];var d=s.map(function(p,i){return (i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(2);}).join(' ');line+=d+' ';area+=d+' L'+X(s[s.length-1][0]).toFixed(1)+' 100 L'+X(s[0][0]).toFixed(1)+' 100 Z ';});
+    var line='',area='';segs.forEach(function(s){if(s.length===1)s=[s[0],[s[0][0]+60000,s[0][1]]];var d=smoothD(s.map(function(p){return [X(p[0]),Y(p[1])];}));line+=d+' ';area+=d+' L'+X(s[s.length-1][0]).toFixed(1)+' 100 L'+X(s[0][0]).toFixed(1)+' 100 Z ';});
     var gid='fzg'+Math.random().toString(36).slice(2,7),yl=limit!=null?Y(limit):null,last=v[v.length-1];
-    var svg='<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22396F" stop-opacity=".30"/><stop offset="1" stop-color="#22396F" stop-opacity=".02"/></linearGradient></defs>'
-      +(yl!=null?'<rect x="0" y="0" width="1000" height="'+yl.toFixed(2)+'" fill="#dc2626" fill-opacity=".06"/>':'')
-      +[0.25,0.5,0.75].map(function(f){return '<line x1="'+(f*1000)+'" x2="'+(f*1000)+'" y1="0" y2="100" stroke="#e5e7eb" stroke-width="1" vector-effect="non-scaling-stroke"/>';}).join('')
+    var lp0=yl!=null?Math.max(0,Math.min(100,yl)):-1,red='#dc2626',nv='#1d3a8a';
+    var svg='<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><defs>'
+      +'<linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f55c8" stop-opacity=".55"/><stop offset=".55" stop-color="#2f55c8" stop-opacity=".18"/><stop offset="1" stop-color="#2f55c8" stop-opacity=".02"/></linearGradient>'
+      +'<linearGradient id="'+gid+'s" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">'+(lp0>=0?'<stop offset="0" stop-color="'+red+'"/><stop offset="'+(lp0/100).toFixed(4)+'" stop-color="'+red+'"/><stop offset="'+(lp0/100).toFixed(4)+'" stop-color="'+nv+'"/>':'<stop offset="0" stop-color="'+nv+'"/>')+'<stop offset="1" stop-color="#0D1C42"/></linearGradient>'
+      +'<linearGradient id="'+gid+'r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dc2626" stop-opacity=".20"/><stop offset="1" stop-color="#dc2626" stop-opacity=".04"/></linearGradient></defs>'
+      +(yl!=null?'<rect x="0" y="0" width="1000" height="'+yl.toFixed(2)+'" fill="url(#'+gid+'r)"/>':'')
+      +[0.25,0.5,0.75].map(function(f){return '<line x1="'+(f*1000)+'" x2="'+(f*1000)+'" y1="0" y2="100" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/><line x1="0" x2="1000" y1="'+(f*100)+'" y2="'+(f*100)+'" stroke="#e2e8f0" stroke-width="1" vector-effect="non-scaling-stroke"/>';}).join('')
       +'<path d="'+area+'" fill="url(#'+gid+')"/>'
-      +(yl!=null?'<line x1="0" x2="1000" y1="'+yl.toFixed(2)+'" y2="'+yl.toFixed(2)+'" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>':'')
-      +'<path d="'+line+'" fill="none" stroke="#22396F" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+      +'<path d="'+line+'" fill="none" stroke="#0D1C42" stroke-opacity=".22" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" transform="translate(0 2.6)"/>'
+      +(yl!=null?'<line x1="0" x2="1000" y1="'+yl.toFixed(2)+'" y2="'+yl.toFixed(2)+'" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>':'')
+      +'<path d="'+line+'" fill="none" stroke="url(#'+gid+'s)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
+      +'<path d="'+line+'" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" transform="translate(0 -0.7)"/></svg>';
     var lab=function(y,t,c){return '<i class="fz-yl'+(c?' fz-'+c:'')+'" style="top:'+y.toFixed(2)+'%">'+t+'</i>';};
     var yh=lab(0,hi+'°')+lab(100,lo+'°')+(yl!=null&&yl>12&&yl<88?lab(yl,'기준 '+limit+'°','lim'):'');
     var html='<div class="fz-cg"><div class="fz-ya">'+yh+'</div><div class="fz-pl">'+svg+(last&&last[0]>=t0?'<b class="fz-dot" style="left:'+(X(last[0])/10).toFixed(2)+'%;top:'+Y(last[1]).toFixed(2)+'%"></b>':'')+'</div></div>'+bandHtml(pts,t0,t1,iv,false)+'<div class="fz-xa"><span>6시간 전</span><span>4시간 전</span><span>2시간 전</span><span>지금</span></div>';
@@ -3602,7 +3630,7 @@ html.viewonly body::after{content:'보기 전용';position:fixed;right:10px;bott
   function dur(ms){var m=Math.max(1,Math.round(ms/60000));return m<60?m+'분':Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':'');}
   /* v155: 컨트롤러 램프 4개(콤프·제상·에바팬·이상). 웹캠 화면(cam.html v004)이 raw 끝에 「~1010」으로 보냄(1=켜짐, 0=꺼짐, ?=확인 불가). 신호가 오래됐거나 값이 없으면 지어내지 않고 「확인 불가」 */
   function lampHtml(d){var lp=String(d&&d.raw||'').split('~')[1]||'',old=!d||!d.seen||Date.now()-d.seen>Math.max(10,(d.interval||1)*2.5)*60000,N=['콤프','제상','에바팬','이상'];
-    var h=N.map(function(n,i){var c=(lp.length===4&&!old)?lp.charAt(i):'?',cl=c==='1'?(i===3?'al':'on'):c==='0'?'off':'unk',t=c==='1'?(i===3?'있음':'켜짐')/* v160: 칩 제목이 이미 「이상」이라 「있음」만 (잘림 방지) */:c==='0'?(i===3?'없음':'꺼짐'):'확인 불가';return '<span class="fz-lc '+cl+'"><b>'+n+'</b><em>'+(c==='1'?'● ':c==='0'?'○ ':'')+t+'</em></span>';}).join('');
+    var h=N.map(function(n,i){var c=(lp.length===4&&!old)?lp.charAt(i):'?',cl=c==='1'?(i===3?'al':'on'):c==='0'?'off':'unk',t=c==='1'?(i===3?'있음':'켜짐')/* v160: 칩 제목이 이미 「이상」이라 「있음」만 (잘림 방지) */:c==='0'?(i===3?'없음':'꺼짐'):'확인 불가';return '<span class="fz-lc '+cl+' k'+i+'"><b><i class="fz-led"></i>'+n+'</b><em>'+t+'</em></span>';/* v167: 켜짐 = 램프 색으로 꽉 찬 칸 + 빛나는 불, 꺼짐 = 흐린 빈 칸 + 꺼진 불 */}).join('');
     return '<div class="fz-lp" title="컨트롤러 램프 · '+(d&&d.seen?hm(d.seen)+' 기준':'')+'">'+h+'</div>';}
   function cardHtml(i,c){var nm=c.names[i],d=devOf(i,c),s=stOf(d);
     if(!d)return '<div class="frz-c none" data-frz="'+i+'"><div class="fz-hd"><span class="nm">'+esc(nm)+'</span><span class="bd">'+s[1]+'</span></div><div class="nn"><em aria-hidden="true">＋</em><b>측정 장치 연결 전</b><span>웹캠·공폰을 달면 여기에 온도가 나와요</span></div></div>';
