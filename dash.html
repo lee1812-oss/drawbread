@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v176"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-09 16:52 v176 냉동고 자세히 창 한 화면 배치">
+<meta name="dash-ver" content="v177"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-09 16:55 v177 냉동고 기준 글줄을 기준 단추로">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -3456,6 +3456,19 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
 .frz-c.ok .fz-tm{background:#0D1C42}
 .frz-c.hi .fz-tm{background:#fff;color:#b91c1c!important}
 .frz-c.warn .fz-tm,.frz-c.def .fz-tm{background:#64748b}
+/* v177 2026-12-09: 이름 옆 「기준」 단추와 기준 창 */
+.frz-c .fz-sb{flex:none;margin-left:8px;min-height:34px;padding:0 13px;border-radius:999px;border:1.5px solid #22396F;background:#fff;color:#22396F;font:inherit;font-size:clamp(13px,min(4.2cqw,7cqh),16px);font-weight:800;cursor:pointer;line-height:1}
+.frz-c .fz-sb:hover{background:#eef2fb}
+.frz-c .fz-sb[aria-pressed=true]{background:#22396F;color:#fff}
+.frz-c.hi .fz-sb{border-color:#fff;background:rgba(255,255,255,.15);color:#fff}
+.frz-c .fz-pop{position:absolute;left:10px;right:10px;top:54px;bottom:10px;z-index:6;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 12px 32px rgba(13,28,66,.28);padding:10px 14px;display:flex;flex-direction:column;gap:2px;overflow:auto;color:#111827;cursor:default;text-align:left}
+.frz-c .fz-ph{display:flex;align-items:center;gap:8px;padding-bottom:6px;margin-bottom:2px;border-bottom:2px solid #0D1C42}
+.frz-c .fz-ph b{font-size:clamp(16px,min(5cqw,8cqh),20px);font-weight:900;color:#0D1C42}
+.frz-c .fz-px{margin-left:auto;min-height:36px;padding:0 14px;border-radius:10px;border:1px solid #9ca3af;background:#fff;color:#111827;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.frz-c .fz-pr{display:flex;align-items:baseline;gap:10px;padding:5px 0;border-bottom:1px solid #e5e7eb;font-size:clamp(14px,min(4.4cqw,7cqh),18px)}
+.frz-c .fz-pr span{flex:none;width:6.2em;color:#4b5563;font-weight:700}
+.frz-c .fz-pr b{color:#0D1C42;font-weight:800;word-break:keep-all}
+.frz-c .fz-pn{margin:6px 0 0;font-size:14px;color:#4b5563;font-weight:600}
 /* v167 2026-12-09 사용자 요청: 그래프 입체감, 램프 켜짐/꺼짐 확실히 구분 */
 .frz-c .fz-pl{border:1px solid #cbd5e1;border-radius:8px;background:linear-gradient(180deg,#ffffff 0%,#f1f5fb 100%);box-shadow:inset 0 2px 5px rgba(13,28,66,.12),0 1px 0 rgba(255,255,255,.8)}
 .frz-c .fz-dot{width:14px;height:14px;margin:-7px 0 0 -7px;background:#0D1C42;border:3px solid #fff;box-shadow:0 0 0 2px #0D1C42,0 2px 6px rgba(13,28,66,.45);animation:fzPulse 1.8s ease-out infinite}
@@ -3609,7 +3622,7 @@ html.viewonly body::after{content:'보기 전용';position:fixed;right:10px;bott
   function mdhm(ms){var d=new Date(ms);return p2(d.getMonth()+1)+'/'+p2(d.getDate())+' '+hm(ms);}
   function f1(v){return (v>0?'+':'')+Number(v).toFixed(1);}
   function call(b){b.key=b.key||key();return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(function(r){return r.json();});}
-  var DEVS=[], LAST=0, ERR='', SPARK={}, SPARKAT={}, BUSY=false;
+  var DEVS=[], LAST=0, ERR='', SPARK={}, SPARKAT={}, BUSY=false, STD={};
 
   function devOf(i,c){c=c||cfg();var id=c.map[i];var d=null;if(id)d=DEVS.filter(function(x){return x.id===id;})[0]||null;if(!d){var nm=c.names[i];d=DEVS.filter(function(x){return x.name===nm;})[0]||null;}return d;}
   function stOf(d){if(!d)return['none','연결 전'];var s=d.st||'';if(s==='끊김')return['warn','신호 끊김'];if(s==='제상')return['def','제상 중'+(d.defMin?' '+d.defMin+'분':'')];if(s==='못읽음'&&d.v!=null&&d.vt&&d.seen&&d.seen-d.vt<5*60000)return d.v>d.limit?['hi','기준 넘음']:['ok','정상'];/* v164 2026-12-09: 한두 번 못 읽은 것은 5분까지 마지막 값으로 표시 */if(s==='못읽음'||d.v==null)return['warn','숫자 못 읽음'];if(s==='높음')return['hi',d.overMin>=d.minutes?'기준 초과 '+d.overMin+'분':'기준 넘음 '+d.overMin+'분'];return['ok','정상'];}
@@ -3667,11 +3680,21 @@ html.viewonly body::after{content:'보기 전용';position:fixed;right:10px;bott
     var tv=d.v==null?'--':Number(d.v).toFixed(1),ch=prevTrack(d),sp=SPARK[d.id]||null,stale=s[0]==='warn'||s[0]==='def';
     var dl=ch?'<span class="'+(ch.dv>0?'up':ch.dv<0?'dn':'')+'">'+(ch.dv>0?'▲ ':ch.dv<0?'▼ ':'')+Math.abs(ch.dv).toFixed(1)+'℃</span> <em>'+(d.vt&&d.vt-ch.pt<60*60000?Math.max(1,Math.round((d.vt-ch.pt)/60000))+'분 전보다':hm(ch.pt)+'보다')+'</em>':'<em>변화 기록 쌓는 중</em>';
     var mg='';if(d.v!=null&&d.limit!=null){var gap=Math.round((d.limit-d.v)*10)/10;mg=gap>=0?'기준 <b>'+d.limit+'℃</b>까지 <b class="fz-okc">'+gap.toFixed(1)+'℃</b> 여유':'기준 <b>'+d.limit+'℃</b>보다 <b class="fz-hic">'+Math.abs(gap).toFixed(1)+'℃</b> 높음';}
-    return '<div class="frz-c '+s[0]+'" data-frz="'+i+'"><div class="fz-hd"><span class="nm">'+esc(nm)+'</span><span class="bd"><i></i>'+esc(s[1])+'</span></div>'
+    return '<div class="frz-c '+s[0]+'" data-frz="'+i+'"><div class="fz-hd"><span class="nm">'+esc(nm)+'</span><button type="button" class="fz-sb" data-frzstd="'+i+'" aria-pressed="'+(!!STD[i])+'">기준</button><span class="bd"><i></i>'+esc(s[1])+'</span></div>'
       +'<div class="fz-mid"><div class="tp'+(stale?' fz-stl':'')+'">'+tv+'<small>℃</small></div><div class="fz-sd"><div class="dl"><b class="fz-tm" title="측정한 시각">'+CLK+(d.vt?hm(d.vt):'--:--')+'</b> '+(stale&&d.vt?'<em>'+ago(d.vt)+' 마지막 측정</em>':dl)+'</div><div class="fz-mg">'+mg+'</div>'+lampHtml(d)+'</div></div>'
       +'<div class="sp">'+(sp?uqId(sp.html):'<div class="fz-sp0">그래프를 불러오는 중이에요</div>')+'</div>'
       +(sp?'<div class="sl"><span>최저 <b>'+sp.lo.toFixed(1)+'℃</b></span><span>평균 <b>'+sp.avg.toFixed(1)+'℃</b></span><span>최고 <b>'+sp.hi.toFixed(1)+'℃</b></span></div>':'')
-      +'<div class="ft">'+d.minutes+'분 넘게 기준 초과면 알림 · '+d.interval+'분마다 기록 · <b>'+(d.vt?hm(d.vt)+' 측정':'아직 못 읽음')+'</b>'+(d.seen&&Date.now()-d.seen>15*60000?' · 마지막 신호 '+hm(d.seen):'')+'</div></div>';}
+      +(STD[i]?stdPop(i,nm,d,mg):'')+'</div>';}
+  /* v177 2026-12-09 사용자 요청: 카드 아래 기준 글줄(알림·기록 간격·측정 시각)은 빼고 이름 옆 「기준」 단추를 누르면 보이게 */
+  function stdPop(i,nm,d,mg){var row=function(k,v){return '<div class="fz-pr"><span>'+k+'</span><b>'+v+'</b></div>';};
+    return '<div class="fz-pop" role="dialog" aria-label="'+esc(nm)+' 기준"><div class="fz-ph"><b>'+esc(nm)+' 기준</b><button type="button" class="fz-px" data-frzstd="'+i+'">닫기</button></div>'
+      +row('이탈 기준',d.limit!=null?d.limit+'℃보다 높으면 이탈':'-')
+      +row('알림',d.minutes+'분 넘게 기준 초과면 알림')
+      +row('기록 간격',d.interval+'분마다 기록')
+      +row('마지막 측정',d.vt?hm(d.vt)+' ('+ago(d.vt)+')':'아직 못 읽음')
+      +(d.seen?row('마지막 신호',hm(d.seen)+' ('+ago(d.seen)+')'):'')
+      +(mg?'<div class="fz-pr"><span>지금 여유</span><b>'+mg.replace(/<[^>]+>/g,'')+'</b></div>':'')
+      +'<p class="fz-pn">바꾸려면 칸을 눌러 「이 칸 편집」에서 바꿉니다.</p></div>';}
 
   function paint(){var el=document.getElementById('frzCol');if(!el)return;var c=cfg(),h;
     var head='<div class="frz-h"><h2>냉동고 온도</h2><span class="frz-t">'+(LAST?hm(LAST)+' 갱신':'')+'</span><button type="button" data-frzact="iv">기록 간격</button><button type="button" data-frzact="re">새로고침</button></div>';
@@ -3694,7 +3717,7 @@ html.viewonly body::after{content:'보기 전용';position:fixed;right:10px;bott
     for(var it=0,ch=true;ch&&it<50;it++){ch=false;for(var q=0;q<ix.length;q++){var i=ix[q];if(ok[i])continue;[q-1,q+1].forEach(function(r){if(ok[i]||r<0||r>=ix.length)return;var j=ix[r];if(!ok[j])return;var dt=Math.max(1,Math.abs(a[i][0]-a[j][0])/60000);if(Math.abs(a[i][1]-a[j][1])/dt<=0.5){ok[i]=1;ch=true;}});}}
     return a.map(function(p,i){return (p&&p[1]!=null&&!ok[i])?[p[0],null].concat(p.slice(2)):p;});}
   function ensure(){var el=document.getElementById('frzCol');var m=document.getElementById('main');if(!el){el=document.createElement('section');el.id='frzCol';el.setAttribute('aria-label','냉동고 온도');if(m)m.after(el);else document.body.append(el);el.addEventListener('click',onClick);paint();}else if(m&&el.previousElementSibling!==m&&el.parentElement===document.body&&m.parentElement===document.body){m.after(el);}return el;}
-  function onClick(e){var a=e.target.closest('[data-frzact]');if(a){var k=a.dataset.frzact;if(k==='re')load(true);else if(k==='key')askKey();else if(k==='iv')openAll();return;}var c=e.target.closest('[data-frz]');if(c)openDlg(+c.dataset.frz);}
+  function onClick(e){var sb=e.target.closest('[data-frzstd]');if(sb){var k=+sb.dataset.frzstd;STD[k]=!STD[k];paint();return;}if(e.target.closest('.fz-pop'))return;var a=e.target.closest('[data-frzact]');if(a){var k=a.dataset.frzact;if(k==='re')load(true);else if(k==='key')askKey();else if(k==='iv')openAll();return;}var c=e.target.closest('[data-frz]');if(c)openDlg(+c.dataset.frz);}
   function askKey(){var v=prompt('냉동고 지킴이 회사 열쇠를 넣어 주세요.\n(이 PC 브라우저에만 저장되고 화면에는 보이지 않아요)');if(!v)return;v=String(v).trim();if(v.length<8){alert('열쇠가 너무 짧아요.');return;}var o=fz();o.key=v;try{localStorage.setItem(FZLS,JSON.stringify(o));}catch(e){}ERR='';load(true);}
 
   /* ── 자세히 창 ── */
