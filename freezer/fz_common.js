@@ -1,7 +1,7 @@
 /* 빵을그리다 냉동고 지킴이 — 공통(서버 주소, 열쇠 보관, 시험용 가짜 자료) v001 */
 (function (G) {
   'use strict';
-  var FZ_VER = 'v005';
+  var FZ_VER = 'v006';
   // 서버(Apps Script 웹 앱) 주소. 열쇠가 없으면 아무것도 못 읽고 못 쓴다.
   var FZ_API = 'https://script.google.com/macros/s/AKfycbx1HPzq2ET-snCvGVhN3yU3K-Xi9FEQVUFCe9D9PjVICYGt4n-fh3pGRW1oxlxOalFO/exec';
   var LS = 'drawbread.freezer.v1';
@@ -60,9 +60,11 @@
     '정상': { c: '#1a7f37', bg: '#e8f5ec', t: '정상' },
     '높음': { c: '#c62828', bg: '#fdecec', t: '기준 넘음' },
     '못읽음': { c: '#b45309', bg: '#fff4e5', t: '숫자 못 읽음' },
+    '제상': { c: '#1d4ed8', bg: '#e8f0fe', t: '제상 중' }, /* 2026-12-09 v006: 판넬 「dF」+제상 램프 = 성에 녹이는 중 (고장 아님) */
     '끊김': { c: '#4b5563', bg: '#eef0f3', t: '공폰 신호 끊김' },
     '': { c: '#4b5563', bg: '#eef0f3', t: '기다리는 중' }
   };
 
-  G.Fz = { VER: FZ_VER, API: FZ_API, api: api, get: get, set: set, load: load, save: save, demo: demo, ago: ago, fmtT: fmtT, rid: rid, ST: ST };
+  function isDef(raw) { var p = String(raw || '').split('~'), t = p[0] || '', lp = p[1] || ''; return lp.charAt(1) === '1' && (/F/i.test(t) || t === ''); }
+  G.Fz = { VER: FZ_VER, API: FZ_API, api: api, get: get, set: set, load: load, save: save, demo: demo, ago: ago, fmtT: fmtT, rid: rid, ST: ST, isDef: isDef };
 })(window);

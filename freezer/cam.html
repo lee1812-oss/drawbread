@@ -158,11 +158,12 @@ function rawWithLamps(t){var lc=lampCode();t=String(t||'');if(!lc)return t;if(t.
 function tick(){
   clearTimeout(timer);$('rNext').textContent='읽는 중…';
   measure().then(function(r){
-    if(r.num!==null)last=r.num;miss=(r.num===null?miss+1:0);
-    $('rVal').innerHTML=(r.num===null?'못 읽음':r.text+'<small>℃</small>');$('rConf').textContent=(r.conf||0)+'%'+(r.again?' (두 번 확인)':'')+(r.by==='tesseract'?' (보조 읽기)':'');
-    var st=r.num===null?'못읽음':(r.num>S.limit?'높음':'정상');setChip(st);$('rVal').style.color=st==='높음'?'#c62828':'#1f1f1f';
+    var rw=rawWithLamps(r.text),dfr=r.num===null&&Fz.isDef&&Fz.isDef(rw); /* 2026-12-09 v006: 제상 중(dF)은 못 읽음으로 세지 않고 칸 자동 찾기도 하지 않음 */
+    if(r.num!==null)last=r.num;miss=(r.num===null&&!dfr?miss+1:0);
+    $('rVal').innerHTML=(r.num===null?(dfr?'제상 중':'못 읽음'):r.text+'<small>℃</small>');$('rConf').textContent=(r.conf||0)+'%'+(r.again?' (두 번 확인)':'')+(r.by==='tesseract'?' (보조 읽기)':'');
+    var st=r.num===null?(dfr?'제상':'못읽음'):(r.num>S.limit?'높음':'정상');setChip(st);$('rVal').style.color=st==='높음'?'#c62828':'#1f1f1f';
     if(st==='높음'){if(!overSince)overSince=Date.now();}else overSince=0;
-    var body={a:'post',dev:S.dev,name:S.name,v:r.num,raw:rawWithLamps(r.text),conf:r.conf||0,thumb:thumb(),batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
+    var body={a:'post',dev:S.dev,name:S.name,v:r.num,raw:rw,conf:r.conf||0,thumb:thumb(),batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
     return send(body);
   }).catch(function(e){$('rSrv').textContent='오류 '+(e&&e.message||'');}).then(function(){localAlarm();schedule();if(miss>=3)autoFix('3번 연속 못 읽음').then(autoDone);});}
 function send(body){return Fz.api(body).then(function(res){
