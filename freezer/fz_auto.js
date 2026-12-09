@@ -44,13 +44,15 @@
   function ok(r, dp) { if (!r || r.num === null || r.conf < 75 || r.num < -45 || r.num > 30) return false; return dp === 0 ? /^-?\d{1,2}$/.test(r.text) : /^-?\d{1,2}\.\d$/.test(r.text); }
   var JIT = [[0, 1, 0], [0, 1, -0.05], [0, 1, 0.05], [0.06, 0.95, 0], [-0.06, 1, -0.03], [0, 0.95, 0.08]];
   function readBest(src, roi, Hd, o) {
-    var best = null;
+    var best = null, neg = null;
     for (var i = 0; i < JIT.length; i++) {
       var j = JIT[i], r2 = { x: Math.max(0, Math.round(roi.x + j[0] * Hd)), y: Math.max(0, Math.round(roi.y + j[2] * Hd)), w: Math.round(roi.w * j[1]), h: roi.h }, r;
       try { r = G.FzSeg7.read(src, { roi: r2, n: o.n || 4, dp: o.dp === undefined ? 1 : o.dp, ch: 'auto' }); } catch (e) { r = null; }
       if (r && (!best || (r.conf || 0) > best.r.conf)) best = { r: r, roi: r2 };
-      if (best && best.r.conf >= 90 && ok(best.r, o.dp)) break;
+      if (r && r.num !== null && /^-/.test(r.text || '') && ok(r, o.dp) && (!neg || (r.conf || 0) > neg.r.conf)) neg = { r: r, roi: r2 };
+      if (best && best.r.conf >= 90 && ok(best.r, o.dp) && /^-/.test(best.r.text || '')) break;
     }
+    if (best) best.neg = neg;
     return best;
   }
   /* find(src, {n,dp}) → {ok, roi, val, conf, other, why} */
@@ -62,7 +64,7 @@
     runs.forEach(function (rn) {
       var roi = roiAt(g, b, rn[1]); if (roi.w < 20) return;
       var bt = readBest(src, roi, Hd, o);
-      if (bt && ok(bt.r, o.dp)) cand.push({ roi: bt.roi, val: bt.r.num, text: bt.r.text, conf: bt.r.conf, xR: rn[1] / g.s });
+      if (bt && ok(bt.r, o.dp)) cand.push({ roi: bt.roi, val: bt.r.num, text: bt.r.text, conf: bt.r.conf, xR: rn[1] / g.s, neg: bt.neg ? { roi: bt.neg.roi, val: bt.neg.r.num, text: bt.neg.r.text, conf: bt.neg.r.conf } : null });
     });
     cand.sort(function (a, c) { return a.xR - c.xR; });
     var groups = [];
@@ -73,9 +75,11 @@
     });
     for (var i = 0; i < groups.length; i++) for (var k = i + 1; k < groups.length; k++) {
       var sep = (groups[k].xR - groups[i].xR) / Hd;
+      /* v002 2026-12-09: 설정온도가 영하(-)인데 현재온도를 마이너스 없이 읽은 칸은 고르지 않는다(마이너스가 칸 밖으로 빠진 것). 마이너스까지 읽힌 칸이 있으면 그 칸을 쓰고, 없으면 칸을 바꾸지 않는다. */
+      if (sep >= K.sep[0] && sep <= K.sep[1] && /^-/.test(groups[k].text) && !/^-/.test(groups[i].text)) { if (groups[i].neg) { var nn = groups[i].neg; return { ok: true, roi: nn.roi, val: nn.val, text: nn.text, conf: nn.conf, other: groups[k].text, sep: Math.round(sep * 100) / 100 }; } continue; }
       if (sep >= K.sep[0] && sep <= K.sep[1]) return { ok: true, roi: groups[i].roi, val: groups[i].val, text: groups[i].text, conf: groups[i].conf, other: groups[k].text, sep: Math.round(sep * 100) / 100 };
     }
     return { ok: false, why: groups.length ? '현재온도·설정온도 두 숫자가 함께 안 읽힘' : '숫자를 못 읽음', found: groups.map(function (x) { return x.text; }) };
   }
-  G.FzAuto = { find: find, K: K, VER: 'v001' };
+  G.FzAuto = { find: find, K: K, VER: 'v002' };
 })(window);
