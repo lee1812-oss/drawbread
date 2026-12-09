@@ -82,7 +82,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 var $=function(id){return document.getElementById(id);};
 var S=Fz.load(); S.dev=S.dev||('fz'+Fz.rid(8)); S.n=S.n||4; S.dp=(S.dp===undefined?1:S.dp); S.photo=S.photo||'roi'; S.interval=S.interval||1; S.limit=(S.limit===undefined?-18:S.limit); S.minutes=S.minutes||10; Fz.save(S);
 function put(k,v){S[k]=v;Fz.set(k,v);}
-var miss=0,autoAt=0,autoBusy=false,stream=null,track=null,timer=null,wake=null,last=null,overSince=0,alarmAck=0,batt=null,q=Fz.get('q',[]);
+var miss=0,autoAt=0,autoBusy=false,stream=null,track=null,timer=null,wake=null,last=(function(){var o=Fz.get('lastOk',null);return o&&Date.now()-o.t<30*60000?o.v:null;})()/* v010: 새로 열어도 30분 안의 직전 정상값을 기억 */,overSince=0,alarmAck=0,batt=null,q=Fz.get('q',[]);
 function step(n){['s0','s1','s2','s3'].forEach(function(x,i){$(x).classList.toggle('hide',i!==n);});$('stepTag').textContent=['설치 1/3','설치 2/3','설치 3/3','지키는 중'][n];window.scrollTo(0,0);}
 // 0. 열쇠
 $('keyGo').onclick=function(){var k=$('key').value.trim();if(k.length<8){$('keyMsg').textContent='열쇠가 너무 짧아요';return;}put('key',k);$('keyMsg').textContent='확인 중…';
@@ -128,7 +128,7 @@ function readBest(k){var cs=[cfg()];if((S.n||4)>=4)cs.push(Object.assign({},cfg(
 function readOnce(){return readBest(3).then(function(v){
   if(v.num===null||v.conf<55){return FzSeg7.tesseract($('v'),cfg()).then(function(t){/* v004: 보조 읽기는 직전 값과 3℃ 안일 때만 믿음(설치 중 +13℃·60℃ 같은 오독 방지) */var tOk=t&&t.num!==null&&last!==null&&Math.abs(t.num-last)<=3;if(tOk&&(v.num===null||t.text===v.text))return t;if(v.conf>=55)return v;/* v010 조조 12/09 20:1x: 믿음도가 낮아도(30% 이상) 15분 안에 인정한 직전 값과 1.5℃ 안이면 인정(-18.0·-17.6을 낮은 믿음도로 버리던 문제). 「-」를 놓친 양수는 부호를 붙여 비교 */var c=v.num,fz=S.limit<=-5;if(c!==null&&fz&&c>=5&&last!==null&&last<=-5)c=-c;if(c!==null&&(v.conf||0)>=30&&last!==null&&Date.now()-lastT<15*60000&&Math.abs(c-last)<=1.5)return {text:(c<0&&!/^-/.test(v.text)?'-':'')+v.text,num:c,conf:v.conf,near:true};return {text:v.text,num:null,conf:v.conf};});}return v;});}
 /* v004 조조: 냉동고 온도는 1분에 크게 못 바뀜 — 직전 값과 많이 다르면(3℃ 또는 지난 시간 × 0.5℃ 넘게) 같은 값이 3번 연속 나와야 인정. 「7→1」 같은 오독으로 거짓 알림이 가는 것을 막음 */
-var lastT=0,pend=[];
+var lastT=(last!==null?(Fz.get('lastOk',null)||{}).t||0:0),pend=[];
 /* v009 조조 12/09 19:3x: 18시 이후 「-」를 놓친 양수(17.3 등)가 3번 비슷하게 나와 직전 값으로 굳으면서, 진짜 -18℃를 「갑자기 바뀜」으로 1시간 넘게 버리던 문제 수정. ① 영하 냉동고(기준 -5℃ 이하)에서 직전 값이 영하(또는 없음)일 때 양수는 「-」 놓침으로 보고 받지 않음 ② 직전 값이 양수 오독이면 영하 값을 바로 인정 ③ 연속 확인은 최근 3개만 봄(옛 값이 쌓여 영영 인정 못 하던 문제) */
 /* v010 조조 12/09 20:1x: v009 뒤에도 저녁에 「-」를 놓친 17.x가 계속 나와 19:56~20:11 15분 「숫자 못 읽음」. 영하 냉동고에서 직전 값(30분 안)이 영하이고 부호만 바꾸면 3℃ 안이면 「-」를 붙여 인정. 30분 넘게 못 읽었으면 붙이지 않음(정전 등 진짜 영상 온도를 영하로 착각하지 않게) */
 function guard(r){if(r.num===null)return r;var fz=S.limit<=-5;if(fz&&r.num>=5&&last!==null&&last<=-5&&Date.now()-lastT<30*60000&&Math.abs(-r.num-last)<=3)r={text:'-'+r.text,num:-r.num,conf:r.conf,by:r.by,agree:r.agree,signFix:true};if(fz&&r.num>0&&(last===null||last<=-5))return {text:r.text+'?',num:null,conf:r.conf,minus:true};if(fz&&r.num<0&&last!==null&&last>0){pend=[];lastT=Date.now();return r;}var lim=Math.max(3,(Date.now()-lastT)/60000*0.5);if(last===null||Math.abs(r.num-last)<=lim){pend=[];lastT=Date.now();return r;}
@@ -161,7 +161,7 @@ function tick(){
   clearTimeout(timer);$('rNext').textContent='읽는 중…';
   measure().then(function(r){
     var rw=rawWithLamps(r.text),dfr=r.num===null&&Fz.isDef&&Fz.isDef(rw); /* 2026-12-09 v006: 제상 중(dF)은 못 읽음으로 세지 않고 칸 자동 찾기도 하지 않음 */
-    if(r.num!==null)last=r.num;miss=(r.num===null&&!dfr?miss+1:0);
+    if(r.num!==null){last=r.num;try{Fz.set('lastOk',{v:r.num,t:Date.now()});}catch(e){}}miss=(r.num===null&&!dfr?miss+1:0);
     $('rVal').innerHTML=(r.num===null?(dfr?'제상 중':'못 읽음'):r.text+'<small>℃</small>');$('rConf').textContent=(r.conf||0)+'%'+(r.again?' (두 번 확인)':'')+(r.by==='tesseract'?' (보조 읽기)':'');
     var st=r.num===null?(dfr?'제상':'못읽음'):(r.num>S.limit?'높음':'정상');setChip(st);$('rVal').style.color=st==='높음'?'#c62828':'#1f1f1f';
     if(st==='높음'){if(!overSince)overSince=Date.now();}else overSince=0;
