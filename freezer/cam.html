@@ -141,7 +141,23 @@ function measure(){
       return new Promise(function(ok){setTimeout(ok,5000);}).then(readOnce).then(function(r2){
         if(r2.num!==null&&Math.abs(r2.num-r.num)<=1){r2.again=true;return r2;}return{text:r.text+'/'+(r2.text||'?'),num:null,conf:0,jump:true};});}
     return r;});}
-function thumb(){var v=$('v'),c=document.createElement('canvas'),x=c.getContext('2d');
+/* 2026-12-10 v013 조조: 사진과 판독값을 같은 장면으로 맞춤(상무님 지적 12/10 07:23 판독 -18.8 · 사진 -18.6).
+   여러 장면으로 읽은 뒤, 보낼 사진 장면 하나를 원본 크기로 잡아 그 장면을 다시 읽는다.
+   같으면 그대로, 사진 장면 판독이 믿을 만하고 0.5℃ 이내면 사진 장면 값을 쓰고, 판독이 약한 데 서로 다르면 「못 읽음」으로 보낸다. 사진은 항상 그 장면으로 만든다. */
+function grabFrame(){var v=$('v'),c=document.createElement('canvas');c.width=vw();c.height=vh();c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c;}
+function photoCheck(r){var F=null,p=null,at=Date.now();try{F=grabFrame();}catch(e){return {r:r,F:null,pv:null,pt:at};}
+  if(r.num===null||!S.roi)return {r:r,F:F,pv:null,pt:at};
+  try{var cs=[cfg()];if((S.n||4)>=4)cs.push(Object.assign({},cfg(),{n:3,tune:null}));
+    var rs=cs.map(function(cf){try{return FzSeg7.read(F,cf);}catch(e){return null;}}).filter(function(x){return x&&x.num!==null;});
+    rs.sort(function(a,b){return (b.conf||0)-(a.conf||0);});p=rs[0]||null;if(p&&rs.length>1&&rs[0].num===rs[1].num)p.agree=true;}catch(e){p=null;}
+  if(!p)return {r:r,F:F,pv:null,pt:at};
+  var pn=p.num;if(r.num<0&&pn>0)pn=-pn;
+  var pOk=!!p.agree||(p.conf||0)>=60,rOk=!!r.agree||!!r.again||(r.conf||0)>=60;
+  if(pn===r.num)return {r:r,F:F,pv:pn,pt:at};
+  if(pOk&&Math.abs(pn-r.num)<=0.5){var t=pn.toFixed(S.dp===0?0:1);return {r:{text:t,num:pn,conf:p.conf||0,by:'photo',agree:p.agree},F:F,pv:pn,pt:at};}
+  if(rOk&&!pOk)return {r:r,F:F,pv:pn,pt:at};
+  return {r:{text:r.text+'/'+(pn<0&&!/^-/.test(p.text)?'-':'')+p.text,num:null,conf:0,photoMismatch:true},F:F,pv:pn,pt:at};}
+function thumb(src){var v=src||$('v'),c=document.createElement('canvas'),x=c.getContext('2d');
   if(S.photo==='none')return '';
   if(S.photo==='full'){c.width=480;c.height=Math.round(480*vh()/vw());x.drawImage(v,0,0,c.width,c.height);}
   else{var r=S.roi,px=r.w*0.12,py=r.h*0.2,sx=Math.max(0,r.x-px),sy=Math.max(0,r.y-py),sw=Math.min(vw()-sx,r.w+px*2),sh=Math.min(vh()-sy,r.h+py*2),W=Math.min(320,Math.round(sw));c.width=W;c.height=Math.round(W*sh/sw);x.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);}
@@ -161,13 +177,14 @@ function lampCode(){try{if(S.lamps===false)return '';var r=fzLamps($('v'),S.roi,
 function rawWithLamps(t){var lc=lampCode();t=String(t||'');if(!lc)return t;if(t.length>7)t=t.slice(0,7);return t+'~'+lc;}
 function tick(){
   clearTimeout(timer);$('rNext').textContent='읽는 중…';
-  measure().then(function(r){
+  var PC=null;
+  measure().then(photoCheck).then(function(o){PC=o;var r=o.r;
     var rw=rawWithLamps(r.text),dfr=r.num===null&&Fz.isDef&&Fz.isDef(rw); /* 2026-12-09 v006: 제상 중(dF)은 못 읽음으로 세지 않고 칸 자동 찾기도 하지 않음 */
     if(r.num!==null){last=r.num;try{Fz.set('lastOk',{v:r.num,t:Date.now()});}catch(e){}}miss=(r.num===null&&!dfr?miss+1:0);
     $('rVal').innerHTML=(r.num===null?(dfr?'제상 중':'못 읽음'):r.text+'<small>℃</small>');$('rConf').textContent=(r.conf||0)+'%'+(r.again?' (두 번 확인)':'')+(r.by==='tesseract'?' (보조 읽기)':'');
     var st=r.num===null?(dfr?'제상':'못읽음'):(r.num>S.limit?'높음':'정상');setChip(st);$('rVal').style.color=st==='높음'?'#c62828':'#1f1f1f';
     if(st==='높음'){if(!overSince)overSince=Date.now();}else overSince=0;
-    var body={a:'post',dev:S.dev,name:S.name,v:r.num,raw:rw,conf:r.conf||0,thumb:thumb(),batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
+    var body={a:'post',dev:S.dev,name:S.name,v:r.num,raw:rw,conf:r.conf||0,thumb:thumb(PC&&PC.F),pv:PC?PC.pv:null,pt:PC?PC.pt:null,batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
     return send(body);
   }).catch(function(e){$('rSrv').textContent='오류 '+(e&&e.message||'');}).then(function(){localAlarm();schedule();if(miss>=3)autoFix('3번 연속 못 읽음').then(autoDone);});}
 function send(body){return Fz.api(body).then(function(res){
