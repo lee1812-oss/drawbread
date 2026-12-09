@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v167"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-09 16:32 v167 냉동고 그래프 입체 곡선·램프 켜짐 꺼짐 구분">
+<meta name="dash-ver" content="v168"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-09 16:34 v168 냉동고 램프 켜짐 글자 흰색">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -3468,6 +3468,9 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
 .frz-c .fz-lc.off em{color:#64748b;font-weight:600}
 .frz-c .fz-lc.on,.frz-c .fz-lc.al{border:1.5px solid transparent;color:#fff;box-shadow:0 3px 8px rgba(13,28,66,.28),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.15)}
 .frz-c .fz-lc.on em,.frz-c .fz-lc.al em{color:#fff;font-weight:900}
+.frz-c .fz-lc.on b,.frz-c .fz-lc.al b{color:#fff!important;text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.frz-c .fz-lc.on em,.frz-c .fz-lc.al em{text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.frz-c .fz-lc.off b{color:#64748b!important}
 .frz-c .fz-lc.on .fz-led,.frz-c .fz-lc.al .fz-led{background:radial-gradient(circle at 35% 35%,#fff 0 25%,#fef9c3 45%,#fde047 100%);box-shadow:0 0 6px 2px rgba(254,240,138,.95)}
 .frz-c .fz-lc.on.k0{background:linear-gradient(180deg,#4f83f1,#1d4ed8);border-color:#1e40af}
 .frz-c .fz-lc.on.k1{background:linear-gradient(180deg,#fb8a3c,#c2410c);border-color:#9a3412}
