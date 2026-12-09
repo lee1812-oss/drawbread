@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v171"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-09 16:38 v171 냉동고 그래프 색 겹침 고침">
+<meta name="dash-ver" content="v172"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-09 16:40 v172 냉동고 그래프 색 이름 겹침 해결">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -3807,5 +3807,10 @@ function fit(){var cs=document.querySelectorAll('.frz-c');for(var i=0;i<cs.lengt
 setInterval(fit,1500);addEventListener('resize',function(){setTimeout(fit,50);});setTimeout(fit,300);
 })();
 </script>
+<script>/* v172 2026-12-09: 냉동고 칸이 숨은 칸·보이는 칸 두 곳에 같이 있어 그래프의 그라데이션·자르기 이름이 겹침 → 보이는 칸 그래프가 숨은 쪽을 따라가 색이 안 나옴. 겹치면 이름을 새로 붙임 */
+(function(){function fix(){var seen={};var svgs=document.querySelectorAll('.frz-c svg');for(var i=0;i<svgs.length;i++){var svg=svgs[i],ids=svg.querySelectorAll('[id]');if(!ids.length)continue;var dup=false;for(var j=0;j<ids.length;j++){if(seen[ids[j].id])dup=true;}
+if(dup){var s='x'+Math.random().toString(36).slice(2,7),map={};for(j=0;j<ids.length;j++){var n=ids[j].id+s;map[ids[j].id]=n;ids[j].id=n;}var all=svg.querySelectorAll('*');for(j=0;j<all.length;j++){['fill','stroke','clip-path'].forEach(function(a){var v=all[j].getAttribute(a);if(v&&v.indexOf('url(#')===0){var k=v.slice(5,-1);if(map[k])all[j].setAttribute(a,'url(#'+map[k]+')');}});}}
+for(j=0;j<ids.length;j++)seen[ids[j].id]=1;}}
+setInterval(fix,1500);document.addEventListener('DOMContentLoaded',fix);})();</script>
 </body>
 </html>
