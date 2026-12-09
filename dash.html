@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v163"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-09 10:20 v163 냉동고 제상 중 표시 (숫자 못 읽음 대신)">
+<meta name="dash-ver" content="v164"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-09 11:32 v164 냉동고 잠깐 못 읽음은 5분까지 마지막 값으로 표시">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -3542,7 +3542,7 @@ html.viewonly body::after{content:'보기 전용';position:fixed;right:10px;bott
   var DEVS=[], LAST=0, ERR='', SPARK={}, SPARKAT={}, BUSY=false;
 
   function devOf(i,c){c=c||cfg();var id=c.map[i];var d=null;if(id)d=DEVS.filter(function(x){return x.id===id;})[0]||null;if(!d){var nm=c.names[i];d=DEVS.filter(function(x){return x.name===nm;})[0]||null;}return d;}
-  function stOf(d){if(!d)return['none','연결 전'];var s=d.st||'';if(s==='끊김')return['warn','신호 끊김'];if(s==='제상')return['def','제상 중'+(d.defMin?' '+d.defMin+'분':'')];if(s==='못읽음'||d.v==null)return['warn','숫자 못 읽음'];if(s==='높음')return['hi',d.overMin>=d.minutes?'기준 초과 '+d.overMin+'분':'기준 넘음 '+d.overMin+'분'];return['ok','정상'];}
+  function stOf(d){if(!d)return['none','연결 전'];var s=d.st||'';if(s==='끊김')return['warn','신호 끊김'];if(s==='제상')return['def','제상 중'+(d.defMin?' '+d.defMin+'분':'')];if(s==='못읽음'&&d.v!=null&&d.vt&&d.seen&&d.seen-d.vt<5*60000)return d.v>d.limit?['hi','기준 넘음']:['ok','정상'];/* v164 2026-12-09: 한두 번 못 읽은 것은 5분까지 마지막 값으로 표시 */if(s==='못읽음'||d.v==null)return['warn','숫자 못 읽음'];if(s==='높음')return['hi',d.overMin>=d.minutes?'기준 초과 '+d.overMin+'분':'기준 넘음 '+d.overMin+'분'];return['ok','정상'];}
   function prevTrack(d){if(!d||d.v==null)return null;var P=J(localStorage.getItem(PREV),{});var o=P[d.id];if(!o){P[d.id]={v:d.v,t:d.vt,pv:null,pt:null};}else if(o.v!==d.v){P[d.id]={v:d.v,t:d.vt,pv:o.v,pt:o.t};}try{localStorage.setItem(PREV,JSON.stringify(P));}catch(e){}var q=P[d.id];return q.pv==null?null:{dv:Math.round((q.v-q.pv)*10)/10,pt:q.pt};}
 
   function spark(pts,limit,iv){if(!pts||pts.length<2)return null;var v=pts.filter(function(p){return p[1]!=null;});if(v.length<2)return null;
