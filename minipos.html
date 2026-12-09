@@ -103,7 +103,7 @@ body{display:flex;flex-direction:column}
 <iframe id="bang" title="생산실 방송 받는 화면" allow="autoplay" src="../pos/bang.html"></iframe>
 
 <script>
-var APP_VER='v009', APP_BUILT='2026-12-09 08:25';
+var APP_VER='v010', APP_BUILT='2026-12-09 09:30';
 var $=function(i){return document.getElementById(i)};
 $('ver').textContent=APP_VER+' · '+APP_BUILT.slice(5,10).replace('-','.')+' '+APP_BUILT.slice(11);
 var IC={
@@ -166,7 +166,7 @@ document.addEventListener('pointerdown',unlockSound,{once:true});
 
 /* ── 업무 모니터 앱(미니포스기 HDMI 모니터)과 연결: 앱 안에서 열렸을 때만 동작 ── */
 var JM=window.JojoMonitor||null,monMode=true,monI=-1,toastT=null;
-function absUrl(q){return new URL('mon.html#s='+q,location.href).href;}/* v009: #s= 로 보내면 모니터가 대시보드를 다시 불러오지 않고 면만 바꿈(mon.html v003) */
+function absUrl(q){return new URL('mon.html?m=4#s='+q,location.href).href;}/* v010: ?m= 표시로 새 모니터 틀(mon.html v004, 관리자 연결 기기는 관리자+보기 전용)을 한 번 새로 받게 함 *//* v009: #s= 로 보내면 모니터가 대시보드를 다시 불러오지 않고 면만 바꿈(mon.html v003) */
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){e.style.display='none';},2600);}
 function monOk(){try{return !!(JM&&JM.has()&&JM.canOverlay());}catch(e){return false;}}
 function toMonitor(i){if(!JM||!monMode)return false;
@@ -198,7 +198,7 @@ function padShow(){$('padV').textContent=padGet()+'%';}
 function padSet(d){var p=Math.max(0,Math.min(15,padGet()+d));try{localStorage.setItem('mon_pad_v1',String(p));}catch(e){}padShow();toast('모니터 여백 '+p+'% (3초 안에 바뀜)');}
 $('padM').onclick=function(){padSet(-1);};$('padP').onclick=function(){padSet(1);};padShow();
 try{var vo2=$('ver').onclick;$('ver').onclick=function(){vo2();try{var g=$('diag');if(g.style.display==='block'){var cv=(navigator.userAgent.match(/Chrome\/([\d.]+)/)||[])[1]||'?';g.textContent=g.textContent.replace('\n(다시 누르면 닫힘)','\n웹뷰 '+cv+' · 여백 '+padGet()+'%\n(다시 누르면 닫힘)');}}catch(e){}};}catch(e){}
-try{if(JM&&monMode&&monOk()){var cu=JM.current()||'';if(!/\/mon\.html/.test(cu)){var fi=monI>=0?monI:0;JM.show(absUrl(FACES[fi].q));monI=fi;markMon();}}}catch(e){}
+try{if(JM&&monMode&&monOk()){var cu=JM.current()||'';if(!/\/mon\.html\?m=/.test(cu)){var fi=monI>=0?monI:0;JM.show(absUrl(FACES[fi].q));monI=fi;markMon();}}}catch(e){}
 /* 새 판이 올라오면 화면을 보고 있지 않을 때 저절로 새로 불러옴(10분마다 확인) */
 setInterval(function(){try{if($('view').classList.contains('on'))return;fetch('minipos.html?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)location.replace(location.pathname+'?v='+m[1]);}).catch(function(){});}catch(e){}},600000);
 </script>
