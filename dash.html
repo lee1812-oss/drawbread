@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v175"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-09 16:50 v175 냉동고 자세히 창 표 가로 넘침 고침">
+<meta name="dash-ver" content="v176"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-09 16:52 v176 냉동고 자세히 창 한 화면 배치">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -3735,7 +3735,7 @@ html.viewonly body::after{content:'보기 전용';position:fixed;right:10px;bott
       var LN2='',AR2='';segs.forEach(function(g){if(g.length===1)g=[g[0],[g[0][0]+60000,g[0][1]]];var dd=smoothD(g.map(function(p){return [X(p[0]),Y(p[1])];}));LN2+=dd+' ';AR2+=dd+' L'+X(g[g.length-1][0]).toFixed(1)+' '+(H-B)+' L'+X(g[0][0]).toFixed(1)+' '+(H-B)+' Z ';});
       var yLm=Y(d.limit);s+='<path d="'+AR2+'" fill="url(#frzDg)"/><path d="'+LN2+'" fill="none" stroke="#0D1C42" stroke-opacity=".18" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 3)"/><path d="'+LN2+'" fill="none" stroke="#1d3a8a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><clipPath id="frzDc"><rect x="0" y="0" width="'+W+'" height="'+Math.max(0,yLm).toFixed(1)+'"/></clipPath><path d="'+LN2+'" clip-path="url(#frzDc)" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
       s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(d.limit).toFixed(1)+'" y2="'+Y(d.limit).toFixed(1)+'" stroke="#dc2626" stroke-width="2" stroke-dasharray="7 5"/><rect x="'+(L+6)+'" y="'+(Y(d.limit)-27).toFixed(1)+'" width="118" height="23" rx="6" fill="#fff" fill-opacity=".92" stroke="#fca5a5"/><text x="'+(L+65)+'" y="'+(Y(d.limit)-9).toFixed(1)+'" text-anchor="middle" font-size="17" font-weight="800" fill="#dc2626">기준 '+d.limit+'℃</text>';
-      var lp=v[v.length-1];if(lp[0]>=t0){var lx=X(lp[0]),ly=Y(lp[1]);s+='<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="6" fill="#fff" stroke="#22396F" stroke-width="3"/><text x="'+(lx-10).toFixed(1)+'" y="'+(ly-12).toFixed(1)+'" text-anchor="end" font-size="19" font-weight="900" fill="#0D1C42">'+lp[1].toFixed(1)+'℃</text>';}
+      var lp=v[v.length-1];if(lp[0]>=t0){var lx=X(lp[0]),ly=Y(lp[1]);s+='<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="6" fill="#fff" stroke="#22396F" stroke-width="3"/><text x="'+(lx-10).toFixed(1)+'" y="'+(ly-12).toFixed(1)+'" text-anchor="end" font-size="19" font-weight="900" fill="#0D1C42" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">'+lp[1].toFixed(1)+'℃</text>';}
       s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'" stroke="#9ca3af"/>';
       G.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="온도 그래프" style="font-family:inherit">'+s+'</svg>';var LB=document.getElementById('frzLb'),LT=document.getElementById('frzLt');if(LB)LB.innerHTML='<div style="padding-left:'+(L/W*100).toFixed(2)+'%;padding-right:'+(R/W*100).toFixed(2)+'%">'+bandHtml(pts,t0,t1,d.interval,true)+'</div>';var ce=lampChanges(pts,t0,t1,d.interval);
       var rows=[],pv=null;v.forEach(function(p){if(pv==null||Math.abs(p[1]-pv)>=0.05){rows.push([p[0],p[1],pv==null?null:Math.round((p[1]-pv)*10)/10]);pv=p[1];}});
