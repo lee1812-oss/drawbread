@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v180"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-10 15:30 v180 냉동고 현재 온도 숫자 1.6배">
+<meta name="dash-ver" content="v181"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-10 16:13 v181 머리 정리(바로가기 삭제·화면 선택·확인 띠 해썹 면·흰 로고)">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -1348,7 +1348,7 @@ body.sheet-on.sheet-on.sheet-on{padding-right:0!important}
 body.sheet-on.sheet-on.sheet-on #main,body.sheet-on.sheet-on.sheet-on #stockCol,body.sheet-on.sheet-on.sheet-on #workJournalCol,body.sheet-on.sheet-on.sheet-on #scrCol,body.sheet-on.sheet-on.sheet-on #dsTop,body.sheet-on.sheet-on.sheet-on #mybBoard,body.sheet-on.sheet-on.sheet-on #mybBar,body.sheet-on.sheet-on.sheet-on>#deliveryCol{display:none!important}
 body.khoff #main .khday,body.khoff #khRail{display:none!important}
 /* 2026-11-24 v129: 바로가기 줄은 「업무 1면」에서만. 업무 2면·해썹·UTCA 시트(넓은 화면 맞춤일 때)는 숨기고 그만큼 내용이 위로 올라와 꽉 채움. 직원용(시트 없음)·휴대폰(맞춤 없음)은 그대로 */
-body.wall.sheet-on header nav.dash-shortcuts,body.wall.sheet-p2 header nav.dash-shortcuts{display:none!important}
+body.wall.sheet-on header nav.dash-shortcuts,body.wall.sheet-p2 header navhtml body .dash-shortcuts,html body.wall .dash-shortcuts{display:none!important}
 #sheetBar{flex-wrap:nowrap}
 @media (max-width:1599px){#sheetBar button{min-height:48px;font-size:16px;padding:0 12px}header .hd:has(#sheetBar){flex-wrap:wrap!important}#sheetBar{order:20;flex-basis:100%;margin:2px 0 4px!important}}
 @media (max-width:759px){#sheetBar{margin:6px 0;flex-wrap:wrap}#sheetBar button{min-height:48px;font-size:16px;padding:0 10px}}
@@ -1476,6 +1476,7 @@ globalThis.installSheets=function(api){
   <div class="tools">
     <button class="ib" id="bInst" title="앱 설치" style="display:none;border-color:var(--ink);color:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>앱 설치</span></button>
     <button class="ib" id="bCall" data-dbcall-btn title="영상통화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.2 21.5 7v10l-6-3.2z"/></svg><span>영상통화</span><i class="dbc-hdot"></i></button>
+    <button class="ib" id="zzShBtn" type="button" title="화면 선택 · 업무 1면 · 2면 · 3면 · 오늘의 재고 현황 · 해썹 일지 현황" aria-expanded="false"><span>화면</span><b>업무 1면</b><i>▼</i></button>
     <button class="ib" id="bRef" title="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg><span>새로고침</span></button>
     <button class="ib" id="bNight" title="밤 화면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="tNight">밤 화면</span></button>
     <button class="ib" id="bCards" title="칸 고르기" data-open="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8.5l1.6 1.6L11.5 7M7 15l1.6 1.6 2.9-3.1M14 9h4M14 15.5h4"/></svg><span>칸 고르기</span></button>
@@ -3870,5 +3871,38 @@ setInterval(fit,1500);addEventListener('resize',function(){setTimeout(fit,50);})
 if(dup){var s='x'+Math.random().toString(36).slice(2,7),map={};for(j=0;j<ids.length;j++){var n=ids[j].id+s;map[ids[j].id]=n;ids[j].id=n;}var all=svg.querySelectorAll('*');for(j=0;j<all.length;j++){['fill','stroke','clip-path'].forEach(function(a){var v=all[j].getAttribute(a);if(v&&v.indexOf('url(#')===0){var k=v.slice(5,-1);if(map[k])all[j].setAttribute(a,'url(#'+map[k]+')');}});}}
 for(j=0;j<ids.length;j++)seen[ids[j].id]=1;}}
 setInterval(fix,1500);document.addEventListener('DOMContentLoaded',fix);})();</script>
+<style id="zz-v181">
+/* 2026-12-10 v181 조조: 상무님 요청 「처음 들어왔을 때 깔끔하게」 — 바로가기 줄 삭제, 면 단추는 오른쪽 「화면 선택」 안으로, 빨간 확인 띠는 해썹 일지 현황에서만, 밤 화면 로고 흰색 */
+.dash-shortcuts{display:none!important}
+html body header .bk-strip,html body.wall header .bk-strip,html body .bk-strip{display:none!important}
+html body.zz-haccp header .bk-strip,html body.zz-haccp.wall header .bk-strip{display:flex!important}
+#sheetBar>button{display:none!important}
+#sheetBar.zz-open>button{display:flex!important;align-items:center;justify-content:center;position:fixed!important;right:var(--zr,16px);top:calc(var(--zt,100px) + 12px + var(--zi)*66px);width:270px;height:58px;margin:0!important;z-index:10001;font-size:19px!important;box-sizing:border-box}
+#sheetBar.zz-open>button:nth-of-type(1){--zi:0}#sheetBar.zz-open>button:nth-of-type(2){--zi:1}#sheetBar.zz-open>button:nth-of-type(3){--zi:2}#sheetBar.zz-open>button:nth-of-type(4){--zi:3}#sheetBar.zz-open>button:nth-of-type(5){--zi:4}
+#zzMenuBg{display:none;position:fixed;right:calc(var(--zr,16px) - 12px);top:var(--zt,100px);width:294px;height:348px;z-index:10000;background:#121826;border:1px solid #334155;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+body:not(.night) #zzMenuBg{background:#fff;border-color:#cbd5e1;box-shadow:0 18px 40px rgba(13,28,66,.25)}
+#zzMenuBg.on{display:block}
+#zzShBtn{gap:6px;font-weight:800;white-space:nowrap}
+#zzShBtn b{font-weight:900}
+#zzShBtn i{font-style:normal;font-size:.8em;opacity:.8}
+body.night .brand img{filter:brightness(0) invert(1) drop-shadow(0 0 1px rgba(255,255,255,.35));width:auto!important;height:54px!important;max-height:none!important}
+</style>
+<script>
+/* 2026-12-10 v181 조조: 「화면 선택」 단추 — 기존 면 단추(#sheetBar)를 그대로 쓰고 펼침만 바꿈. 해썹 일지 현황일 때만 빨간 확인 띠 표시 */
+(function(){'use strict';
+function init(){var bar=document.getElementById('sheetBar'),btn=document.getElementById('zzShBtn');if(!bar||!btn){return setTimeout(init,500);}
+ var bg=document.createElement('div');bg.id='zzMenuBg';document.body.appendChild(bg);
+ function close(){bar.classList.remove('zz-open');bg.classList.remove('on');btn.setAttribute('aria-expanded','false');}
+ function open(){var r=btn.getBoundingClientRect();var root=document.documentElement;root.style.setProperty('--zt',Math.round(r.bottom+6)+'px');root.style.setProperty('--zr',Math.max(16,Math.round(innerWidth-r.right+12))+'px');bar.classList.add('zz-open');bg.classList.add('on');btn.setAttribute('aria-expanded','true');}
+ btn.addEventListener('click',function(e){e.stopPropagation();bar.classList.contains('zz-open')?close():open();});
+ bar.addEventListener('click',function(e){if(e.target.closest('button'))setTimeout(function(){close();sync();},50);});
+ document.addEventListener('click',function(e){if(bar.classList.contains('zz-open')&&!e.target.closest('#sheetBar')&&e.target!==btn&&!btn.contains(e.target))close();},true);
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+ addEventListener('resize',close);
+ function sync(){var on=bar.querySelector('button[aria-pressed="true"]');var name=on?on.textContent.trim():'업무 1면';var lb=btn.querySelector('b');if(lb&&lb.textContent!==name)lb.textContent=name;var hc=!!(on&&on.classList.contains('sh-haccp'));document.body.classList.toggle('zz-haccp',hc);btn.style.display=getComputedStyle(bar).display==='none'?'none':'';}
+ new MutationObserver(sync).observe(bar,{subtree:true,attributes:true,attributeFilter:['aria-pressed','class','style']});
+ sync();setInterval(sync,1500);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
+</script>
 </body>
 </html>
