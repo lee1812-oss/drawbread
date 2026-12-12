@@ -125,7 +125,7 @@ function readFrames(k){var out=[];return new Promise(function(ok){(function one(
 function readFramesC(k,cf){var out=[];return new Promise(function(ok){(function one(i){if(i>=k){ok(out);return;}try{out.push(FzSeg7.read($('v'),cf));}catch(e){out.push(null);}setTimeout(function(){one(i+1);},400);})(0);});}
 /* v004 조조: 4자리 설정이면 「부호 + 3자리」(n=3, 맞춤값 없이)로도 읽어 믿음도 높은 쪽을 씀. 공장 복도 컨트롤러에서 3자리 읽기가 훨씬 정확(12/08 실측) */
 function readBest(k){var cs=[cfg()];if((S.n||4)>=4)cs.push(Object.assign({},cfg(),{n:3,tune:null}));var res=[];return cs.reduce(function(p,cf){return p.then(function(){return readFramesC(k,cf).then(function(rs){res.push(FzSeg7.vote(rs));});});},Promise.resolve()).then(function(){/* 두 방식(4자리·3자리)이 같은 숫자를 읽으면 믿음도를 올려 인정(12/08 실측: 맞게 읽고도 믿음도 48%로 버려지던 문제) */if(res.length>1&&res[0].num!==null&&res[1].num!==null&&res[0].num===res[1].num){var a0=res[0].conf>=res[1].conf?res[0]:res[1];a0.conf=Math.max(a0.conf||0,60);a0.agree=true;return a0;}res.sort(function(a,b){return ((b.num!==null)-(a.num!==null))||((b.conf||0)-(a.conf||0));});return res[0];});}
-function readOnce(){return readBest(3).then(function(v){
+function readOnce0(){return readBest(3).then(function(v){
   if(v.num===null||v.conf<55){return FzSeg7.tesseract($('v'),cfg()).then(function(t){/* v004: 보조 읽기는 직전 값과 3℃ 안일 때만 믿음(설치 중 +13℃·60℃ 같은 오독 방지) */var tOk=t&&t.num!==null&&last!==null&&Math.abs(t.num-last)<=3;if(tOk&&(v.num===null||t.text===v.text))return t;if(v.conf>=55)return v;/* v010 조조 12/09 20:1x: 믿음도가 낮아도(30% 이상) 15분 안에 인정한 직전 값과 1.5℃ 안이면 인정(-18.0·-17.6을 낮은 믿음도로 버리던 문제). 「-」를 놓친 양수는 부호를 붙여 비교 */var c=v.num,fz=S.limit<=-5;if(c!==null&&fz&&c>=5&&last!==null&&last<=-5)c=-c;if(c!==null&&(v.conf||0)>=30&&last!==null&&Date.now()-lastT<15*60000&&Math.abs(c-last)<=1.5)return {text:(c<0&&!/^-/.test(v.text)?'-':'')+v.text,num:c,conf:v.conf,near:true};return {text:v.text,num:null,conf:v.conf};});}return v;});}
 /* v004 조조: 냉동고 온도는 1분에 크게 못 바뀜 — 직전 값과 많이 다르면(3℃ 또는 지난 시간 × 0.5℃ 넘게) 같은 값이 3번 연속 나와야 인정. 「7→1」 같은 오독으로 거짓 알림이 가는 것을 막음 */
 var lastT=(last!==null?(Fz.get('lastOk',null)||{}).t||0:0),pend=[];
@@ -137,6 +137,18 @@ function signWin(){var n=Date.now();return n-lastT<30*60000||(defAt>lastT&&n-las
 try{if(last===null&&S.dev)Fz.api({a:'list'}).then(function(r){var d=(r&&r.devs||[]).filter(function(x){return x.id===S.dev;})[0];if(last===null&&d&&typeof d.v==='number'&&d.vt&&Date.now()-d.vt<120*60000){last=d.v;lastT=d.vt;}}).catch(function(){});}catch(e){}
 /* v009 조조 12/09 19:3x: 18시 이후 「-」를 놓친 양수(17.3 등)가 3번 비슷하게 나와 직전 값으로 굳으면서, 진짜 -18℃를 「갑자기 바뀜」으로 1시간 넘게 버리던 문제 수정. ① 영하 냉동고(기준 -5℃ 이하)에서 직전 값이 영하(또는 없음)일 때 양수는 「-」 놓침으로 보고 받지 않음 ② 직전 값이 양수 오독이면 영하 값을 바로 인정 ③ 연속 확인은 최근 3개만 봄(옛 값이 쌓여 영영 인정 못 하던 문제) */
 /* v010 조조 12/09 20:1x: v009 뒤에도 저녁에 「-」를 놓친 17.x가 계속 나와 19:56~20:11 15분 「숫자 못 읽음」. 영하 냉동고에서 직전 값(30분 안)이 영하이고 부호만 바꾸면 3℃ 안이면 「-」를 붙여 인정. 30분 넘게 못 읽었으면 붙이지 않음(정전 등 진짜 영상 온도를 영하로 착각하지 않게) */
+/* v015 2026-12-12 조조 (이혜영 상무님 지시 「카메라 숫자 표시창을 기준을 보완해서 읽을 수 있도록」):
+   평소 설정으로 못 읽으면 넓게 찾아 읽기(FzSeg7.tune 정답 없이)를 2.5초 간격으로 두 번 한다.
+   두 번 다 「-」로 시작하고 -40~-5 사이, 소수 한 자리 형식이며 서로 0.5℃ 안이면 인정하고, 그때 찾은 설정을 저장해 다음부터 평소 읽기로 바로 읽게 한다.
+   부호가 빠진 양수·한 자리 값·형식이 틀린 값은 지금처럼 버린다(못 읽음). */
+function okNeg(s){var re=S.dp===0?/^-\d{1,2}$/:/^-\d{1,2}\.\d$/;if(!re.test(s||''))return false;var n=Number(s);return n>=-40&&n<=-5;}
+function scanOnce(){try{var F=grabFrame();return FzSeg7.tune(F,{roi:S.roi,n:S.n,dp:S.dp},'#');}catch(e){return {ok:false,got:''};}}
+function scanAccept(r){if(!S.roi||!(S.limit<=-5)||!FzSeg7.tune)return Promise.resolve(r);
+  var a=scanOnce();if(!okNeg(a.got))return Promise.resolve(r);
+  return new Promise(function(ok){setTimeout(ok,2500);}).then(function(){var b=scanOnce();
+    if(okNeg(b.got)&&Math.abs(Number(b.got)-Number(a.got))<=0.5){if(b.params){put('tune',b.params);}return {text:b.got,num:Number(b.got),conf:70,by:'scan',again:true};}
+    return r;});}
+function readOnce(){return readOnce0().then(function(r){if(r&&r.num!==null)return r;return scanAccept(r||{text:'',num:null,conf:0});});}
 function guard(r){if(r.num===null)return r;var fz=S.limit<=-5;if(fz&&r.num>=5&&last!==null&&last<=-5&&signWin()&&Math.abs(-r.num-last)<=3)r={text:'-'+r.text,num:-r.num,conf:r.conf,by:r.by,agree:r.agree,signFix:true};if(fz&&r.num>0&&(last===null||last<=-5))return {text:r.text+'?',num:null,conf:r.conf,minus:true};if(fz&&r.num<0&&last!==null&&last>0){pend=[];lastT=Date.now();return r;}var lim=Math.max(3,(Date.now()-lastT)/60000*0.5);if(last===null||Math.abs(r.num-last)<=lim){pend=[];lastT=Date.now();return r;}
   pend.push(r.num);if(pend.length>3)pend=pend.slice(-3);if(pend.length>=3&&Math.max.apply(null,pend)-Math.min.apply(null,pend)<=1){pend=[];lastT=Date.now();return r;}return {text:r.text+'?',num:null,conf:r.conf,jump:true};}
 function measure(){

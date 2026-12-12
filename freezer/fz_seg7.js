@@ -272,7 +272,7 @@
         });
       });
     });
-    if (!best) return { ok: false, got: anyBest ? anyBest.text : '' };
+    if (!best) return { ok: false, got: anyBest ? anyBest.text : '', params: anyBest ? anyBest.params : null, score: anyBest ? anyBest.score : 0 }; /* v015: 정답 없이 부르면 가장 그럴듯한 판독과 그 설정을 돌려줌(자동 보정용) */
     return { ok: true, tune: best.params, conf: Math.round(Math.max(0, best.score) * 100) };
   }
 
