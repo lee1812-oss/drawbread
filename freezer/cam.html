@@ -147,7 +147,7 @@ function okNeg(s){var re=S.dp===0?/^-\d{1,2}$/:/^-\d{1,2}\.\d$/;if(!re.test(s||'
    (12/13 05:11 실제 -18.2를 -8.6으로 4번 인정한 일). 직전값이 없으면 기준+6℃ 이하만 인정. 넓게 읽기로만 읽히면 낡은 맞춤 설정(tune)을 지운다. */
 var scanAt=0;
 function scanOnce(){try{var F=grabFrame(),best=null;[S.n||4,3].forEach(function(n){var r;try{r=FzSeg7.read(F,{roi:S.roi,n:n,dp:S.dp,ch:'auto',rots:[-5,-2.5,0,2.5,5]});}catch(e){r=null;}if(r&&okNeg(r.text)&&(!best||(r.conf||0)>(best.conf||0)))best=r;});return best;}catch(e){return null;}}
-function plausible(v){var o=null;try{o=Fz.get('lastOk',null);}catch(e){}if(o&&typeof o.v==='number'&&Date.now()-o.t<12*3600000)return Math.abs(v-o.v)<=4;return v<=S.limit+6;}
+function plausible(v){var o=null;try{o=Fz.get('lastOk',null);}catch(e){}if(o&&typeof o.v==='number'&&o.v<=S.limit+6&&Date.now()-o.t<60*60000)return Math.abs(v-o.v)<=4;return v<=S.limit+6;} /* v017: 직전값은 60분 안·기준+6℃ 이하일 때만 대조(오독 -8.6이 직전값으로 남아 정상값을 막지 않게) */
 function scanAccept(r){if(!S.roi||!(S.limit<=-5)||Date.now()-scanAt<5*60000)return Promise.resolve(r);scanAt=Date.now();
   return new Promise(function(ok){setTimeout(ok,50);}).then(function(){var a=scanOnce();if(!a||!plausible(Number(a.text)))return r;
     return new Promise(function(ok){setTimeout(ok,2500);}).then(function(){var b=scanOnce();
