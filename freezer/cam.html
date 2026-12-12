@@ -142,12 +142,17 @@ try{if(last===null&&S.dev)Fz.api({a:'list'}).then(function(r){var d=(r&&r.devs||
    두 번 다 「-」로 시작하고 -40~-5 사이, 소수 한 자리 형식이며 서로 0.5℃ 안이면 인정하고, 그때 찾은 설정을 저장해 다음부터 평소 읽기로 바로 읽게 한다.
    부호가 빠진 양수·한 자리 값·형식이 틀린 값은 지금처럼 버린다(못 읽음). */
 function okNeg(s){var re=S.dp===0?/^-\d{1,2}$/:/^-\d{1,2}\.\d$/;if(!re.test(s||''))return false;var n=Number(s);return n>=-40&&n<=-5;}
-function scanOnce(){try{var F=grabFrame();return FzSeg7.tune(F,{roi:S.roi,n:S.n,dp:S.dp},'#');}catch(e){return {ok:false,got:''};}}
-function scanAccept(r){if(!S.roi||!(S.limit<=-5)||!FzSeg7.tune)return Promise.resolve(r);
-  var a=scanOnce();if(!okNeg(a.got))return Promise.resolve(r);
-  return new Promise(function(ok){setTimeout(ok,2500);}).then(function(){var b=scanOnce();
-    if(okNeg(b.got)&&Math.abs(Number(b.got)-Number(a.got))<=0.5){if(b.params){put('tune',b.params);}return {text:b.got,num:Number(b.got),conf:70,by:'scan',again:true};}
-    return r;});}
+/* v016 2026-12-13 조조: v015의 넓게 찾기(FzSeg7.tune)가 너무 무거워 칸이 어긋나면 화면이 멈춤(12/13 05~07시 「응답 없는 페이지」).
+   가벼운 넓게 읽기(기울기 5가지 · 4칸/3칸)로 바꾸고 5분에 한 번만 한다. 또 직전 정상값(12시간 안)과 4℃ 넘게 다르면 버린다
+   (12/13 05:11 실제 -18.2를 -8.6으로 4번 인정한 일). 직전값이 없으면 기준+6℃ 이하만 인정. 넓게 읽기로만 읽히면 낡은 맞춤 설정(tune)을 지운다. */
+var scanAt=0;
+function scanOnce(){try{var F=grabFrame(),best=null;[S.n||4,3].forEach(function(n){var r;try{r=FzSeg7.read(F,{roi:S.roi,n:n,dp:S.dp,ch:'auto',rots:[-5,-2.5,0,2.5,5]});}catch(e){r=null;}if(r&&okNeg(r.text)&&(!best||(r.conf||0)>(best.conf||0)))best=r;});return best;}catch(e){return null;}}
+function plausible(v){var o=null;try{o=Fz.get('lastOk',null);}catch(e){}if(o&&typeof o.v==='number'&&Date.now()-o.t<12*3600000)return Math.abs(v-o.v)<=4;return v<=S.limit+6;}
+function scanAccept(r){if(!S.roi||!(S.limit<=-5)||Date.now()-scanAt<5*60000)return Promise.resolve(r);scanAt=Date.now();
+  return new Promise(function(ok){setTimeout(ok,50);}).then(function(){var a=scanOnce();if(!a||!plausible(Number(a.text)))return r;
+    return new Promise(function(ok){setTimeout(ok,2500);}).then(function(){var b=scanOnce();
+      if(b&&plausible(Number(b.text))&&Math.abs(Number(b.text)-Number(a.text))<=0.5){if(S.tune)put('tune',null);return {text:b.text,num:Number(b.text),conf:Math.max(60,b.conf||0),by:'scan',again:true};}
+      return r;});});}
 function readOnce(){return readOnce0().then(function(r){if(r&&r.num!==null)return r;return scanAccept(r||{text:'',num:null,conf:0});});}
 function guard(r){if(r.num===null)return r;var fz=S.limit<=-5;if(fz&&r.num>=5&&last!==null&&last<=-5&&signWin()&&Math.abs(-r.num-last)<=3)r={text:'-'+r.text,num:-r.num,conf:r.conf,by:r.by,agree:r.agree,signFix:true};if(fz&&r.num>0&&(last===null||last<=-5))return {text:r.text+'?',num:null,conf:r.conf,minus:true};if(fz&&r.num<0&&last!==null&&last>0){pend=[];lastT=Date.now();return r;}var lim=Math.max(3,(Date.now()-lastT)/60000*0.5);if(last===null||Math.abs(r.num-last)<=lim){pend=[];lastT=Date.now();return r;}
   pend.push(r.num);if(pend.length>3)pend=pend.slice(-3);if(pend.length>=3&&Math.max.apply(null,pend)-Math.min.apply(null,pend)<=1){pend=[];lastT=Date.now();return r;}return {text:r.text+'?',num:null,conf:r.conf,jump:true};}
