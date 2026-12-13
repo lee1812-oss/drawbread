@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v185"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-13 20:25 v185 냉동고 「실시간」을 따로 작은 창으로(지킴이 창이 같이 닫히지 않게)">
+<meta name="dash-ver" content="v186"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-13 21:05 v186 냉동고 주황(일시 상승)·빨강(확인 필요) 우리 기준 적용">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -3455,6 +3455,14 @@ body.myb-on.myb-on.myb-on #frzCol:not(.myb-fill){display:none!important}
 .frz-c .fz-tm{display:inline-flex;align-items:center;gap:.28em;padding:.08em .5em .08em .38em;border-radius:999px;background:#0D1C42;color:#fff!important;font-weight:800;vertical-align:middle;margin-right:.15em}
 .frz-c .fz-ck{width:1.05em;height:1.05em;flex:none}
 .frz-c.ok .fz-tm{background:#0D1C42}
+/* v186 주황 = 일시 상승(기준보다 따뜻하지만 우리 기준 안) */
+.frz-c.tmp{background:#FB923C;border-color:#EA580C;border-top-color:#C2410C;box-shadow:0 0 0 2px #EA580C}
+.frz-c.tmp .bd{background:#7C2D12;color:#fff}
+.frz-c.tmp .fz-tm{background:#7C2D12;color:#fff}
+.frz-c.tmp .nm,.frz-c.tmp .tp,.frz-c.tmp .tp small{color:#1c1917}
+.frz-c.tmp .dl em,.frz-c.tmp .fz-xa,.frz-c.tmp .fz-yl{color:#292524}
+.frz-c.tmp .sl span{background:rgba(255,255,255,.5)}
+.frz-c.tmp .fz-hic{color:#7C2D12}
 .frz-c.hi .fz-tm{background:#fff;color:#b91c1c!important}
 .frz-c.warn .fz-tm,.frz-c.def .fz-tm{background:#64748b}
 /* v177 2026-12-09: 이름 옆 「기준」 단추와 기준 창 */
@@ -3632,7 +3640,11 @@ html.viewonly body::after{content:'보기 전용';position:fixed;right:10px;bott
   var DEVS=[], LAST=0, ERR='', SPARK={}, SPARKAT={}, BUSY=false, STDI=-1, STDA=null;
 
   function devOf(i,c){c=c||cfg();var id=c.map[i];var d=null;if(id)d=DEVS.filter(function(x){return x.id===id;})[0]||null;if(!d){var nm=c.names[i];d=DEVS.filter(function(x){return x.name===nm;})[0]||null;}return d;}
-  function stOf(d){if(!d)return['none','연결 전'];var s=d.st||'';if(s==='끊김')return['warn','신호 끊김'];if(s==='제상')return['def','제상 중'+(d.defMin?' '+d.defMin+'분':'')];if(s==='못읽음'&&d.v!=null&&d.vt&&d.seen&&d.seen-d.vt<5*60000)return d.v>d.limit?['hi','기준 넘음']:['ok','정상'];/* v164 2026-12-09: 한두 번 못 읽은 것은 5분까지 마지막 값으로 표시 */if(s==='못읽음'||d.v==null)return['warn','숫자 못 읽음'];if(s==='높음')return['hi',d.overMin>=d.minutes?'기준 초과 '+d.overMin+'분':'기준 넘음 '+d.overMin+'분'];return['ok','정상'];}
+  function stOf(d){if(!d)return['none','연결 전'];var s=d.st||'';if(s==='끊김')return['warn','신호 끊김'];if(s==='제상')return['def','제상 중'+(d.defMin?' '+d.defMin+'분':'')];if(s==='못읽음'&&d.v!=null&&d.vt&&d.seen&&d.seen-d.vt<5*60000)return d.v>d.limit?overSt(d):['ok','정상'];/* v164 2026-12-09: 한두 번 못 읽은 것은 5분까지 마지막 값으로 표시 */if(s==='못읽음'||d.v==null)return['warn','숫자 못 읽음'];if(s==='높음')return overSt(d);return['ok','정상'];}
+  /* v186 2026-12-13 이혜영 상무님 요청 「일시적인 이탈은 주황, 진짜 확인할 때만 빨강」 — 12/10 정한 우리 기준(냉동고 보고와 같음) 적용:
+     주황(일시 상승) = 기준보다 따뜻하지만 60분 안이고 기준+6℃ 이하(제상·문 열림·냉동기 운전 주기). 냉동고 2(-18℃)는 -12℃까지, 냉동고 1(-30℃)은 -24℃까지.
+     빨강(확인 필요) = 60분 넘게 계속되거나 기준+6℃보다 따뜻함. 12/8~12/13 냉동고 2 기록: 따뜻한 구간 381번 중 82%가 10분 안, 98%가 60분 안에 돌아옴. */
+  function overSt(d){var m=d.overMin||0;if(d.v!=null&&d.v>d.limit+6)return['hi','확인 필요 · '+(d.limit+6)+'℃ 넘음'];if(m>60)return['hi','확인 필요 · '+m+'분째'];return['tmp','일시 상승 '+m+'분'];}
   function prevTrack(d){if(!d||d.v==null)return null;var P=J(localStorage.getItem(PREV),{});var o=P[d.id];if(!o){P[d.id]={v:d.v,t:d.vt,pv:null,pt:null};}else if(o.v!==d.v){P[d.id]={v:d.v,t:d.vt,pv:o.v,pt:o.t};}try{localStorage.setItem(PREV,JSON.stringify(P));}catch(e){}var q=P[d.id];return q.pv==null?null:{dv:Math.round((q.v-q.pv)*10)/10,pt:q.pt};}
 
   /* v167 2026-12-09 사용자 요청: 그래프를 입체·전문적으로 — 부드러운 곡선(값은 그대로 지나감, 넘치지 않는 단조 곡선), 그림자·광택, 기준 넘는 부분 선 빨강 */
