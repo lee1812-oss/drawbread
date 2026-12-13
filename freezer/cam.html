@@ -116,9 +116,12 @@ $('tryGo').onclick=function(){if(!S.roi||S.roi.w<20){alert('먼저 숫자 둘레
   try{$('tryBin').src=FzSeg7.binCanvas($('v'),cfg()).toDataURL();}catch(e){}});};
 function showConf(el,c){el.textContent='믿음도 '+c+'%';el.style.background=c>=75?'#e8f5ec':c>=55?'#fff4e5':'#fdecec';el.style.color=c>=75?'#1a7f37':c>=55?'#b45309':'#c62828';}
 $('tuneGo').onclick=function(){var t=$('truth').value.trim();if(!/^-?\d+(\.\d)?$/.test(t)){$('tuneMsg').textContent='숫자로 적어 주세요 (예: -18.5)';return;}
-  $('tuneMsg').textContent='맞추는 중… (몇 초)';setTimeout(function(){var r=FzSeg7.tune($('v'),{roi:S.roi,n:S.n,dp:S.dp},t);
-    if(r.ok){put('tune',r.tune);$('tuneMsg').innerHTML='<b style="color:#1a7f37">맞췄어요!</b> 이제 「'+t+'」로 읽혀요.';$('tryVal').textContent=t;showConf($('tryConf'),r.conf);}
-    else $('tuneMsg').innerHTML='<b style="color:#c62828">맞추지 못했어요</b> (읽힌 값 「'+(r.got||'-')+'」). 네모를 숫자에 딱 맞게 다시 그리거나 칸 수를 확인해 주세요.';},30);};
+  $('tuneMsg').textContent='맞추는 중… (몇 초)';/* v026 2026-12-13 조조: 온도가 몇 초 사이 0.1~0.5℃ 바뀌어(압축기 도는 중) 적은 값과 화면 값이 달라 맞추기가 실패하던 것 → 적은 값 ±0.5℃ 안에서 차례로 맞춰 봄 */
+  var b0=Number(t),dp1=/\./.test(t),cands=[t];[0.1,0.2,0.3,0.4,0.5].forEach(function(d){[b0-d,b0+d].forEach(function(x){cands.push(dp1?x.toFixed(1):String(Math.round(x)));});});cands=cands.filter(function(x,i,a){return a.indexOf(x)===i;});var first=null;
+  (function step1(i){if(i>=cands.length){var r=first||{};$('tuneMsg').innerHTML='<b style="color:#c62828">맞추지 못했어요</b> (읽힌 값 「'+(r.got||'-')+'」). 네모를 숫자에 딱 맞게 다시 그리거나 칸 수를 확인해 주세요.';return;}
+    setTimeout(function(){var tt=cands[i],r=FzSeg7.tune($('v'),{roi:S.roi,n:S.n,dp:S.dp},tt);if(!first)first=r;
+      if(r.ok){put('tune',r.tune);$('tuneMsg').innerHTML='<b style="color:#1a7f37">맞췄어요!</b> 이제 「'+tt+'」로 읽혀요.'+(tt!==t?' (적은 값 '+t+'에서 그새 바뀜)':'');$('tryVal').textContent=tt;showConf($('tryConf'),r.conf);return;}
+      step1(i+1);},30);})(0);};
 $('startGo').onclick=function(){runStart();};
 // 3. 지키기
 function readFrames(k){var out=[];return new Promise(function(ok){(function one(i){if(i>=k){ok(out);return;}try{out.push(FzSeg7.read($('v'),cfg()));}catch(e){out.push(null);}setTimeout(function(){one(i+1);},400);})(0);});}
@@ -162,7 +165,7 @@ function followCore(getData,W,H,r){r={x:Math.round(r.x),y:Math.round(r.y),w:Math
   var I=new Float64Array((cw+1)*(ch+1));for(var y=0;y<ch;y++){var row=0;for(var x=0;x<cw;x++){var i=(y*cw+x)*4,R=d[i],G=d[i+1],B=d[i+2];row+=(R>110&&R-Math.max(G,B)>40)?1:0;I[(y+1)*(cw+1)+x+1]=I[y*(cw+1)+x+1]+row;}}
   function cnt(x,y){if(x<0||y<0||x+r.w>cw||y+r.h>ch)return 0;return I[(y+r.h)*(cw+1)+x+r.w]-I[y*(cw+1)+x+r.w]-I[(y+r.h)*(cw+1)+x]+I[y*(cw+1)+x];}
   var cx=r.x-x0,cy=r.y-y0,cur=cnt(cx,cy),best=null,bs=-1,st=Math.max(1,Math.round(r.h/20));
-  for(var yy=0;yy+r.h<=ch;yy+=st)for(var xx=Math.max(0,cx-Math.round(r.w*0.7));xx+r.w<=cw;xx+=st){var n=cnt(xx,yy),s=n*(1-0.35*(Math.abs(xx-cx)/r.w+Math.abs(yy-cy)/r.h));if(s>bs){bs=s;best={x:xx,y:yy,n:n};}}
+  for(var yy=0;yy+r.h<=ch;yy+=st)for(var xx=Math.max(0,cx-Math.round(r.w*0.7));xx+r.w<=cw&&xx<=cx+Math.round(r.w*0.4);xx+=st){var n=cnt(xx,yy),s=n*(1-0.35*(Math.abs(xx-cx)/r.w+Math.abs(yy-cy)/r.h));if(s>bs){bs=s;best={x:xx,y:yy,n:n};}}
   if(!best)return null;
   /* 설정온도로 건너가지 않게: 왼쪽 0.9~1.6칸 거리에 같은 높이의 빨간 숫자 묶음이 있으면 그것(현재온도)을 고른다 */
   var lb=null;for(var dx=Math.round(r.w*0.9);dx<=Math.round(r.w*1.6);dx+=st)for(var dy=-Math.round(r.h*0.3);dy<=Math.round(r.h*0.3);dy+=st){var n2=cnt(best.x-dx,best.y+dy);if(!lb||n2>lb.n)lb={x:best.x-dx,y:best.y+dy,n:n2};}
