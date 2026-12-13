@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v184"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-13 19:58 v184 냉동고 카드 이름 잘림 고침(실시간 단추 추가 후)">
+<meta name="dash-ver" content="v185"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-13 20:25 v185 냉동고 「실시간」을 따로 작은 창으로(지킴이 창이 같이 닫히지 않게)">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -3698,7 +3698,7 @@ html.viewonly body::after{content:'보기 전용';position:fixed;right:10px;bott
     var P=document.getElementById('frzStd');if(!P){P=document.createElement('div');P.id='frzStd';document.body.append(P);P.addEventListener('click',function(e){if(e.target===P||e.target.closest('[data-frzstd]')){stdClose();paint();}});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&P.classList.contains('show')){stdClose();paint();}});}
     P.innerHTML=stdPop(i,nm,d,mg);P.classList.add('show');}
   /* v183 2026-12-13 조조: 사용자 요청 「냉동고 2번 기준 옆에 버튼, 누르면 실시간 카메라」 — 「실시간」 단추 → 냉동고 지킴이 실시간 보기(freezer/live.html)를 그 냉동고 크게 보기로 엶. 열쇠는 이 PC 저장값/대시보드 자료값을 같은 곳에 넣어 다시 묻지 않음 */
-  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-frzlive]');if(!b)return;e.preventDefault();e.stopPropagation();try{var o=fz(),k=key();if(!o.key&&k){o.key=k;localStorage.setItem(FZLS,JSON.stringify(o));}}catch(x){}window.open('freezer/live.html?v=029#dev='+encodeURIComponent(b.getAttribute('data-frzlive')),'_blank');},true);
+  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-frzlive]');if(!b)return;e.preventDefault();e.stopPropagation();try{var o=fz(),k=key();if(!o.key&&k){o.key=k;localStorage.setItem(FZLS,JSON.stringify(o));}}catch(x){}/* v185: 따로 작은 창으로 엶 — 지킴이 화면(cam.html)이 있는 크롬 창에 탭으로 붙으면, 실시간 창을 닫을 때 지킴이까지 같이 닫혀 기록이 멈춤(12/13 20:08 공장 복도) */var w=window.open('freezer/live.html?v=031#dev='+encodeURIComponent(b.getAttribute('data-frzlive')),'fzlive','popup=yes,width=1000,height=860,left=80,top=40');try{w&&w.focus();}catch(x){}},true);
   function stdPop(i,nm,d,mg){var row=function(k,v){return '<div class="fz-pr"><span>'+k+'</span><b>'+v+'</b></div>';};
     return '<div class="fz-pop" role="dialog" aria-label="'+esc(nm)+' 기준"><div class="fz-ph"><b>'+esc(nm)+' 기준</b><button type="button" class="fz-px" data-frzstd="'+i+'">닫기</button></div>'
       +row('이탈 기준',d.limit!=null?d.limit+'℃보다 높으면 이탈':'-')
