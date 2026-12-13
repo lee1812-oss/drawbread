@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0D1C42">
+<title>냉동고 온도 · 빵을그리다</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="app-192.png"><link rel="apple-touch-icon" href="app-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--navy:#0D1C42;--navy2:#22396F;--line:#d9dde5;--ink:#111827;--sub:#374151;--bg:#f2f3f6;--yel:#FFE14D;--red:#C62828}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,'Malgun Gothic',system-ui,sans-serif;font-size:18px;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.hrow{display:flex;align-items:center;gap:10px}
+header h1{font-size:23px;margin:0;font-weight:800;white-space:nowrap}
+#ver{font-size:14px;font-weight:700;color:var(--navy);background:#FCF1D0;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.sp{flex:1}
+#upd{font-size:15px;color:#dbe3f5;margin-top:4px}
+.rbtn{min-height:48px;padding:0 14px;border-radius:12px;border:2px solid #fff;background:transparent;color:#fff;font:800 17px Pretendard,sans-serif;cursor:pointer;white-space:nowrap}
+main{padding:14px 14px 40px;max-width:1100px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{background:#fff;border:3px solid var(--line);border-radius:18px;overflow:hidden}
+.card.ok{background:var(--yel);border-color:#e0b400}
+.card.hi{background:var(--red);border-color:#8e1414;color:#fff}
+.card.hi .meta,.card.hi .lim{color:#fff}
+.hd{display:flex;align-items:center;gap:10px;padding:14px 16px 4px}
+.nm{font-size:26px;font-weight:900;white-space:nowrap;flex:none}
+.badge{margin-left:auto;font-size:17px;font-weight:800;padding:6px 12px;border-radius:999px;white-space:nowrap;background:#eef0f3;color:#374151;border:2px solid #cfd4dc}
+.ok .badge{background:#fff;color:#14532d;border-color:#14532d}
+.hi .badge{background:#fff;color:var(--red);border-color:#fff}
+.warn .badge{background:#fff3e0;color:#9a3412;border-color:#f0b37a}
+.off .badge{background:#eef0f3;color:#374151}
+.val{padding:0 16px;font-size:68px;font-weight:900;letter-spacing:-2px;line-height:1.05;white-space:nowrap}
+.val small{font-size:30px;letter-spacing:0;margin-left:2px}
+.warn .val,.off .val{color:#6b7280}
+.meta{padding:4px 16px 0;font-size:17px;color:var(--sub);font-weight:600;line-height:1.5}
+.lim{padding:0 16px 8px;font-size:17px;color:var(--sub);font-weight:700}
+.chart{display:block;width:100%;height:92px;padding:0 6px}
+.act{padding:10px 14px 14px}
+.live{width:100%;min-height:58px;border-radius:14px;border:none;background:var(--navy);color:#fff;font:800 20px Pretendard,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
+.hi .live{background:#fff;color:var(--red)}
+.live svg{width:24px;height:24px}
+.empty{opacity:.85}
+.empty .val{color:#9ca3af}
+.empty .act .live{background:#cfd4dc;color:#4b5563;cursor:default}
+.note{margin:16px 2px 0;font-size:16px;color:var(--sub);line-height:1.6}
+#keyBox{display:none;background:#fff;border:2px solid var(--line);border-radius:18px;padding:20px;max-width:560px;margin:10px auto}
+#keyBox b{font-size:21px}
+#keyBox p{font-size:17px;color:var(--sub);line-height:1.6;margin:8px 0}
+#keyBox input{width:100%;min-height:58px;font-size:21px;padding:0 14px;border:2px solid #9aa3b2;border-radius:12px;margin:8px 0 12px}
+#keyBox button{width:100%;min-height:58px;border-radius:12px;border:none;background:var(--navy);color:#fff;font:800 20px Pretendard,sans-serif}
+#keyMsg{display:block;margin-top:10px;font-weight:700;color:var(--red);min-height:22px}
+@media (max-width:420px){.val{font-size:60px}.nm{font-size:24px}header h1{font-size:21px}}
+</style>
+</head><body>
+<header><div class="hrow"><h1>냉동고 온도</h1><span id="ver"></span><span class="sp"></span><button class="rbtn" id="rf">새로고침</button></div><div id="upd">불러오는 중…</div></header>
+<main>
+<div id="keyBox"><b>회사 열쇠를 한 번만 넣어 주세요</b><p>열쇠는 이혜영 상무님께 받아 주세요.<br>이 휴대폰에 저장되어 다음부터는 묻지 않아요.</p><input id="key" type="password" autocomplete="off" placeholder="회사 열쇠"><button id="keyGo">확인</button><span id="keyMsg"></span></div>
+<div class="grid" id="grid"></div>
+<p class="note" id="note" style="display:none">1. 노란색 = 정상, 빨간색 = 기준 이탈, 흰색 = 숫자 못 읽음·신호 끊김이에요.<br>2. 「실시간 카메라」를 누르면 냉동고 온도판을 지금 그대로 볼 수 있어요.<br>3. 1분마다 저절로 새로 고쳐요.</p>
+</main>
+<script src="fz_common.js"></script>
+<script src="fz_install.js" data-app="냉동고 온도"></script>
+<script>
+/* 빵을그리다 냉동고 온도 (전 직원용 휴대폰 앱) v001 — 2026-12-13 조조
+   이혜영 상무님 요청: 「업무 대시보드 냉동고 칸만 휴대폰 앱으로, 냉동고 1·2·A·B·C, 전 직원이 설치해 집·외부에서 실시간 온도 확인, 실시간 누르면 웹카메라까지 연결」
+   · 보기 전용: 기준·숫자 칸을 바꾸는 단추 없음. 실시간 카메라도 보기 전용(live.html?ro=1)
+   · 색: 정상 노랑, 기준 넘음 빨강, 숫자 못 읽음·끊김 흰색(업무 대시보드와 같음). 기준은 서버 값(냉동고 1 -30℃, 냉동고 2 -18℃) */
+(function(){
+'use strict';
+var APP_VER='v001',BUILT='2026-12-13 20:40';
+var $=function(i){return document.getElementById(i)};
+$('ver').textContent=APP_VER+' · '+BUILT.slice(5).replace('-','.');
+var SLOTS=['냉동고 1','냉동고 2','냉동고 A','냉동고 B','냉동고 C'];
+var ALIAS={corridor:'냉동고 2'},ALIAS_ID={fz3zhf44uj:'냉동고 1',fz32dy8w82:'냉동고 2'};
+var HIDE={fzfjjxekzv:1};/* 12/9부터 안 쓰는 옛 기기 */
+var SER={},serAt={},devs=[],now0=Date.now(),timer=null;
+function label(d){return ALIAS_ID[d.id]||ALIAS[d.name]||d.name;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function hm(t){var d=new Date(t),h=d.getHours(),m=('0'+d.getMinutes()).slice(-2);return (h<12?'오전 ':'오후 ')+((h%12)||12)+':'+m;}
+function f1(v){return (Math.round(v*10)/10).toFixed(1);}
+/* 상태: 업무 대시보드와 같은 규칙 */
+function state(d){
+  var s=d.st||'';
+  if(!d.seen||now0-d.seen>10*60000||s==='끊김')return ['off','신호 끊김'];
+  if(s==='제상')return ['warn','제상 중'];
+  if(s==='못읽음'&&d.v!=null&&d.vt&&d.seen-d.vt<5*60000)return d.v>d.limit?['hi','기준 넘음']:['ok','정상'];
+  if(s==='못읽음'||d.v==null)return ['warn','숫자 못 읽음'];
+  if(s==='높음')return ['hi','기준 넘음'];
+  return d.v>d.limit?['hi','기준 넘음']:['ok','정상'];
+}
+var CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg>';
+function chart(d){
+  var p=(SER[d.id]||[]).filter(function(x){return x[1]!=null&&x[1]<0&&x[1]>-40;});
+  if(p.length<2)return '';
+  var W=600,H=92,L=8,R=8,T=8,B=8,t1=now0,t0=t1-6*3600000,lo=d.limit,hi=d.limit;
+  p.forEach(function(x){lo=Math.min(lo,x[1]);hi=Math.max(hi,x[1]);});lo=Math.floor(lo-1);hi=Math.ceil(hi+1);
+  var X=function(t){return L+(W-L-R)*(t-t0)/(t1-t0)},Y=function(v){return T+(H-T-B)*(hi-v)/(hi-lo)};
+  var ln=p.map(function(x,i){return (i?'L':'M')+X(x[0]).toFixed(1)+' '+Y(x[1]).toFixed(1);}).join(' ');
+  var st=state(d)[0],col=st==='hi'?'#fff':'#0D1C42',lim=st==='hi'?'#fff':'#C62828';
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-label="최근 6시간 온도"><line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(d.limit).toFixed(1)+'" y2="'+Y(d.limit).toFixed(1)+'" stroke="'+lim+'" stroke-width="2" stroke-dasharray="8 6" vector-effect="non-scaling-stroke"/><path d="'+ln+'" fill="none" stroke="'+col+'" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+}
+function draw(){
+  var bySlot={};devs.forEach(function(d){if(!HIDE[d.id])bySlot[label(d)]=d;});
+  var h='';
+  SLOTS.forEach(function(n){
+    var d=bySlot[n];
+    if(!d){h+='<div class="card empty off"><div class="hd"><span class="nm">'+esc(n)+'</span><span class="badge">연결 전</span></div><div class="val">--<small>℃</small></div><div class="meta">아직 카메라가 연결되지 않았어요</div><div class="lim">&nbsp;</div><div class="act"><span class="live">'+CAM+'카메라 준비 중</span></div></div>';return;}
+    var s=state(d),showV=d.v!=null&&(s[0]==='ok'||s[0]==='hi'),meta;
+    if(s[0]==='off')meta=d.seen?hm(d.seen)+'부터 신호가 없어요':'신호 없음';
+    else if(s[1]==='숫자 못 읽음')meta=d.vt?'마지막 '+hm(d.vt)+' '+f1(d.v)+'℃ · 지금 숫자를 못 읽어요':'지금 숫자를 못 읽어요';
+    else if(s[1]==='제상 중')meta='성에 녹이는 중이에요(고장 아님)';
+    else meta=hm(d.vt)+' 측정';
+    h+='<div class="card '+s[0]+'"><div class="hd"><span class="nm">'+esc(n)+'</span><span class="badge">'+s[1]+'</span></div>'+
+      '<div class="val">'+(showV?f1(d.v):'--')+'<small>℃</small></div><div class="meta">'+meta+'</div><div class="lim">기준 '+d.limit+'℃ 이하 · 최근 6시간</div>'+chart(d)+
+      '<div class="act"><a class="live" href="live.html?ro=1#dev='+encodeURIComponent(d.id)+'">'+CAM+'실시간 카메라</a></div></div>';
+  });
+  $('grid').innerHTML=h;$('note').style.display='';
+}
+function series(){
+  devs.forEach(function(d){
+    if(HIDE[d.id]||(serAt[d.id]&&Date.now()-serAt[d.id]<5*60000))return;serAt[d.id]=Date.now();
+    Fz.api({a:'series',dev:d.id,hours:6}).then(function(r){if(r&&r.ok){SER[d.id]=r.pts||[];draw();}}).catch(function(){});
+  });
+}
+function load(){
+  $('upd').textContent='불러오는 중…';
+  Fz.api({a:'list'}).then(function(r){
+    if(!r||!r.ok){if(r&&r.err==='key'){needKey();return;}$('upd').textContent='서버 응답이 없어요. 잠시 뒤 다시 볼게요';return;}
+    now0=r.now||Date.now();devs=r.devs||[];draw();series();$('upd').textContent=hm(Date.now())+' 새로 받음 · 1분마다 저절로';
+  }).catch(function(){$('upd').textContent='인터넷 연결을 확인해 주세요 · 1분 뒤 다시 볼게요';});
+}
+function needKey(){$('keyBox').style.display='block';$('grid').innerHTML='';$('note').style.display='none';$('upd').textContent='처음 한 번 열쇠가 필요해요';}
+$('keyGo').onclick=function(){var k=$('key').value.trim();if(!k)return;$('keyMsg').textContent='확인 중…';Fz.api({a:'list',key:k}).then(function(r){if(r&&r.ok){Fz.set('key',k);$('keyBox').style.display='none';$('keyMsg').textContent='';load();}else $('keyMsg').textContent='열쇠가 맞지 않아요. 다시 확인해 주세요';}).catch(function(){$('keyMsg').textContent='인터넷 연결을 확인해 주세요';});};
+$('rf').onclick=function(){serAt={};load();};
+document.addEventListener('visibilitychange',function(){if(!document.hidden){serAt={};load();}});
+if(!Fz.get('key','')&&!Fz.demo)needKey();else load();
+timer=setInterval(function(){if(!document.hidden)load();},60000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body></html>

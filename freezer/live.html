@@ -54,14 +54,17 @@ body.bigmode #big{display:block}
 #bMsg{margin-top:10px;font-size:17px;font-weight:700;color:var(--brown);min-height:24px}
 #keyBox{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;max-width:560px}
 #keyBox input{width:100%;min-height:56px;font-size:20px;padding:0 14px;border:2px solid var(--line);border-radius:12px;margin:10px 0}
+/* v030 보기 전용(?ro=1, 직원용 「냉동고 온도」 앱에서 열 때): 숫자 칸을 옮기거나 저장하는 단추 없음 */
+body.ro .row,body.ro .edit,body.ro #bMsg{display:none!important}
+body.ro #bPic .box{pointer-events:none}body.ro #bPic .box .hd{display:none!important}
 @media (max-width:560px){header h1{font-size:20px}.val{font-size:46px}#big .val{font-size:56px}.grid{grid-template-columns:1fr}}
 </style>
 </head><body>
-<header><h1>냉동고 실시간 보기</h1><span id="ver"></span><span class="sp"></span><a class="btn" href="./">온도 기록 보기</a></header>
+<header><h1>냉동고 실시간 보기</h1><span id="ver"></span><span class="sp"></span><a class="btn" id="hdBtn" href="./">온도 기록 보기</a></header>
 <main>
 <div id="keyBox"><b>회사 열쇠를 한 번만 넣어 주세요</b><p class="help">이 기기에 저장되어 다음부터는 묻지 않아요.</p><input id="key" type="password" autocomplete="off" placeholder="회사 열쇠"><button class="btn main" id="keyGo">확인</button> <span id="keyMsg" class="help"></span></div>
 <section id="gridWrap">
-<p class="help">카메라마다 지금 화면이 바로 나와요. 노란 네모 안에 「현재온도」 숫자가 들어가야 온도를 읽어요. 카드를 누르면 크게 보고 네모를 옮길 수 있어요.</p>
+<p class="help edit">카메라마다 지금 화면이 바로 나와요. 노란 네모 안에 「현재온도」 숫자가 들어가야 온도를 읽어요. 카드를 누르면 크게 보고 네모를 옮길 수 있어요.</p>
 <div class="grid" id="grid"></div>
 </section>
 <section id="big">
@@ -71,7 +74,7 @@ body.bigmode #big{display:block}
 <div id="bPic"><img id="bImg" alt=""><div class="box" id="bBox"><div class="hd" id="bHd"></div></div><div class="msg" id="bNote">연결하는 중…</div></div>
 <div class="row"><button class="btn main" id="bSave" disabled>이 칸으로 저장</button><button class="btn" id="bAuto">숫자 칸 자동 맞추기</button></div>
 <div id="bMsg"></div>
-<p class="help">노란 네모를 손가락으로 끌어 옮기고, 오른쪽 아래 동그라미로 크기를 맞춘 뒤 「이 칸으로 저장」을 누르세요. 마이너스 부호부터 끝 숫자까지 「현재온도」만 넣어요.</p>
+<p class="help edit">노란 네모를 손가락으로 끌어 옮기고, 오른쪽 아래 동그라미로 크기를 맞춘 뒤 「이 칸으로 저장」을 누르세요. 마이너스 부호부터 끝 숫자까지 「현재온도」만 넣어요.</p>
 </section>
 </main>
 <script src="fz_common.js"></script>
@@ -82,11 +85,12 @@ body.bigmode #big{display:block}
    연결 이름 = drawbread-fzcam-<기기 번호>(서버 목록은 회사 열쇠가 있어야 보임). 여러 대 동시에 보기 + 한 대 크게 보고 숫자 칸 옮기기·자동 맞추기 */
 (function(){
 'use strict';
-var BUILT='2026-12-13 19:55';
+var BUILT='2026-12-13 20:40';
 var $=function(i){return document.getElementById(i)};
-$('ver').textContent='v029 · '+BUILT.slice(5).replace('-','.');
+$('ver').textContent='v030 · '+BUILT.slice(5).replace('-','.');
 var SLOTS=['냉동고 1','냉동고 2','냉동고 A','냉동고 B','냉동고 C'];
 var ALIAS={corridor:'냉동고 2'},ALIAS_ID={fz3zhf44uj:'냉동고 1',fz32dy8w82:'냉동고 2'};/* v029: 기기가 보내는 이름이 서버 이름을 덮어써서 기기 번호로도 이름을 맞춤 */
+var RO=/[?&]ro=1/.test(location.search);if(RO){document.body.classList.add('ro');document.title='냉동고 실시간 카메라 · 빵을그리다';var hb=$('hdBtn');hb.textContent='냉동고 목록';$('bBack').textContent='냉동고 목록';hb.href='app.html';document.querySelector('header h1').textContent='실시간 카메라';}
 var HASH_DEV=(location.hash.match(/dev=([A-Za-z0-9_-]+)/)||[])[1]||null;
 var peer=null,devs=[],T={},bigId=null,drag=null,R=null,dirty=false;
 var ICE={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};
@@ -164,7 +168,7 @@ function openBig(id){var o=T[id]||{},d=devOf(id);bigId=id;dirty=false;R=o.roi?{n
   document.body.classList.add('bigmode');$('bName').textContent=d?label(d):'';$('bImg').src=o.img||'';$('bSave').disabled=true;$('bMsg').textContent='';
   Object.keys(T).forEach(quality);paint(id);window.scrollTo(0,0);history.pushState({big:1},'');}
 function closeBig(){var id=bigId;bigId=null;document.body.classList.remove('bigmode');if(id)quality(id);}
-$('bBack').onclick=function(){if(history.state&&history.state.big)history.back();else closeBig();};
+$('bBack').onclick=function(){if(RO&&!/[?&]all=1/.test(location.search)){location.href='app.html';return;}if(history.state&&history.state.big)history.back();else closeBig();};
 window.addEventListener('popstate',function(){if(bigId)closeBig();});
 function clamp(){R.nw=Math.max(.04,Math.min(1,R.nw));R.nh=Math.max(.03,Math.min(1,R.nh));R.nx=Math.max(0,Math.min(1-R.nw,R.nx));R.ny=Math.max(0,Math.min(1-R.nh,R.ny));}
 (function(){
