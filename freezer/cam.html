@@ -176,10 +176,10 @@ function followRoi(){try{if(!S.roi)return null;var v=$('v'),W=vw(),H=vh(),c=docu
 var followAt=0;
 function fdbg(s){try{var d=document.getElementById('fdbg');if(!d){d=document.createElement('div');d.id='fdbg';d.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;background:#fff8d6;color:#333;font:13px sans-serif;padding:3px 8px;border:1px solid #d9c26a;border-radius:6px;max-width:70vw';document.body.appendChild(d);}var t=new Date();d.textContent='칸 따라가기 '+t.getHours()+':'+('0'+t.getMinutes()).slice(-2)+' · '+s;}catch(e){}}
 function followRead(r){if(Date.now()-followAt<50000)return Promise.resolve(r);followAt=Date.now();var nr=followRoi();fdbg(nr?('새 칸 '+nr.x+','+nr.y+' (지금 '+S.roi.x+','+S.roi.y+')'):('찾지 못함 '+(window._fdi||'')));if(!nr)return Promise.resolve(r);
-  return new Promise(function(ok){setTimeout(ok,30);}).then(function(){var F=null;try{F=grabFrame();}catch(e){return r;}var best=null,dxs=[-0.08,0,0.08],dys=[-0.2,0,0.2];
-    dys.forEach(function(fy){dxs.forEach(function(fx){var roi={x:Math.round(nr.x+fx*nr.w),y:Math.round(nr.y+fy*nr.h),w:nr.w,h:nr.h};[S.n||4,3].forEach(function(n){var q=null;try{q=FzSeg7.read(F,{roi:roi,n:n,dp:S.dp,ch:'auto',rots:(fx===0&&fy===0)?[-5,-2.5,0,2.5,5]:[0]});}catch(e){q=null;}
+  return new Promise(function(ok){setTimeout(ok,30);}).then(function(){var F=null;try{F=grabFrame();}catch(e){return r;}var best=null,seen='',dxs=[-0.08,0,0.08],dys=[-0.2,0,0.2];
+    dys.forEach(function(fy){dxs.forEach(function(fx){var roi={x:Math.round(nr.x+fx*nr.w),y:Math.round(nr.y+fy*nr.h),w:nr.w,h:nr.h};var tries=[];if(S.tune){var cf=cfg();cf.roi=roi;tries.push(cf);}[S.n||4,3].forEach(function(n){tries.push({roi:roi,n:n,dp:S.dp,ch:'auto',rots:(fx===0&&fy===0)?[-5,-2.5,0,2.5,5]:[0]});});tries.forEach(function(o){var q=null;try{q=FzSeg7.read(F,o);}catch(e){q=null;}if(q)q.tuned=!!o.tune;if(q&&q.text&&seen.length<70)seen+=q.text+(o.tune?'m':'')+'/';
       if(q&&okNeg(q.text)&&plausible(Number(q.text))&&(!best||(q.conf||0)>(best.q.conf||0)))best={q:q,roi:roi};});});});
-    fdbg('새 칸 '+nr.x+','+nr.y+' 읽기 '+(best?best.q.text+' '+Math.round(best.q.conf||0)+'%':'실패'));if(!best||(best.q.conf||0)<35)return r;put('roi',best.roi);if(S.tune)put('tune',null);try{drawOv();}catch(e){}
+    fdbg('새 칸 '+nr.x+','+nr.y+' 읽기 '+(best?(best.q.tuned?'(맞춤) ':'')+best.q.text+' '+Math.round(best.q.conf||0)+'%':'실패 '+seen));if(!best||(best.q.conf||0)<35)return r;put('roi',best.roi);if(S.tune&&!best.q.tuned)put('tune',null);try{drawOv();}catch(e){}
     return {text:best.q.text,num:Number(best.q.text),conf:best.q.conf,by:'follow'};});}
 /* v021: 「1.8」처럼 「-」·첫 자리가 빠진 값(냉동고인데 -5℃보다 높거나 직전값과 안 맞음)도 칸이 밀린 것으로 보고 따라가기를 한다 */
 function badFz(r){return S.limit<=-5&&r&&r.num!==null&&(r.num>-5||!plausible(r.num));}
