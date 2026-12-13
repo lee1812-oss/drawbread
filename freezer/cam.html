@@ -320,7 +320,7 @@ $('autoGo').onclick=$('autoGo2').onclick=function(){$('autoMsg').textContent='�
     try{peer=new Peer('drawbread-fzcam-'+S.dev,{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});}catch(e){setTimeout(open,30000);return;}
     peer.on('open',function(){retry=0;mark();});
     peer.on('connection',function(c){var q={w:480,ms:1500},cv=document.createElement('canvas'),cx=cv.getContext('2d'),tm=null,rt=null;
-      function frame(){if(!c.open)return;var dc=c.dataChannel;if(dc&&dc.bufferedAmount>250000)return;var V=$('v'),w=V.videoWidth,h=V.videoHeight;if(!w)return;cv.width=q.w;cv.height=Math.round(q.w*h/w);cx.drawImage(V,0,0,cv.width,cv.height);try{c.send(cv.toDataURL('image/jpeg',0.6));}catch(x){}}
+      function frame(){if(!c.open)return;var dc=c.dataChannel;if(dc&&dc.bufferedAmount>250000)return;if(c.bufferSize>0)return;/* v029b: 보는 쪽이 느리면 쌓지 않음(메모리 보호) */var V=$('v'),w=V.videoWidth,h=V.videoHeight;if(!w)return;cv.width=q.w;cv.height=Math.round(q.w*h/w);cx.drawImage(V,0,0,cv.width,cv.height);try{c.send(cv.toDataURL('image/jpeg',0.6));}catch(x){}}
       function loop(){clearInterval(tm);tm=setInterval(frame,q.ms);}
       c.on('open',function(){watchers++;mark();info(c);loop();rt=setInterval(function(){info(c);},3000);});
       c.on('data',function(d){if(!d||typeof d!=='object')return;
