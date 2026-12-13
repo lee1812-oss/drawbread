@@ -156,7 +156,7 @@ function scanAccept(r){if(!S.roi||!(S.limit<=-5)||Date.now()-scanAt<5*60000)retu
 /* v018 2026-12-13 조조: 카메라가 조금씩 밀려(12/11·12/12·12/13 반복) 칸이 숫자에서 벗어나면 못 읽던 문제의 근본 대책.
    못 읽으면 지금 칸 둘레(가로 ±70%, 세로 ±120%)에서 빨간 숫자 빛이 가장 많이 들어오는 같은 크기의 칸을 찾아(멀리 갈수록 감점 → 오른쪽 설정온도로 건너가지 않게)
    그 칸으로 다시 읽는다. 오른쪽 설정온도로 건너가지 않게 왼쪽 짝(현재온도)을 먼저 고른다. 새 칸 둘레 9곳을 맞춤 설정 없이 읽어 「-」로 시작하는 영하 값이고 직전값과 맞으면 새 칸을 저장하고 낡은 맞춤 설정은 지운다. 1분에 한 번만. 가벼운 계산이라 매번 해도 화면이 멈추지 않는다. */
-function followCore(getData,W,H,r){var exL=Math.round(r.w*2.2),exR=Math.round(r.w*0.7),ey=Math.round(r.h*1.2);
+function followCore(getData,W,H,r){r={x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.w),h:Math.round(r.h)};/* v022: 저장된 칸 좌표가 소수(252.9×91.4)라 계산이 안 되던 것 고침 */var exL=Math.round(r.w*2.2),exR=Math.round(r.w*0.7),ey=Math.round(r.h*1.2);
   var x0=Math.max(0,r.x-exL),y0=Math.max(0,r.y-ey),x1=Math.min(W,r.x+r.w+exR),y1=Math.min(H,r.y+r.h+ey),cw=x1-x0,ch=y1-y0;if(cw<r.w||ch<r.h)return null;
   var d=getData(x0,y0,cw,ch);
   var I=new Float64Array((cw+1)*(ch+1));for(var y=0;y<ch;y++){var row=0;for(var x=0;x<cw;x++){var i=(y*cw+x)*4,R=d[i],G=d[i+1],B=d[i+2];row+=(R>110&&R-Math.max(G,B)>40)?1:0;I[(y+1)*(cw+1)+x+1]=I[y*(cw+1)+x+1]+row;}}
