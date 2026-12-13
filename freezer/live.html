@@ -82,15 +82,16 @@ body.bigmode #big{display:block}
    연결 이름 = drawbread-fzcam-<기기 번호>(서버 목록은 회사 열쇠가 있어야 보임). 여러 대 동시에 보기 + 한 대 크게 보고 숫자 칸 옮기기·자동 맞추기 */
 (function(){
 'use strict';
-var BUILT='2026-12-13 19:30';
+var BUILT='2026-12-13 19:55';
 var $=function(i){return document.getElementById(i)};
-$('ver').textContent=Fz.VER+' · '+BUILT.slice(5).replace('-','.');
+$('ver').textContent='v029 · '+BUILT.slice(5).replace('-','.');
 var SLOTS=['냉동고 1','냉동고 2','냉동고 A','냉동고 B','냉동고 C'];
-var ALIAS={corridor:'냉동고 2'};
+var ALIAS={corridor:'냉동고 2'},ALIAS_ID={fz3zhf44uj:'냉동고 1',fz32dy8w82:'냉동고 2'};/* v029: 기기가 보내는 이름이 서버 이름을 덮어써서 기기 번호로도 이름을 맞춤 */
+var HASH_DEV=(location.hash.match(/dev=([A-Za-z0-9_-]+)/)||[])[1]||null;
 var peer=null,devs=[],T={},bigId=null,drag=null,R=null,dirty=false;
 var ICE={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function label(d){return ALIAS[d.name]||d.name;}
+function label(d){return ALIAS_ID[d.id]||ALIAS[d.name]||d.name;}
 function cls(t){t=String(t||'');if(/정상|지키는 중/.test(t))return 'ok';if(/높음|넘|이탈|낮음|끊김|오류/.test(t))return 'bad';if(/못|확인|찾는|시작|제상/.test(t))return 'warn';return '';}
 function ago(t){if(!t)return '-';var s=Math.round((Date.now()-t)/1000);if(s<60)return s+'초 전';if(s<3600)return Math.floor(s/60)+'분 전';return Math.floor(s/3600)+'시간 전';}
 function hm(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
@@ -181,7 +182,7 @@ $('bAuto').onclick=function(){var o=T[bigId];if(!o||!o.c||!o.open)return;o.c.sen
 function load(){return Fz.api({a:'list'}).then(function(r){if(!r||!r.ok){if(r&&/key|열쇠/.test(String(r.err||'')))needKey();return;}
   var nd=(r.devs||[]).filter(function(d){return !/안 씀/.test(d.name);});
   var same=nd.length===devs.length&&nd.every(function(d,i){return devs[i]&&devs[i].id===d.id&&devs[i].name===d.name;});
-  devs=nd;if(!same)build();devs.forEach(function(d){connect(d.id);paint(d.id);});}).catch(function(){});}
+  devs=nd;if(!same)build();devs.forEach(function(d){connect(d.id);paint(d.id);});if(HASH_DEV&&devOf(HASH_DEV)&&!bigId){var h=HASH_DEV;HASH_DEV=null;openBig(h);}}).catch(function(){});}
 function openPeer(){
   if(!window.Peer){setTimeout(openPeer,3000);return;}
   peer=new Peer(ICE);
