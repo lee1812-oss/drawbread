@@ -153,7 +153,30 @@ function scanAccept(r){if(!S.roi||!(S.limit<=-5)||Date.now()-scanAt<5*60000)retu
     return new Promise(function(ok){setTimeout(ok,2500);}).then(function(){var b=scanOnce();
       if(b&&plausible(Number(b.text))&&Math.abs(Number(b.text)-Number(a.text))<=0.5){if(S.tune)put('tune',null);return {text:b.text,num:Number(b.text),conf:Math.max(60,b.conf||0),by:'scan',again:true};}
       return r;});});}
-function readOnce(){return readOnce0().then(function(r){if(r&&r.num!==null)return r;return scanAccept(r||{text:'',num:null,conf:0});});}
+/* v018 2026-12-13 조조: 카메라가 조금씩 밀려(12/11·12/12·12/13 반복) 칸이 숫자에서 벗어나면 못 읽던 문제의 근본 대책.
+   못 읽으면 지금 칸 둘레(가로 ±70%, 세로 ±120%)에서 빨간 숫자 빛이 가장 많이 들어오는 같은 크기의 칸을 찾아(멀리 갈수록 감점 → 오른쪽 설정온도로 건너가지 않게)
+   그 칸으로 다시 읽는다. 오른쪽 설정온도로 건너가지 않게 왼쪽 짝(현재온도)을 먼저 고른다. 「-」로 시작하는 영하 값이고 직전값과 맞으면 새 칸을 저장한다(맞추기 설정은 칸 기준이라 그대로 씀). 가벼운 계산이라 매번 해도 화면이 멈추지 않는다. */
+function followCore(getData,W,H,r){var exL=Math.round(r.w*2.2),exR=Math.round(r.w*0.7),ey=Math.round(r.h*1.2);
+  var x0=Math.max(0,r.x-exL),y0=Math.max(0,r.y-ey),x1=Math.min(W,r.x+r.w+exR),y1=Math.min(H,r.y+r.h+ey),cw=x1-x0,ch=y1-y0;if(cw<r.w||ch<r.h)return null;
+  var d=getData(x0,y0,cw,ch);
+  var I=new Float64Array((cw+1)*(ch+1));for(var y=0;y<ch;y++){var row=0;for(var x=0;x<cw;x++){var i=(y*cw+x)*4,R=d[i],G=d[i+1],B=d[i+2];row+=(R>110&&R-Math.max(G,B)>40)?1:0;I[(y+1)*(cw+1)+x+1]=I[y*(cw+1)+x+1]+row;}}
+  function cnt(x,y){if(x<0||y<0||x+r.w>cw||y+r.h>ch)return 0;return I[(y+r.h)*(cw+1)+x+r.w]-I[y*(cw+1)+x+r.w]-I[(y+r.h)*(cw+1)+x]+I[y*(cw+1)+x];}
+  var cx=r.x-x0,cy=r.y-y0,cur=cnt(cx,cy),best=null,bs=-1,st=Math.max(1,Math.round(r.h/20));
+  for(var yy=0;yy+r.h<=ch;yy+=st)for(var xx=Math.max(0,cx-Math.round(r.w*0.7));xx+r.w<=cw;xx+=st){var n=cnt(xx,yy),s=n*(1-0.35*(Math.abs(xx-cx)/r.w+Math.abs(yy-cy)/r.h));if(s>bs){bs=s;best={x:xx,y:yy,n:n};}}
+  if(!best)return null;
+  /* 설정온도로 건너가지 않게: 왼쪽 0.9~1.6칸 거리에 같은 높이의 빨간 숫자 묶음이 있으면 그것(현재온도)을 고른다 */
+  var lb=null;for(var dx=Math.round(r.w*0.9);dx<=Math.round(r.w*1.6);dx+=st)for(var dy=-Math.round(r.h*0.3);dy<=Math.round(r.h*0.3);dy+=st){var n2=cnt(best.x-dx,best.y+dy);if(!lb||n2>lb.n)lb={x:best.x-dx,y:best.y+dy,n:n2};}
+  var usedL=false;if(lb&&lb.n>=best.n*0.35){best=lb;usedL=true;}
+  /* 오른쪽 끝 숫자가 잘리지 않게 같은 줄에서 ±0.15칸 미세 조정 */
+  var fb=best;for(var fy=-Math.round(r.h*0.5);fy<=Math.round(r.h*0.5);fy+=st)for(var fx=-Math.round(r.w*0.15);fx<=Math.round(r.w*0.15);fx+=st){var n3=cnt(best.x+fx,best.y+fy);if(n3>fb.n*1.02)fb={x:best.x+fx,y:best.y+fy,n:n3};}best=fb;
+  if(best.n<r.w*r.h*0.04||(!usedL&&best.n<cur*1.15))return {none:true,cur:cur,best:{x:best.x+x0,y:best.y+y0,n:best.n}};if(Math.abs(best.x-cx)<2&&Math.abs(best.y-cy)<2)return null;
+  return {x:best.x+x0,y:best.y+y0,w:r.w,h:r.h,n:best.n,cur:cur};}
+function followRoi(){try{if(!S.roi)return null;var v=$('v'),W=vw(),H=vh(),c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d',{willReadFrequently:true});g.drawImage(v,0,0,W,H);
+  var o=followCore(function(x,y,w,h){return g.getImageData(x,y,w,h).data;},W,H,S.roi);return o&&o.x!=null?{x:o.x,y:o.y,w:S.roi.w,h:S.roi.h}:null;}catch(e){return null;}}
+var followAt=0;
+function followRead(r){var nr=followRoi();if(!nr)return Promise.resolve(r);var old=S.roi;S.roi=nr;
+  return readOnce0().then(function(f){if(f&&f.num!==null&&okNeg(f.text)&&plausible(f.num)){put('roi',nr);followAt=Date.now();try{drawOv();}catch(e){}f.followed=true;return f;}S.roi=old;return r;},function(){S.roi=old;return r;});}
+function readOnce(){return readOnce0().then(function(r){if(r&&r.num!==null)return r;return followRead(r||{text:'',num:null,conf:0}).then(function(r2){if(r2&&r2.num!==null)return r2;return scanAccept(r2);});});}
 function guard(r){if(r.num===null)return r;var fz=S.limit<=-5;if(fz&&r.num>=5&&last!==null&&last<=-5&&signWin()&&Math.abs(-r.num-last)<=3)r={text:'-'+r.text,num:-r.num,conf:r.conf,by:r.by,agree:r.agree,signFix:true};if(fz&&r.num>0&&(last===null||last<=-5))return {text:r.text+'?',num:null,conf:r.conf,minus:true};if(fz&&r.num<0&&last!==null&&last>0){pend=[];lastT=Date.now();return r;}var lim=Math.max(3,(Date.now()-lastT)/60000*0.5);if(last===null||Math.abs(r.num-last)<=lim){pend=[];lastT=Date.now();return r;}
   pend.push(r.num);if(pend.length>3)pend=pend.slice(-3);if(pend.length>=3&&Math.max.apply(null,pend)-Math.min.apply(null,pend)<=1){pend=[];lastT=Date.now();return r;}return {text:r.text+'?',num:null,conf:r.conf,jump:true};}
 function measure(){
