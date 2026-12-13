@@ -181,7 +181,9 @@ function followRead(r){if(Date.now()-followAt<50000)return Promise.resolve(r);fo
       if(q&&okNeg(q.text)&&plausible(Number(q.text))&&(!best||(q.conf||0)>(best.q.conf||0)))best={q:q,roi:roi};});});});
     fdbg('새 칸 '+nr.x+','+nr.y+' 읽기 '+(best?best.q.text+' '+Math.round(best.q.conf||0)+'%':'실패'));if(!best||(best.q.conf||0)<35)return r;put('roi',best.roi);if(S.tune)put('tune',null);try{drawOv();}catch(e){}
     return {text:best.q.text,num:Number(best.q.text),conf:best.q.conf,by:'follow'};});}
-function readOnce(){return readOnce0().then(function(r){if(r&&r.num!==null)return r;return followRead(r||{text:'',num:null,conf:0}).then(function(r2){if(r2&&r2.num!==null)return r2;return scanAccept(r2);});});}
+/* v021: 「1.8」처럼 「-」·첫 자리가 빠진 값(냉동고인데 -5℃보다 높거나 직전값과 안 맞음)도 칸이 밀린 것으로 보고 따라가기를 한다 */
+function badFz(r){return S.limit<=-5&&r&&r.num!==null&&(r.num>-5||!plausible(r.num));}
+function readOnce(){return readOnce0().then(function(r){if(r&&r.num!==null&&!badFz(r))return r;var r0=r;return followRead(r||{text:'',num:null,conf:0}).then(function(r2){if(r2&&r2.num!==null&&!badFz(r2))return r2;if(r0&&r0.num!==null)return scanAccept(r0);return scanAccept(r2);});});}
 function guard(r){if(r.num===null)return r;var fz=S.limit<=-5;if(fz&&r.num>=5&&last!==null&&last<=-5&&signWin()&&Math.abs(-r.num-last)<=3)r={text:'-'+r.text,num:-r.num,conf:r.conf,by:r.by,agree:r.agree,signFix:true};if(fz&&r.num>0&&(last===null||last<=-5))return {text:r.text+'?',num:null,conf:r.conf,minus:true};if(fz&&r.num<0&&last!==null&&last>0){pend=[];lastT=Date.now();return r;}var lim=Math.max(3,(Date.now()-lastT)/60000*0.5);if(last===null||Math.abs(r.num-last)<=lim){pend=[];lastT=Date.now();return r;}
   pend.push(r.num);if(pend.length>3)pend=pend.slice(-3);if(pend.length>=3&&Math.max.apply(null,pend)-Math.min.apply(null,pend)<=1){pend=[];lastT=Date.now();return r;}return {text:r.text+'?',num:null,conf:r.conf,jump:true};}
 function measure(){
