@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>냉동고 실시간 보기 · 빵을그리다</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--brown:#6b4226;--line:#d9d4ce;--ink:#1f1f1f;--sub:#4b5563;--bg:#f5f4f2;--ok:#1a7f37;--warn:#b45309;--bad:#c62828}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,'Malgun Gothic',system-ui,sans-serif;font-size:18px;word-break:keep-all;overflow-wrap:break-word}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+header h1{font-size:22px;margin:0;color:var(--brown);white-space:nowrap}
+#ver{font-size:14px;font-weight:700;color:#5b4a3a;background:#f3e7da;border-radius:999px;padding:4px 10px;white-space:nowrap}
+header .sp{flex:1}
+.btn{white-space:nowrap;min-height:56px;padding:0 18px;border-radius:12px;border:2px solid var(--brown);background:#fff;color:var(--brown);font:700 18px Pretendard,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.main{background:var(--brown);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+main{padding:14px 16px 40px;max-width:1500px;margin:0 auto}
+.help{color:var(--sub);font-size:17px;margin:2px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.tile{background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.tile.on{border-color:#c9a37f}
+.th{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
+.nm{font-size:22px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-block;font-weight:800;font-size:16px;padding:5px 11px;border-radius:999px;white-space:nowrap;background:#eef0f2;color:#374151}
+.chip.ok{background:#e6f4ea;color:var(--ok)}.chip.warn{background:#fff3e0;color:var(--warn)}.chip.bad{background:#fdecea;color:var(--bad)}
+.val{padding:0 14px;font-size:54px;font-weight:800;letter-spacing:-1px;line-height:1.1;white-space:nowrap}
+.val small{font-size:26px;margin-left:2px}
+.sub{padding:2px 14px 10px;color:var(--sub);font-size:16px;line-height:1.45}
+.pic{position:relative;background:#111;min-height:180px;cursor:pointer}
+.pic img{display:block;width:100%;height:auto}
+.pic .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:#f3f4f6;font-size:17px;font-weight:600;line-height:1.5}
+.box{position:absolute;border:3px solid #ffd400;box-shadow:0 0 0 1px rgba(0,0,0,.5);display:none;touch-action:none}
+.box .hd{position:absolute;right:-16px;bottom:-16px;width:32px;height:32px;border-radius:50%;background:#ffd400;border:3px solid #333;display:none}
+.tile.empty .pic{background:#e5e7eb;cursor:default}
+.tile.empty .pic .msg{color:#4b5563}
+/* 크게 보기 */
+#big{display:none}
+body.bigmode #gridWrap{display:none}
+body.bigmode #big{display:block}
+#big .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+#big .nm{font-size:28px;flex:0 1 auto}
+#big .val{font-size:72px;padding:0}
+#bPic{position:relative;background:#111;border-radius:14px;overflow:hidden;max-width:1100px}
+#bPic img{display:block;width:100%;height:auto}
+#bPic .box{cursor:move}
+#bPic .box .hd{display:block;cursor:nwse-resize}
+#bPic .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:18px;padding:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#bMsg{margin-top:10px;font-size:17px;font-weight:700;color:var(--brown);min-height:24px}
+#keyBox{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;max-width:560px}
+#keyBox input{width:100%;min-height:56px;font-size:20px;padding:0 14px;border:2px solid var(--line);border-radius:12px;margin:10px 0}
+@media (max-width:560px){header h1{font-size:20px}.val{font-size:46px}#big .val{font-size:56px}.grid{grid-template-columns:1fr}}
+</style>
+</head><body>
+<header><h1>냉동고 실시간 보기</h1><span id="ver"></span><span class="sp"></span><a class="btn" href="./">온도 기록 보기</a></header>
+<main>
+<div id="keyBox"><b>회사 열쇠를 한 번만 넣어 주세요</b><p class="help">이 기기에 저장되어 다음부터는 묻지 않아요.</p><input id="key" type="password" autocomplete="off" placeholder="회사 열쇠"><button class="btn main" id="keyGo">확인</button> <span id="keyMsg" class="help"></span></div>
+<section id="gridWrap">
+<p class="help">카메라마다 지금 화면이 바로 나와요. 노란 네모 안에 「현재온도」 숫자가 들어가야 온도를 읽어요. 카드를 누르면 크게 보고 네모를 옮길 수 있어요.</p>
+<div class="grid" id="grid"></div>
+</section>
+<section id="big">
+<div class="top"><button class="btn" id="bBack">모두 보기</button><span class="nm" id="bName"></span><span class="chip" id="bChip">연결 중</span></div>
+<div class="val" id="bVal">--<small>℃</small></div>
+<div class="sub" style="padding:0 0 10px" id="bSub"></div>
+<div id="bPic"><img id="bImg" alt=""><div class="box" id="bBox"><div class="hd" id="bHd"></div></div><div class="msg" id="bNote">연결하는 중…</div></div>
+<div class="row"><button class="btn main" id="bSave" disabled>이 칸으로 저장</button><button class="btn" id="bAuto">숫자 칸 자동 맞추기</button></div>
+<div id="bMsg"></div>
+<p class="help">노란 네모를 손가락으로 끌어 옮기고, 오른쪽 아래 동그라미로 크기를 맞춘 뒤 「이 칸으로 저장」을 누르세요. 마이너스 부호부터 끝 숫자까지 「현재온도」만 넣어요.</p>
+</section>
+</main>
+<script src="fz_common.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+/* 냉동고 실시간 보기 v028 (2026-12-13 조조, 이혜영 상무님 요청 「냉동고 지킴이 안에 실시간 보기를 넣어주세요」)
+   냉동고 지킴이 화면(cam.html v028~)이 쥔 웹캠 영상을 그대로 받아 보여 줌. 따로 웹캠을 켜지 않으니 온도 기록이 멈추지 않음.
+   연결 이름 = drawbread-fzcam-<기기 번호>(서버 목록은 회사 열쇠가 있어야 보임). 여러 대 동시에 보기 + 한 대 크게 보고 숫자 칸 옮기기·자동 맞추기 */
+(function(){
+'use strict';
+var BUILT='2026-12-13 20:05';
+var $=function(i){return document.getElementById(i)};
+$('ver').textContent=Fz.VER+' · '+BUILT.slice(5).replace('-','.');
+var SLOTS=['냉동고 1','냉동고 2','냉동고 A','냉동고 B','냉동고 C'];
+var ALIAS={corridor:'냉동고 2'};
+var peer=null,devs=[],T={},bigId=null,drag=null,R=null,dirty=false;
+var ICE={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function label(d){return ALIAS[d.name]||d.name;}
+function cls(t){t=String(t||'');if(/정상|지키는 중/.test(t))return 'ok';if(/높음|넘|이탈|낮음|끊김|오류/.test(t))return 'bad';if(/못|확인|찾는|시작|제상/.test(t))return 'warn';return '';}
+function ago(t){if(!t)return '-';var s=Math.round((Date.now()-t)/1000);if(s<60)return s+'초 전';if(s<3600)return Math.floor(s/60)+'분 전';return Math.floor(s/3600)+'시간 전';}
+function hm(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+
+/* ── 열쇠 */
+function needKey(){$('keyBox').style.display='block';$('gridWrap').style.display='none';}
+$('keyGo').onclick=function(){var k=$('key').value.trim();if(!k)return;$('keyMsg').textContent='확인 중…';Fz.api({a:'list',key:k}).then(function(r){if(r&&r.ok){Fz.set('key',k);$('keyBox').style.display='none';$('gridWrap').style.display='';start();}else $('keyMsg').textContent='열쇠가 맞지 않아요';}).catch(function(){$('keyMsg').textContent='인터넷 연결을 확인해 주세요';});};
+
+/* ── 카드 그리기 */
+function build(){
+  var g=$('grid'),list=devs.slice().sort(function(a,b){var ia=SLOTS.indexOf(label(a)),ib=SLOTS.indexOf(label(b));return (ia<0?99:ia)-(ib<0?99:ib)||label(a).localeCompare(label(b));});
+  var used={};list.forEach(function(d){used[label(d)]=1;});
+  var html='';
+  list.forEach(function(d){html+='<div class="tile" id="t_'+d.id+'" data-id="'+d.id+'"><div class="th"><span class="nm">'+esc(label(d))+'</span><span class="chip" id="c_'+d.id+'">연결 중</span></div><div class="val" id="v_'+d.id+'">--<small>℃</small></div><div class="sub" id="s_'+d.id+'"></div><div class="pic" id="p_'+d.id+'"><img id="i_'+d.id+'" alt=""><div class="box" id="b_'+d.id+'"><div class="hd"></div></div><div class="msg" id="m_'+d.id+'">카메라에 연결하는 중…</div></div></div>';});
+  SLOTS.forEach(function(n){if(!used[n])html+='<div class="tile empty"><div class="th"><span class="nm">'+esc(n)+'</span><span class="chip">연결 전</span></div><div class="val">--<small>℃</small></div><div class="sub">카메라를 달고 냉동고 지킴이에 등록하면 여기에 나와요</div><div class="pic"><div class="msg">아직 연결된 카메라가 없어요</div></div></div>';});
+  g.innerHTML=html;
+  list.forEach(function(d){$('p_'+d.id).onclick=function(){openBig(d.id);};});
+}
+function srvLine(d){if(!d)return '';var t=d.vt?('서버 기록 '+(d.v==null?'-':d.v.toFixed(1)+'℃')+' · '+hm(d.vt)):'서버 기록 없음';return t+' · 기준 '+d.limit+'℃ 이하';}
+function devOf(id){return devs.filter(function(x){return x.id===id;})[0];}
+
+/* ── 연결 */
+function connect(id){
+  var o=T[id]||(T[id]={id:id});
+  if(!peer||peer.disconnected||peer.destroyed)return;
+  if(o.c&&o.c.open)return;
+  try{if(o.c)o.c.close();}catch(x){}
+  o.tryAt=Date.now();
+  var c=peer.connect('drawbread-fzcam-'+id,{reliable:true});o.c=c;
+  c.on('open',function(){o.open=true;quality(id);paint(id);});
+  c.on('data',function(d){
+    if(typeof d==='string'&&d.indexOf('data:image')===0){o.last=Date.now();o.img=d;var im=$('i_'+id);if(im)im.src=d;if(bigId===id)$('bImg').src=d;paint(id);return;}
+    if(!d||typeof d!=='object')return;
+    if(d.t==='info'){o.info=d;if(!(bigId===id&&dirty)&&d.roi)o.roi=d.roi;paint(id);}
+    if(d.t==='saved'){if(bigId===id){dirty=false;$('bSave').disabled=true;$('bMsg').textContent='저장했어요. 다음 읽기부터 이 칸으로 읽어요.';}}
+    if(d.t==='busy'&&bigId===id)$('bMsg').textContent=d.text+'… (10초쯤)';
+    if(d.t==='autodone'&&bigId===id){dirty=false;$('bMsg').textContent=d.ok?'숫자 칸을 자동으로 맞췄어요.':'자동으로 못 찾았어요. 네모를 손으로 옮겨 주세요.';}
+  });
+  c.on('close',function(){o.open=false;paint(id);});
+  c.on('error',function(){o.open=false;paint(id);});
+}
+function quality(id){var o=T[id];if(!o||!o.c||!o.open)return;try{o.c.send(bigId===id?{t:'q',w:960,ms:400}:{t:'q',w:480,ms:1500});}catch(x){}}
+function paint(id){
+  var o=T[id]||{},d=devOf(id),info=o.info,live=o.open&&o.last&&Date.now()-o.last<15000;
+  var chip=info&&live?(info.run?(info.chip||'지키는 중'):'설치 중'):(o.open?'화면 기다리는 중':'연결 안 됨');
+  var val=info&&live&&/-?\d/.test(info.val)?info.val.replace(/℃/,''):(d&&d.v!=null?d.v.toFixed(1):'--');
+  var note='';
+  if(!o.open)note=(o.tryAt&&Date.now()-o.tryAt>12000)?'이 카메라 PC의 냉동고 지킴이 화면에 연결되지 않아요.<br>화면이 꺼졌거나 옛 버전이면 그 화면을 새로 열어 주세요.':'카메라에 연결하는 중…';
+  else if(!live)note='화면을 기다리는 중…';
+  var sub=(live?'실시간 · '+ago(o.last):'실시간 화면 없음')+(info&&info.conf&&info.conf!=='-'?' · 믿음도 '+esc(info.conf):'')+'<br>'+esc(srvLine(d));
+  set('c_'+id,chip,cls(chip));set2('v_'+id,val);
+  var s=$('s_'+id);if(s)s.innerHTML=sub;
+  var m=$('m_'+id);if(m){m.innerHTML=note;m.style.display=note?'flex':'none';}
+  var t=$('t_'+id);if(t)t.classList.toggle('on',!!live);
+  var im=$('i_'+id);if(im)im.style.visibility=live?'visible':'hidden';
+  box($('b_'+id),o.roi);
+  if(bigId===id){
+    set('bChip',chip,cls(chip));set2('bVal',val);$('bSub').innerHTML=sub;
+    $('bNote').innerHTML=note;$('bNote').style.display=note?'flex':'none';$('bImg').style.visibility=live?'visible':'hidden';
+    if(!dirty){R=o.roi?{nx:o.roi.nx,ny:o.roi.ny,nw:o.roi.nw,nh:o.roi.nh}:R;}
+    box($('bBox'),R);$('bAuto').disabled=!o.open;
+  }
+}
+function set(i,t,c){var e=$(i);if(!e)return;e.textContent=t;e.className='chip '+(c||'');}
+function set2(i,v){var e=$(i);if(e)e.innerHTML=esc(v)+'<small>℃</small>';}
+function box(el,r){if(!el)return;if(!r||!(r.nw>0)){el.style.display='none';return;}el.style.display='block';el.style.left=(r.nx*100)+'%';el.style.top=(r.ny*100)+'%';el.style.width=(r.nw*100)+'%';el.style.height=(r.nh*100)+'%';}
+
+/* ── 크게 보기 */
+function openBig(id){var o=T[id]||{},d=devOf(id);bigId=id;dirty=false;R=o.roi?{nx:o.roi.nx,ny:o.roi.ny,nw:o.roi.nw,nh:o.roi.nh}:null;
+  document.body.classList.add('bigmode');$('bName').textContent=d?label(d):'';$('bImg').src=o.img||'';$('bSave').disabled=true;$('bMsg').textContent='';
+  Object.keys(T).forEach(quality);paint(id);window.scrollTo(0,0);history.pushState({big:1},'');}
+function closeBig(){var id=bigId;bigId=null;document.body.classList.remove('bigmode');if(id)quality(id);}
+$('bBack').onclick=function(){if(history.state&&history.state.big)history.back();else closeBig();};
+window.addEventListener('popstate',function(){if(bigId)closeBig();});
+function clamp(){R.nw=Math.max(.04,Math.min(1,R.nw));R.nh=Math.max(.03,Math.min(1,R.nh));R.nx=Math.max(0,Math.min(1-R.nw,R.nx));R.ny=Math.max(0,Math.min(1-R.nh,R.ny));}
+(function(){
+  function down(e,k){if(!R)return;e.preventDefault();e.stopPropagation();drag={k:k,x:e.clientX,y:e.clientY,R:{nx:R.nx,ny:R.ny,nw:R.nw,nh:R.nh}};try{e.target.setPointerCapture(e.pointerId);}catch(x){}}
+  $('bBox').addEventListener('pointerdown',function(e){if(e.target.id==='bHd')return;down(e,'mv');});
+  $('bHd').addEventListener('pointerdown',function(e){down(e,'rs');});
+  document.addEventListener('pointermove',function(e){if(!drag)return;e.preventDefault();var p=$('bPic'),dx=(e.clientX-drag.x)/p.clientWidth,dy=(e.clientY-drag.y)/p.clientHeight;
+    if(drag.k==='mv'){R.nx=drag.R.nx+dx;R.ny=drag.R.ny+dy;}else{R.nw=drag.R.nw+dx;R.nh=drag.R.nh+dy;}clamp();box($('bBox'),R);dirty=true;$('bSave').disabled=false;$('bMsg').textContent='네모를 옮겼어요. 「이 칸으로 저장」을 눌러야 적용돼요.';},{passive:false});
+  function up(){drag=null;}document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+})();
+$('bSave').onclick=function(){var o=T[bigId];if(!o||!o.c||!o.open||!R){$('bMsg').textContent='연결이 끊겼어요. 잠시 뒤 다시 눌러 주세요.';return;}o.c.send({t:'roi',nx:R.nx,ny:R.ny,nw:R.nw,nh:R.nh});$('bSave').disabled=true;$('bMsg').textContent='저장하는 중…';};
+$('bAuto').onclick=function(){var o=T[bigId];if(!o||!o.c||!o.open)return;o.c.send({t:'auto'});$('bMsg').textContent='숫자 칸 찾는 중… (10초쯤)';};
+
+/* ── 서버 목록 */
+function load(){return Fz.api({a:'list'}).then(function(r){if(!r||!r.ok){if(r&&/key|열쇠/.test(String(r.err||'')))needKey();return;}
+  var nd=(r.devs||[]).filter(function(d){return !/안 씀/.test(d.name);});
+  var same=nd.length===devs.length&&nd.every(function(d,i){return devs[i]&&devs[i].id===d.id&&devs[i].name===d.name;});
+  devs=nd;if(!same)build();devs.forEach(function(d){connect(d.id);paint(d.id);});}).catch(function(){});}
+function openPeer(){
+  if(!window.Peer){setTimeout(openPeer,3000);return;}
+  peer=new Peer(ICE);
+  peer.on('open',function(){devs.forEach(function(d){connect(d.id);});});
+  peer.on('disconnected',function(){setTimeout(function(){try{peer.reconnect();}catch(x){}},3000);});
+  peer.on('error',function(e){if(e.type==='peer-unavailable'){/* 그 카메라 화면이 아직 연결을 안 받음 → 아래 주기 재시도 */return;}if(/network|server-error|socket/.test(e.type)){try{peer.destroy();}catch(x){}setTimeout(openPeer,8000);}});
+}
+function start(){load();openPeer();setInterval(load,30000);
+  setInterval(function(){devs.forEach(function(d){var o=T[d.id]||{};if(!o.open&&(!o.tryAt||Date.now()-o.tryAt>20000))connect(d.id);paint(d.id);});},5000);}
+if(!Fz.get('key',''))needKey();else start();
+})();
+</script>
+<script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
+</body></html>
