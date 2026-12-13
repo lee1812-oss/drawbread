@@ -155,7 +155,7 @@ function scanAccept(r){if(!S.roi||!(S.limit<=-5)||Date.now()-scanAt<5*60000)retu
       return r;});});}
 /* v018 2026-12-13 조조: 카메라가 조금씩 밀려(12/11·12/12·12/13 반복) 칸이 숫자에서 벗어나면 못 읽던 문제의 근본 대책.
    못 읽으면 지금 칸 둘레(가로 ±70%, 세로 ±120%)에서 빨간 숫자 빛이 가장 많이 들어오는 같은 크기의 칸을 찾아(멀리 갈수록 감점 → 오른쪽 설정온도로 건너가지 않게)
-   그 칸으로 다시 읽는다. 오른쪽 설정온도로 건너가지 않게 왼쪽 짝(현재온도)을 먼저 고른다. 「-」로 시작하는 영하 값이고 직전값과 맞으면 새 칸을 저장한다(맞추기 설정은 칸 기준이라 그대로 씀). 가벼운 계산이라 매번 해도 화면이 멈추지 않는다. */
+   그 칸으로 다시 읽는다. 오른쪽 설정온도로 건너가지 않게 왼쪽 짝(현재온도)을 먼저 고른다. 새 칸 둘레 9곳을 맞춤 설정 없이 읽어 「-」로 시작하는 영하 값이고 직전값과 맞으면 새 칸을 저장하고 낡은 맞춤 설정은 지운다. 1분에 한 번만. 가벼운 계산이라 매번 해도 화면이 멈추지 않는다. */
 function followCore(getData,W,H,r){var exL=Math.round(r.w*2.2),exR=Math.round(r.w*0.7),ey=Math.round(r.h*1.2);
   var x0=Math.max(0,r.x-exL),y0=Math.max(0,r.y-ey),x1=Math.min(W,r.x+r.w+exR),y1=Math.min(H,r.y+r.h+ey),cw=x1-x0,ch=y1-y0;if(cw<r.w||ch<r.h)return null;
   var d=getData(x0,y0,cw,ch);
@@ -174,8 +174,12 @@ function followCore(getData,W,H,r){var exL=Math.round(r.w*2.2),exR=Math.round(r.
 function followRoi(){try{if(!S.roi)return null;var v=$('v'),W=vw(),H=vh(),c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d',{willReadFrequently:true});g.drawImage(v,0,0,W,H);
   var o=followCore(function(x,y,w,h){return g.getImageData(x,y,w,h).data;},W,H,S.roi);return o&&o.x!=null?{x:o.x,y:o.y,w:S.roi.w,h:S.roi.h}:null;}catch(e){return null;}}
 var followAt=0;
-function followRead(r){var nr=followRoi();if(!nr)return Promise.resolve(r);var old=S.roi;S.roi=nr;
-  return readOnce0().then(function(f){if(f&&f.num!==null&&okNeg(f.text)&&plausible(f.num)){put('roi',nr);followAt=Date.now();try{drawOv();}catch(e){}f.followed=true;return f;}S.roi=old;return r;},function(){S.roi=old;return r;});}
+function followRead(r){if(Date.now()-followAt<50000)return Promise.resolve(r);followAt=Date.now();var nr=followRoi();if(!nr)return Promise.resolve(r);
+  return new Promise(function(ok){setTimeout(ok,30);}).then(function(){var F=null;try{F=grabFrame();}catch(e){return r;}var best=null,dxs=[-0.08,0,0.08],dys=[-0.2,0,0.2];
+    dys.forEach(function(fy){dxs.forEach(function(fx){var roi={x:Math.round(nr.x+fx*nr.w),y:Math.round(nr.y+fy*nr.h),w:nr.w,h:nr.h};[S.n||4,3].forEach(function(n){var q=null;try{q=FzSeg7.read(F,{roi:roi,n:n,dp:S.dp,ch:'auto',rots:(fx===0&&fy===0)?[-5,-2.5,0,2.5,5]:[0]});}catch(e){q=null;}
+      if(q&&okNeg(q.text)&&plausible(Number(q.text))&&(!best||(q.conf||0)>(best.q.conf||0)))best={q:q,roi:roi};});});});
+    if(!best||(best.q.conf||0)<35)return r;put('roi',best.roi);if(S.tune)put('tune',null);try{drawOv();}catch(e){}
+    return {text:best.q.text,num:Number(best.q.text),conf:best.q.conf,by:'follow'};});}
 function readOnce(){return readOnce0().then(function(r){if(r&&r.num!==null)return r;return followRead(r||{text:'',num:null,conf:0}).then(function(r2){if(r2&&r2.num!==null)return r2;return scanAccept(r2);});});}
 function guard(r){if(r.num===null)return r;var fz=S.limit<=-5;if(fz&&r.num>=5&&last!==null&&last<=-5&&signWin()&&Math.abs(-r.num-last)<=3)r={text:'-'+r.text,num:-r.num,conf:r.conf,by:r.by,agree:r.agree,signFix:true};if(fz&&r.num>0&&(last===null||last<=-5))return {text:r.text+'?',num:null,conf:r.conf,minus:true};if(fz&&r.num<0&&last!==null&&last>0){pend=[];lastT=Date.now();return r;}var lim=Math.max(3,(Date.now()-lastT)/60000*0.5);if(last===null||Math.abs(r.num-last)<=lim){pend=[];lastT=Date.now();return r;}
   pend.push(r.num);if(pend.length>3)pend=pend.slice(-3);if(pend.length>=3&&Math.max.apply(null,pend)-Math.min.apply(null,pend)<=1){pend=[];lastT=Date.now();return r;}return {text:r.text+'?',num:null,conf:r.conf,jump:true};}
