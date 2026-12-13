@@ -38,7 +38,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 </style><script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head>
 <body>
-<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v028 · 12.13 19:30</span><span class="step" id="stepTag">설치</span></header>
+<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v029 · 12.13 20:45</span><span class="step" id="stepTag">설치</span></header>
 <main>
 <!-- 0 회사 열쇠 -->
 <section id="s0" class="panel hide"><h2>회사 열쇠 넣기</h2><p class="muted">처음 한 번만 넣으면 이 공폰에 저장돼요.</p>
@@ -66,9 +66,9 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 <section id="s3" class="hide">
   <div class="panel"><div class="row" style="justify-content:space-between"><b id="rName" style="font-size:22px"></b><span class="chip" id="rChip">시작</span></div>
     <div class="read" id="rVal" style="margin:8px 0">--<small>℃</small></div>
-    <div class="kv"><span>기준</span><b id="rLim">-18℃ 이하</b><span>다음 읽기</span><b id="rNext">-</b><span>서버</span><b id="rSrv">-</b><span>화면 켜짐 유지</span><b id="rWake">-</b><span>배터리</span><b id="rBat">-</b><span>믿음도</span><b id="rConf">-</b><span>실시간 보기</span><b id="rLive">-</b></div></div>
+    <div class="kv"><span>기준</span><b id="rLim">-18℃ 이하</b><span>다음 읽기</span><b id="rNext">-</b><span>서버</span><b id="rSrv">-</b><span>화면 켜짐 유지</span><b id="rWake">-</b><span>배터리</span><b id="rBat">-</b><span>믿음도</span><b id="rConf">-</b><span>실시간 보기</span><b id="rLive">-</b><span>카메라 위치</span><b id="rPos">-</b></div></div>
   <div class="panel"><div class="cam"><video id="v2" playsinline muted autoplay></video><canvas id="ov2"></canvas></div><p class="muted">노란 네모 안 숫자만 읽고, 사진도 숫자 칸만 저장해요(직원이 찍히지 않게).</p></div>
-  <div class="row"><button class="btn" id="dimGo">🌙 화면 어둡게</button><button class="btn" id="redo">숫자 칸 다시 지정</button><button class="btn" id="autoGo2">숫자 칸 자동 맞추기</button><button class="btn" id="photoMode"></button></div>
+  <div class="row"><button class="btn" id="dimGo">🌙 화면 어둡게</button><button class="btn" id="redo">숫자 칸 다시 지정</button><button class="btn" id="autoGo2">숫자 칸 자동 맞추기</button><button class="btn" id="photoMode"></button><button class="btn" id="posGo">지금 카메라 위치 기억</button></div>
   <p class="muted">이 화면을 켜 둔 채로 두세요. 다른 앱으로 가면 읽기가 멈춰요. 보는 화면: <a href="./">냉동고 지킴이 보기</a> · <a href="live.html">실시간 보기</a></p>
 </section>
 </main>
@@ -105,6 +105,7 @@ function vw(){return $('v').videoWidth||1280;}function vh(){return $('v').videoH
 function toV(e){var r=ov.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*vw(),y:(e.clientY-r.top)/r.height*vh()};}
 ov.addEventListener('pointerdown',function(e){ov.setPointerCapture(e.pointerId);drag=toV(e);});
 ov.addEventListener('pointermove',function(e){if(!drag)return;var p=toV(e);put('roi',{x:Math.min(drag.x,p.x),y:Math.min(drag.y,p.y),w:Math.abs(p.x-drag.x),h:Math.abs(p.y-drag.y)});put('tune',null);drawOv();});
+ov.addEventListener('pointerup',function(){setTimeout(function(){posRemember('숫자 칸 다시 지정');},500);});/* v029 */
 ov.addEventListener('pointerup',function(){drag=null;});
 function drawOv(){[['ov','v'],['ov2','v2']].forEach(function(p){var c=$(p[0]);c.width=vw();c.height=vh();var x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
   if(!S.roi)return;var r=S.roi;x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,c.width,c.height);x.clearRect(r.x,r.y,r.w,r.h);x.strokeStyle='#ffd400';x.lineWidth=Math.max(3,c.width/250);x.strokeRect(r.x,r.y,r.w,r.h);
@@ -230,16 +231,42 @@ function fzLamps(src,roi,L){L=L||{dy:-0.67,xs:[0.31,0.78,1.22,1.71],r:0.05};var 
   return {code:code,m:m};}
 function lampCode(){try{if(S.lamps===false)return '';var r=fzLamps($('v'),S.roi,S.lamps||null);return r.code;}catch(e){return '????';}}
 function rawWithLamps(t){var lc=lampCode();t=String(t||'');if(!lc)return t;if(t.length>7)t=t.slice(0,7);return t+'~'+lc;}
+/* v029 2026-12-13 조조: 카메라 위치 감시 (이혜영 상무님 요청 「카메라 위치값을 기억하고 움직이면 알림」)
+   지금 위치의 판넬 빨간 숫자(LED) 모양을 작은 지도로 기억 → 1분마다 같은 지도를 만들어 얼마나 밀렸는지 비교.
+   불을 꺼도 LED는 보이니 밤에도 비교됨. 3번 연속 어긋나면 서버 기록 끝에 「~M」 표시 → 24시 순찰·본부 기차·텔레그램 알림.
+   사람이 숫자 칸을 다시 지정·저장하면 새 위치로 다시 기억. 자동 맞추기는 다시 기억하지 않음(움직임 알림이 사라지지 않게). */
+var MVW=64,mvBad=0,mvGood=0,mvFlag=false,mvLast=null;
+function redMap(F){if(!F||!F.width)return null;var h=Math.max(8,Math.round(MVW*F.height/F.width)),c=document.createElement('canvas');c.width=MVW;c.height=h;var x=c.getContext('2d');x.drawImage(F,0,0,MVW,h);var d=x.getImageData(0,0,MVW,h).data,m=new Float32Array(MVW*h),s=0;for(var i=0;i<MVW*h;i++){var r=d[i*4],g=d[i*4+1],b=d[i*4+2],v=Math.max(0,r-Math.max(g,b))/255;m[i]=v;s+=v;}return {w:MVW,h:h,m:m,mass:s};}
+function packMap(o){var s='';for(var i=0;i<o.m.length;i++)s+=String.fromCharCode(48+Math.min(9,Math.round(o.m[i]*12)));return {w:o.w,h:o.h,s:s,mass:o.mass,t:Date.now()};}
+function unpack(a){var m=new Float32Array(a.s.length);for(var i=0;i<a.s.length;i++)m[i]=(a.s.charCodeAt(i)-48)/12;return {w:a.w,h:a.h,m:m,mass:a.mass};}
+function mvMatch(A,B){var best={sc:-1,dx:0,dy:0},z=0,R=12,na=0,nb=0,i;for(i=0;i<A.m.length;i++){na+=A.m[i]*A.m[i];nb+=B.m[i]*B.m[i];}var n=Math.sqrt(na*nb)||1;
+  for(var dy=-R;dy<=R;dy++)for(var dx=-R;dx<=R;dx++){var s=0;for(var y=Math.max(0,-dy);y<Math.min(A.h,A.h-dy);y++){var ia=y*A.w,ib=(y+dy)*A.w;for(var xx=Math.max(0,-dx);xx<Math.min(A.w,A.w-dx);xx++)s+=A.m[ia+xx]*B.m[ib+xx+dx];}s/=n;if(dx===0&&dy===0)z=s;if(s>best.sc)best={sc:s,dx:dx,dy:dy};}
+  best.zero=z;return best;}
+function posRemember(why){try{var F=grabFrame(),o=redMap(F);if(!o||o.mass<3){$('rPos').textContent='기억 못 함(판넬 숫자가 안 보임)';return false;}put('anchor',packMap(o));mvBad=0;mvGood=0;mvFlag=false;$('rPos').textContent='기억함 '+new Date().toTimeString().slice(0,5)+(why?' ('+why+')':'');return true;}catch(e){return false;}}
+function posCheck(F){
+  if(!S.anchor||!S.anchor.s){if(S.roi)posRemember('처음 자동');return;}
+  var A=unpack(S.anchor),B=redMap(F);if(!B||B.w!==A.w||B.h!==A.h)return;
+  var bad=false,txt;
+  if(B.mass<A.mass*0.3){bad=true;txt='판넬 숫자가 거의 안 보임(가려짐·꺼짐·크게 움직임)';}
+  else{var r=mvMatch(A,B);mvLast=r;var px=Math.round(Math.abs(r.dx)*100/A.w),py=Math.round(Math.abs(r.dy)*100/A.h);
+    if((Math.abs(r.dx)>=2||Math.abs(r.dy)>=2)&&r.sc>=0.45&&r.zero<r.sc*0.8){bad=true;txt='움직임 의심 · '+(r.dx?(r.dx>0?'오른쪽 ':'왼쪽 ')+px+'% ':'')+(r.dy?(r.dy>0?'아래 ':'위 ')+py+'%':'');}
+    else if(r.sc<0.3){bad=true;txt='처음 위치와 많이 달라요(일치 '+Math.round(r.sc*100)+'%)';}
+    else txt='그대로 · 일치 '+Math.round(Math.max(r.zero,0)*100)+'%';}
+  if(bad){mvBad++;mvGood=0;if(mvBad>=3)mvFlag=true;}else{mvGood++;mvBad=0;if(mvGood>=3)mvFlag=false;}
+  $('rPos').textContent=(mvFlag?'알림 중 · ':'')+txt+(bad&&!mvFlag?' ('+mvBad+'/3)':'');$('rPos').style.color=mvFlag?'#c62828':(bad?'#b45309':'');
+}
+function mvRaw(rw){if(!mvFlag)return rw;rw=String(rw||'');if(rw.indexOf('~')<0)rw=rw.slice(0,8)+'~';if(rw.length>10)rw=rw.slice(0,10);return rw+'~M';}
 function tick(){
   clearTimeout(timer);$('rNext').textContent='읽는 중…';
   var PC=null;
   measure().then(photoCheck).then(function(o){PC=o;var r=o.r;
+    try{posCheck(o.F);}catch(e){}
     var rw=rawWithLamps(r.text),dfr=r.num===null&&Fz.isDef&&Fz.isDef(rw); /* 2026-12-09 v006: 제상 중(dF)은 못 읽음으로 세지 않고 칸 자동 찾기도 하지 않음 */
     if(r.num!==null){last=r.num;try{Fz.set('lastOk',{v:r.num,t:Date.now()});}catch(e){}}miss=(r.num===null&&!dfr?miss+1:0);if(dfr){defAt=Date.now();try{Fz.set('defAt',defAt);}catch(e){}}
     $('rVal').innerHTML=(r.num===null?(dfr?'제상 중':'못 읽음'):r.text+'<small>℃</small>');$('rConf').textContent=(r.conf||0)+'%'+(r.again?' (두 번 확인)':'')+(r.by==='tesseract'?' (보조 읽기)':'');
     var st=r.num===null?(dfr?'제상':'못읽음'):(r.num>S.limit?'높음':'정상');setChip(st);$('rVal').style.color=st==='높음'?'#c62828':'#1f1f1f';
     if(st==='높음'){if(!overSince)overSince=Date.now();}else overSince=0;
-    var body={a:'post',dev:S.dev,name:S.name,v:r.num,raw:rw,conf:r.conf||0,thumb:thumb(PC&&PC.F),pv:PC?PC.pv:null,pt:PC?PC.pt:null,batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
+    var body={a:'post',dev:S.dev,name:S.name,v:r.num,raw:mvRaw(rw),conf:r.conf||0,thumb:thumb(PC&&PC.F),pv:PC?PC.pv:null,pt:PC?PC.pt:null,batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
     return send(body);
   }).catch(function(e){$('rSrv').textContent='오류 '+(e&&e.message||'');}).then(function(){localAlarm();schedule();if(miss>=3)autoFix('3번 연속 못 읽음').then(autoDone);});}
 function send(body){return Fz.api(body).then(function(res){
@@ -273,7 +300,7 @@ function runStart(){if(!S.roi){alert('숫자 칸을 먼저 그려 주세요');re
 if(!Fz.demo&&!S.key)step(0);else if(!S.name)step(1);
 else camOn().then(function(){drawOv();if(S.running&&S.roi)runStart();else step(2);}).catch(function(){step(1);});
 /* 2026-12-08 v003: 실시간 위치 잡기 화면(wonryo/live.html)에서 휴대폰으로 지정한 숫자 칸을 바로 받음 */
-window.addEventListener('storage',function(e){if(e.key!=='fz.live.roi'||!e.newValue)return;try{var o=JSON.parse(e.newValue),W=vw(),H=vh();if(!W||!H||!(o.nw>0))return;put('roi',{x:Math.round(o.nx*W),y:Math.round(o.ny*H),w:Math.round(o.nw*W),h:Math.round(o.nh*H)});put('tune',null);drawOv();if(S.running)setTimeout(tick,800);}catch(x){}});
+window.addEventListener('storage',function(e){if(e.key!=='fz.live.roi'||!e.newValue)return;try{var o=JSON.parse(e.newValue),W=vw(),H=vh();if(!W||!H||!(o.nw>0))return;put('roi',{x:Math.round(o.nx*W),y:Math.round(o.ny*H),w:Math.round(o.nw*W),h:Math.round(o.nh*H)});put('tune',null);drawOv();setTimeout(function(){posRemember('실시간 보기에서 칸 저장');},600);if(S.running)setTimeout(tick,800);}catch(x){}});
 /* 2026-12-09 v005 조조: 숫자 칸 자동 찾기(fz_auto.js). 카메라 위치가 바뀌어 3번 연속 못 읽으면(4분에 한 번까지) 같은 모양 컨트롤 박스에서 「현재온도」 칸을 스스로 다시 찾음.
    현재온도·설정온도 두 숫자가 함께 읽힐 때만 왼쪽(현재온도)으로 바꿈 — 하나만 보이면 설정온도를 현재온도로 착각할 수 있어 그대로 둠. 서버 명령 auto(바로 찾기)·reload(새로 열기)도 받음 */
 function autoFix(why,force){if(autoBusy||!window.FzAuto||!$('v').videoWidth)return Promise.resolve(null);if(!force&&Date.now()-autoAt<240000)return Promise.resolve(null);autoBusy=true;autoAt=Date.now();
@@ -281,6 +308,7 @@ function autoFix(why,force){if(autoBusy||!window.FzAuto||!$('v').videoWidth)retu
     autoBusy=false;var lg=Fz.get('autoLog',[]);lg.push({t:Date.now(),why:why,ok:!!r.ok,val:r.text||'',msg:r.why||''});Fz.set('autoLog',lg.slice(-30));
     if(r.ok){put('roi',r.roi);put('tune',null);drawOv();miss=0;}ok(r);},60);});}
 function autoDone(a){if(!a)return;var m=a.ok?('숫자 칸 자동으로 맞춤 · '+a.text+'℃ (설정 '+a.other+')'):('자동 맞춤 못 함 · '+a.why);if($('rSrv'))$('rSrv').textContent=m;$('autoMsg').textContent=m;if(a.ok&&S.running)setTimeout(tick,1500);}
+$('posGo').onclick=function(){if(posRemember('직접 누름'))$('posGo').textContent='기억했어요 ✓';setTimeout(function(){$('posGo').textContent='지금 카메라 위치 기억';},3000);};
 $('autoGo').onclick=$('autoGo2').onclick=function(){$('autoMsg').textContent='찾는 중… (10초쯤)';if($('rSrv'))$('rSrv').textContent='숫자 칸 찾는 중…';autoFix('직접 누름',true).then(function(a){autoDone(a||{ok:false,why:'카메라가 아직 안 켜짐'});});};
 /* v028 2026-12-13 조조: 실시간 보기 — 이 화면이 쥔 웹캠 영상을 「냉동고 실시간 보기」(live.html)로 보냄. 웹캠을 따로 켜지 않으니 기록이 멈추지 않음. 보는 사람이 있을 때만 사진을 만듦.
    보는 쪽이 숫자 칸(roi)을 옮겨 저장하거나 자동 맞추기를 누르면 여기서 바로 적용 */
@@ -297,7 +325,7 @@ $('autoGo').onclick=$('autoGo2').onclick=function(){$('autoMsg').textContent='�
       c.on('open',function(){watchers++;mark();info(c);loop();rt=setInterval(function(){info(c);},3000);});
       c.on('data',function(d){if(!d||typeof d!=='object')return;
         if(d.t==='q'){q.w=Math.max(240,Math.min(1280,Number(d.w)||480));q.ms=Math.max(250,Math.min(5000,Number(d.ms)||1500));loop();}
-        if(d.t==='roi'&&isFinite(d.nx)&&d.nw>0){var W=vw(),H=vh();if(!W||!H)return;put('roi',{x:Math.round(d.nx*W),y:Math.round(d.ny*H),w:Math.round(d.nw*W),h:Math.round(d.nh*H)});put('tune',null);drawOv();miss=0;try{c.send({t:'saved',at:Date.now()});}catch(x){}info(c);if(S.running){clearTimeout(timer);setTimeout(tick,1500);}}
+        if(d.t==='roi'&&isFinite(d.nx)&&d.nw>0){var W=vw(),H=vh();if(!W||!H)return;put('roi',{x:Math.round(d.nx*W),y:Math.round(d.ny*H),w:Math.round(d.nw*W),h:Math.round(d.nh*H)});put('tune',null);setTimeout(function(){posRemember('실시간 보기에서 칸 저장');},800);drawOv();miss=0;try{c.send({t:'saved',at:Date.now()});}catch(x){}info(c);if(S.running){clearTimeout(timer);setTimeout(tick,1500);}}
         if(d.t==='auto'){try{c.send({t:'busy',text:'숫자 칸 찾는 중'});}catch(x){}autoFix('실시간 화면 요청',true).then(function(a){autoDone(a||{ok:false,why:'카메라가 아직 안 켜짐'});try{c.send({t:'autodone',ok:!!(a&&a.ok)});}catch(x){}info(c);});}
       });
       c.on('close',function(){clearInterval(tm);clearInterval(rt);watchers=Math.max(0,watchers-1);mark();});c.on('error',function(){});
