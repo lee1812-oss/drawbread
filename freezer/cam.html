@@ -38,7 +38,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 </style><script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head>
 <body>
-<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v029 · 12.13 20:45</span><span class="step" id="stepTag">설치</span></header>
+<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v033 · 12.14 09:21</span><span class="step" id="stepTag">설치</span></header>
 <main>
 <!-- 0 회사 열쇠 -->
 <section id="s0" class="panel hide"><h2>회사 열쇠 넣기</h2><p class="muted">처음 한 번만 넣으면 이 공폰에 저장돼요.</p>
@@ -66,7 +66,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 <section id="s3" class="hide">
   <div class="panel"><div class="row" style="justify-content:space-between"><b id="rName" style="font-size:22px"></b><span class="chip" id="rChip">시작</span></div>
     <div class="read" id="rVal" style="margin:8px 0">--<small>℃</small></div>
-    <div class="kv"><span>기준</span><b id="rLim">-18℃ 이하</b><span>다음 읽기</span><b id="rNext">-</b><span>서버</span><b id="rSrv">-</b><span>화면 켜짐 유지</span><b id="rWake">-</b><span>배터리</span><b id="rBat">-</b><span>믿음도</span><b id="rConf">-</b><span>실시간 보기</span><b id="rLive">-</b><span>카메라 위치</span><b id="rPos">-</b></div></div>
+    <div class="kv"><span>기준</span><b id="rLim">-18℃ 이하</b><span>다음 읽기</span><b id="rNext">-</b><span>서버</span><b id="rSrv">-</b><span>화면 켜짐 유지</span><b id="rWake">-</b><span>배터리</span><b id="rBat">-</b><span>믿음도</span><b id="rConf">-</b><span>실시간 보기</span><b id="rLive">-</b><span>카메라 위치</span><b id="rPos">-</b><span>카메라 연결</span><b id="rCamC">정상</b></div></div>
   <div class="panel"><div class="cam"><video id="v2" playsinline muted autoplay></video><canvas id="ov2"></canvas></div><p class="muted">노란 네모 안 숫자만 읽고, 사진도 숫자 칸만 저장해요(직원이 찍히지 않게).</p></div>
   <div class="row"><button class="btn" id="dimGo">🌙 화면 어둡게</button><button class="btn" id="redo">숫자 칸 다시 지정</button><button class="btn" id="autoGo2">숫자 칸 자동 맞추기</button><button class="btn" id="photoMode"></button><button class="btn" id="posGo">지금 카메라 위치 기억</button></div>
   <p class="muted">이 화면을 켜 둔 채로 두세요. 다른 앱으로 가면 읽기가 멈춰요. 보는 화면: <a href="./">냉동고 지킴이 보기</a> · <a href="live.html">실시간 보기</a></p>
@@ -91,9 +91,31 @@ $('keyGo').onclick=function(){var k=$('key').value.trim();if(k.length<8){$('keyM
 // 1. 이름 + 카메라
 $('nm').value=S.name||'';
 $('nmGo').onclick=function(){var n=$('nm').value.trim()||'냉동고';put('name',n);camOn().then(function(){step(2);drawOv();}).catch(function(e){alert('카메라를 켜지 못했어요. 카메라 허용을 눌러 주세요.\n('+e.name+')');});};
-function camOn(){ if(stream)return Promise.resolve();
-  return navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}}).then(function(s){stream=s;track=s.getVideoTracks()[0];$('v').srcObject=s;$('v2').srcObject=s;
-    return new Promise(function(ok){$('v').onloadedmetadata=function(){$('v').play();$('v2').play().catch(function(){});ok();};});}).then(zoomUI);}
+/* v033 2026-12-14 조조: 카메라(USB)가 잠깐 끊겼다 다시 붙으면 예전엔 화면이 검게 멈춘 채 「못 읽음」만 쌓였음(12/14 09:03~ 냉동고 1).
+   이제 끊김·검은 화면·영상 멈춤을 알아채면 카메라를 스스로 다시 켬. 해상도 요청은 그대로(숫자 칸 좌표 유지). */
+var camRe={n:0,at:0,why:'',busy:false,dark:0,mute:0,lastTry:0};
+function camOn(){ if(stream&&track&&track.readyState==='live')return Promise.resolve();
+  if(stream){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}stream=null;track=null;}
+  return navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}}).then(function(s){stream=s;track=s.getVideoTracks()[0];
+    try{track.addEventListener('ended',function(){if(track&&track.readyState==='ended')camLost('카메라 연결 끊김');});}catch(e){}
+    $('v').srcObject=s;$('v2').srcObject=s;
+    return new Promise(function(ok){var done=false;function fin(){if(done)return;done=true;$('v').play().catch(function(){});$('v2').play().catch(function(){});ok();}$('v').onloadedmetadata=fin;setTimeout(fin,5000);});}).then(zoomUI);}
+function camShow(){var e=$('rCamC');if(!e)return;if(camRe.busy){e.innerHTML='<span style="color:#b45309">다시 켜는 중… ('+camRe.why+')</span>';return;}
+  e.innerHTML=camRe.n?'다시 켬 '+camRe.n+'번 · 마지막 '+new Date(camRe.at).toTimeString().slice(0,5)+' ('+camRe.why+')':'정상';}
+function camLost(why){if(camRe.busy)return;camRe.busy=true;camRe.why=why;camRe.lastTry=Date.now();camShow();
+  if(stream){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}}stream=null;track=null;
+  var tries=0;(function again(){tries++;setTimeout(function(){camOn().then(function(){camRe.busy=false;camRe.n++;camRe.at=Date.now();camRe.dark=0;camRe.mute=0;camShow();drawOv&&drawOv();if(S.running&&S.roi&&!$('s3').classList.contains('hide'))setTimeout(tick,4000);})
+    .catch(function(){if(tries<30)again();else{camRe.busy=false;camRe.why='카메라를 찾지 못함 · 선 연결 확인';camShow();}});},tries===1?2000:10000);})();}
+function camCheck(){if(camRe.busy)return false;var v=$('v');
+  if(!stream||!track||track.readyState!=='live'){camLost('카메라 연결 끊김');return false;}
+  camRe.mute=track.muted?camRe.mute+1:0;
+  var dark=false;try{if(v.videoWidth){var c=document.createElement('canvas');c.width=64;c.height=36;var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,64,36);var d=x.getImageData(0,0,64,36).data,mx=0;for(var i=0;i<d.length;i+=4){var y=d[i]+d[i+1]+d[i+2];if(y>mx)mx=y;}dark=mx<30;}else dark=true;}catch(e){}
+  camRe.dark=dark?camRe.dark+1:0;
+  var slow=Date.now()-camRe.lastTry>3*60000;
+  if(camRe.mute>=2&&slow){camLost('영상이 멈춤');return false;}
+  if(camRe.dark>=2&&slow){camLost('화면이 검게 나옴');return false;}
+  return true;}
+navigator.mediaDevices&&navigator.mediaDevices.addEventListener&&navigator.mediaDevices.addEventListener('devicechange',function(){if(S.running&&(!track||track.readyState!=='live'))camLost('카메라 다시 연결됨');});
 function zoomUI(){var c=track&&track.getCapabilities?track.getCapabilities():{};if(!c.zoom){$('zoomRow').innerHTML='';return;}
   var z=S.zoom||c.zoom.min;applyZoom(z);$('zoomRow').innerHTML='<button class="btn" id="zOut">− 멀리</button><button class="btn" id="zIn">+ 가까이</button><span class="muted">확대 '+z.toFixed(1)+'배</span>';
   function setZ(d){var nz=Math.max(c.zoom.min,Math.min(c.zoom.max,(S.zoom||c.zoom.min)+d));applyZoom(nz);zoomUI();}
@@ -257,7 +279,7 @@ function posCheck(F){
 }
 function mvRaw(rw){if(!mvFlag)return rw;rw=String(rw||'');if(rw.indexOf('~')<0)rw=rw.slice(0,8)+'~';if(rw.length>10)rw=rw.slice(0,10);return rw+'~M';}
 function tick(){
-  clearTimeout(timer);$('rNext').textContent='읽는 중…';
+  clearTimeout(timer);$('rNext').textContent='읽는 중…';try{camCheck();}catch(e){}
   var PC=null;
   measure().then(photoCheck).then(function(o){PC=o;var r=o.r;
     try{posCheck(o.F);}catch(e){}
@@ -266,7 +288,7 @@ function tick(){
     $('rVal').innerHTML=(r.num===null?(dfr?'제상 중':'못 읽음'):r.text+'<small>℃</small>');$('rConf').textContent=(r.conf||0)+'%'+(r.again?' (두 번 확인)':'')+(r.by==='tesseract'?' (보조 읽기)':'');
     var st=r.num===null?(dfr?'제상':'못읽음'):(r.num>S.limit?'높음':'정상');setChip(st);$('rVal').style.color=st==='높음'?'#c62828':'#1f1f1f';
     if(st==='높음'){if(!overSince)overSince=Date.now();}else overSince=0;
-    var body={a:'post',dev:S.dev,name:S.name,v:r.num,raw:mvRaw(rw),conf:r.conf||0,thumb:thumb(PC&&PC.F),pv:PC?PC.pv:null,pt:PC?PC.pt:null,batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
+    var body={a:'post',dev:S.dev,name:S.name,v:r.num,raw:mvRaw(rw),conf:r.conf||0,thumb:thumb(PC&&PC.F),pv:PC?PC.pv:null,pt:PC?PC.pt:null,camr:camRe.n,batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
     return send(body);
   }).catch(function(e){$('rSrv').textContent='오류 '+(e&&e.message||'');}).then(function(){localAlarm();schedule();if(miss>=3)autoFix('3번 연속 못 읽음').then(autoDone);});}
 function send(body){return Fz.api(body).then(function(res){
