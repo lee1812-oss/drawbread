@@ -38,7 +38,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 </style><script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head>
 <body>
-<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v033 · 12.14 09:21</span><span class="step" id="stepTag">설치</span></header>
+<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v034 · 12.14 14:57</span><span class="step" id="stepTag">설치</span></header>
 <main>
 <!-- 0 회사 열쇠 -->
 <section id="s0" class="panel hide"><h2>회사 열쇠 넣기</h2><p class="muted">처음 한 번만 넣으면 이 공폰에 저장돼요.</p>
@@ -83,7 +83,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 var $=function(id){return document.getElementById(id);};
 var S=Fz.load(); S.dev=S.dev||('fz'+Fz.rid(8)); S.n=S.n||4; S.dp=(S.dp===undefined?1:S.dp); S.photo=S.photo||'roi'; S.interval=S.interval||1; S.limit=(S.limit===undefined?-18:S.limit); S.minutes=S.minutes||10; Fz.save(S);
 function put(k,v){S[k]=v;Fz.set(k,v);}
-var miss=0,autoAt=0,autoBusy=false,stream=null,track=null,timer=null,wake=null,last=(function(){var o=Fz.get('lastOk',null);return o&&Date.now()-o.t<120*60000?o.v:null;})()/* v010: 새로 열어도 직전 정상값을 기억. v014: 120분까지 기억(「-」 붙이기는 signWin이 30분 또는 제상 뒤 120분으로 따로 제한) */,overSince=0,alarmAck=0,batt=null,q=Fz.get('q',[]);
+var miss=0,autoAt=0,autoFail=0,autoBusy=false,stream=null,track=null,timer=null,wake=null,last=(function(){var o=Fz.get('lastOk',null);return o&&Date.now()-o.t<120*60000?o.v:null;})()/* v010: 새로 열어도 직전 정상값을 기억. v014: 120분까지 기억(「-」 붙이기는 signWin이 30분 또는 제상 뒤 120분으로 따로 제한) */,overSince=0,alarmAck=0,batt=null,q=Fz.get('q',[]);
 function step(n){['s0','s1','s2','s3'].forEach(function(x,i){$(x).classList.toggle('hide',i!==n);});$('stepTag').textContent=['설치 1/3','설치 2/3','설치 3/3','지키는 중'][n];window.scrollTo(0,0);}
 // 0. 열쇠
 $('keyGo').onclick=function(){var k=$('key').value.trim();if(k.length<8){$('keyMsg').textContent='열쇠가 너무 짧아요';return;}put('key',k);$('keyMsg').textContent='확인 중…';
@@ -320,15 +320,15 @@ $('redo').onclick=function(){clearTimeout(timer);timer=null;step(2);drawOv();};
 function runStart(){if(!S.roi){alert('숫자 칸을 먼저 그려 주세요');return;}put('running',true);step(3);$('rName').textContent=S.name;$('rLim').textContent=S.limit+'℃ 이하 · '+S.minutes+'분';photoLabel();drawOv();wakeOn();battOn();tick();}
 // 시작 지점
 if(!Fz.demo&&!S.key)step(0);else if(!S.name)step(1);
-else camOn().then(function(){drawOv();if(S.running&&S.roi)runStart();else step(2);}).catch(function(){step(1);});
+else (function boot(n){camOn().then(function(){drawOv();if(S.running&&S.roi)runStart();else step(2);}).catch(function(){step(1);/* v034: 지키던 중 새로 열렸는데 카메라가 바로 안 켜지면(앞 화면이 카메라를 늦게 놓음 등) 손대지 않아도 다시 시도 */if(S.running&&S.roi&&n<60)setTimeout(function(){boot(n+1);},n<6?10000:60000);});})(0);
 /* 2026-12-08 v003: 실시간 위치 잡기 화면(wonryo/live.html)에서 휴대폰으로 지정한 숫자 칸을 바로 받음 */
 window.addEventListener('storage',function(e){if(e.key!=='fz.live.roi'||!e.newValue)return;try{var o=JSON.parse(e.newValue),W=vw(),H=vh();if(!W||!H||!(o.nw>0))return;put('roi',{x:Math.round(o.nx*W),y:Math.round(o.ny*H),w:Math.round(o.nw*W),h:Math.round(o.nh*H)});put('tune',null);drawOv();setTimeout(function(){posRemember('실시간 보기에서 칸 저장');},600);if(S.running)setTimeout(tick,800);}catch(x){}});
 /* 2026-12-09 v005 조조: 숫자 칸 자동 찾기(fz_auto.js). 카메라 위치가 바뀌어 3번 연속 못 읽으면(4분에 한 번까지) 같은 모양 컨트롤 박스에서 「현재온도」 칸을 스스로 다시 찾음.
    현재온도·설정온도 두 숫자가 함께 읽힐 때만 왼쪽(현재온도)으로 바꿈 — 하나만 보이면 설정온도를 현재온도로 착각할 수 있어 그대로 둠. 서버 명령 auto(바로 찾기)·reload(새로 열기)도 받음 */
-function autoFix(why,force){if(autoBusy||!window.FzAuto||!$('v').videoWidth)return Promise.resolve(null);if(!force&&Date.now()-autoAt<240000)return Promise.resolve(null);autoBusy=true;autoAt=Date.now();
+function autoFix(why,force){if(autoBusy||!window.FzAuto||!$('v').videoWidth)return Promise.resolve(null);if(!force&&Date.now()-autoAt<Math.min(3600000,240000*Math.pow(2,autoFail)))return Promise.resolve(null);/* v034 2026-12-14 조조: 못 찾으면 4→8→16→32→60분으로 간격을 늘림. 느린 키오스크에서 4분마다 자동 찾기가 돌며 화면이 「응답 없는 페이지」로 멈춘 일(12/14 14:44~14:54 냉동고 1) 방지 */autoBusy=true;autoAt=Date.now();
   return new Promise(function(ok){setTimeout(function(){var r;try{r=FzAuto.find($('v'),{n:S.n,dp:S.dp});}catch(e){r={ok:false,why:String(e&&e.message||e)};}
     autoBusy=false;var lg=Fz.get('autoLog',[]);lg.push({t:Date.now(),why:why,ok:!!r.ok,val:r.text||'',msg:r.why||''});Fz.set('autoLog',lg.slice(-30));
-    if(r.ok){put('roi',r.roi);put('tune',null);drawOv();miss=0;}ok(r);},60);});}
+    if(r.ok){autoFail=0;put('roi',r.roi);put('tune',null);drawOv();miss=0;}else if(!force)autoFail++;ok(r);},60);});}
 function autoDone(a){if(!a)return;var m=a.ok?('숫자 칸 자동으로 맞춤 · '+a.text+'℃ (설정 '+a.other+')'):('자동 맞춤 못 함 · '+a.why);if($('rSrv'))$('rSrv').textContent=m;$('autoMsg').textContent=m;if(a.ok&&S.running)setTimeout(tick,1500);}
 $('posGo').onclick=function(){if(posRemember('직접 누름'))$('posGo').textContent='기억했어요 ✓';setTimeout(function(){$('posGo').textContent='지금 카메라 위치 기억';},3000);};
 $('autoGo').onclick=$('autoGo2').onclick=function(){$('autoMsg').textContent='찾는 중… (10초쯤)';if($('rSrv'))$('rSrv').textContent='숫자 칸 찾는 중…';autoFix('직접 누름',true).then(function(a){autoDone(a||{ok:false,why:'카메라가 아직 안 켜짐'});});};
