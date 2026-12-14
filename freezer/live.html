@@ -75,6 +75,8 @@ body.bigmode.crop #bVal2{display:inline-block}
 body.bigmode.crop #bCrop{display:block}
 body.bigmode.crop #cropBar{display:flex}
 body.bigmode.crop #bVal,body.bigmode.crop #bSub,body.bigmode.crop #bPic,body.bigmode.crop .row,body.bigmode.crop #bMsg,body.bigmode.crop #big .help{display:none!important}
+/* v033 조조 상황실 CCTV 탭에 넣을 때(?embed=1): 머리·빈 칸을 숨겨 카메라만 꽉 차게 */
+body.embed header{display:none}body.embed main{padding:8px 10px 12px;max-width:none}body.embed .tile.empty{display:none}body.embed #gridWrap>.help{display:none}body.embed .grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}body.embed .val{font-size:44px}
 @media (max-width:560px){header h1{font-size:20px}.val{font-size:46px}#big .val{font-size:56px}.grid{grid-template-columns:1fr}}
 </style>
 </head><body>
@@ -106,14 +108,17 @@ body.bigmode.crop #bVal,body.bigmode.crop #bSub,body.bigmode.crop #bPic,body.big
    연결 이름 = drawbread-fzcam-<기기 번호>(서버 목록은 회사 열쇠가 있어야 보임). 여러 대 동시에 보기 + 한 대 크게 보고 숫자 칸 옮기기·자동 맞추기 */
 (function(){
 'use strict';
-var BUILT='2026-12-13 21:55';
+var BUILT='2026-12-14 22:47';
 var $=function(i){return document.getElementById(i)};
-$('ver').textContent='v032 · '+BUILT.slice(5).replace('-','.');
+$('ver').textContent='v033 · '+BUILT.slice(5).replace('-','.');
 var bv=document.getElementById('bVer');bv.textContent=$('ver').textContent;bv.style.cssText='font-size:14px;font-weight:700;color:#5b4a3a;background:#f3e7da;border-radius:999px;padding:4px 10px;white-space:nowrap';
 var CROP=true;/* v032 기본은 숫자 칸만 보기 */
 var SLOTS=['냉동고 1','냉동고 2','냉동고 A','냉동고 B','냉동고 C'];
 var ALIAS={corridor:'냉동고 2'},ALIAS_ID={fz3zhf44uj:'냉동고 1',fz32dy8w82:'냉동고 2'};/* v029: 기기가 보내는 이름이 서버 이름을 덮어써서 기기 번호로도 이름을 맞춤 */
 var RO=/[?&]ro=1/.test(location.search);if(RO){document.body.classList.add('ro');document.title='냉동고 실시간 카메라 · 빵을그리다';var hb=$('hdBtn');hb.textContent='냉동고 목록';$('bBack').textContent='냉동고 목록';hb.href='app.html';document.querySelector('header h1').textContent='실시간 카메라';}
+/* v033 2026-12-14 조조: 이혜영 상무님 요청 「조조상황실에 cctv+업무대시보드 웹 카메라도 모두 나오게」 → 상황실 CCTV 탭이 #k=회사열쇠 로 넘기면 저장하고 주소에서 지움(상황실 안은 저장 칸이 따로라 다시 묻지 않게). ?embed=1 = 머리·빈 칸 숨김 */
+if(/[?&]embed=1/.test(location.search))document.body.classList.add('embed');
+var HASH_K=(location.hash.match(/[#&]k=([^&]+)/)||[])[1]||'';if(HASH_K){HASH_K=decodeURIComponent(HASH_K);try{Fz.set('key',HASH_K);}catch(x){}var _fzApi=Fz.api;Fz.api=function(b){b=b||{};if(!b.key)b.key=HASH_K;return _fzApi(b);};var _fzGet=Fz.get;Fz.get=function(k,d){if(k==='key')return HASH_K;return _fzGet(k,d);};try{history.replaceState(null,'',location.pathname+location.search+(location.hash.replace(/[#&]k=[^&]*/,'').replace(/^&/,'#')||''));}catch(x){}}
 var HASH_DEV=(location.hash.match(/dev=([A-Za-z0-9_-]+)/)||[])[1]||null;
 var peer=null,devs=[],T={},bigId=null,drag=null,R=null,dirty=false;
 var ICE={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};
