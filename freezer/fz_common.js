@@ -1,10 +1,13 @@
 /* 빵을그리다 냉동고 지킴이 — 공통(서버 주소, 열쇠 보관, 시험용 가짜 자료) v001 */
 (function (G) {
   'use strict';
-  var FZ_VER = 'v034';
+  var FZ_VER = 'v035';
   // 서버(Apps Script 웹 앱) 주소. 열쇠가 없으면 아무것도 못 읽고 못 쓴다.
   var FZ_API = 'https://script.google.com/macros/s/AKfycbx1HPzq2ET-snCvGVhN3yU3K-Xi9FEQVUFCe9D9PjVICYGt4n-fh3pGRW1oxlxOalFO/exec';
-  var LS = 'drawbread.freezer.v1';
+  var SLOT = ((location.search.match(/[?&]cam=(\d)/) || [])[1]) || '1';
+  /* v035 2026-12-14 조조: 한 PC에 웹캠 여러 대 → cam.html?cam=2 처럼 열면 저장 칸·기기ID가 따로 생김(회사 열쇠는 기본 칸에서 복사) */
+  var LS = 'drawbread.freezer.v1' + (SLOT !== '1' ? '.c' + SLOT : '');
+  try { if (SLOT !== '1') { var _o = JSON.parse(localStorage.getItem(LS) || '{}'); if (!_o.key) { var _b = JSON.parse(localStorage.getItem('drawbread.freezer.v1') || '{}'); if (_b.key) { _o.key = _b.key; localStorage.setItem(LS, JSON.stringify(_o)); } } } } catch (e) {}
   function load() { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { return {}; } }
   function save(o) { localStorage.setItem(LS, JSON.stringify(o)); }
   function get(k, d) { var o = load(); return o[k] === undefined ? d : o[k]; }
@@ -66,5 +69,5 @@
   };
 
   function isDef(raw) { var p = String(raw || '').split('~'), t = p[0] || '', lp = p[1] || ''; return lp.charAt(1) === '1' && (/F/i.test(t) || t === ''); }
-  G.Fz = { VER: FZ_VER, API: FZ_API, api: api, get: get, set: set, load: load, save: save, demo: demo, ago: ago, fmtT: fmtT, rid: rid, ST: ST, isDef: isDef };
+  G.Fz = { SLOT: SLOT, VER: FZ_VER, API: FZ_API, api: api, get: get, set: set, load: load, save: save, demo: demo, ago: ago, fmtT: fmtT, rid: rid, ST: ST, isDef: isDef };
 })(window);
