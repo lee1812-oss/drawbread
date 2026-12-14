@@ -38,7 +38,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 </style><script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head>
 <body>
-<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v036 · 12.14 15:46</span><span class="step" id="stepTag">설치</span></header>
+<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v037 · 12.15 07:55</span><span class="step" id="stepTag">설치</span></header>
 <div id="camPick" style="display:none;align-items:center;gap:10px;padding:8px 14px;background:#FFF7E6;border-bottom:1px solid #E8D9C0;font-size:17px;font-weight:700;color:#3B2716"><span style="white-space:nowrap">이 창의 카메라</span><select id="camSel" style="flex:1;min-height:48px;font-size:17px;border-radius:10px;border:2px solid #C9B7A2;padding:0 10px"></select><span id="camSlot" style="white-space:nowrap;color:#6b4226"></span></div>
 <main>
 <!-- 0 회사 열쇠 -->
@@ -340,12 +340,13 @@ $('posGo').onclick=function(){if(posRemember('직접 누름'))$('posGo').textCon
 $('autoGo').onclick=$('autoGo2').onclick=function(){$('autoMsg').textContent='찾는 중… (10초쯤)';if($('rSrv'))$('rSrv').textContent='숫자 칸 찾는 중…';autoFix('직접 누름',true).then(function(a){autoDone(a||{ok:false,why:'카메라가 아직 안 켜짐'});});};
 /* v028 2026-12-13 조조: 실시간 보기 — 이 화면이 쥔 웹캠 영상을 「냉동고 실시간 보기」(live.html)로 보냄. 웹캠을 따로 켜지 않으니 기록이 멈추지 않음. 보는 사람이 있을 때만 사진을 만듦.
    보는 쪽이 숫자 칸(roi)을 옮겨 저장하거나 자동 맞추기를 누르면 여기서 바로 적용 */
-(function(){var peer=null,watchers=0,retry=0;
+/* v037 2026-12-15 조조: 같은 냉동고 번호로 열린 다른 창(카메라를 안 쥔 옛 창)이 실시간 연결 이름을 먼저 차지하면, 지키는 창이 「-2」「-3」 예비 이름으로 열림 → 상황실·실시간 보기가 예비 이름도 찾아 붙음 */
+(function(){var peer=null,watchers=0,retry=0,pidx=0;
   function mark(){var e=$('rLive');if(e)e.textContent=watchers?('보는 사람 '+watchers+'명'):(peer&&peer.open?'켜짐 · 보는 사람 없음':'연결 준비 중');}
   function info(c){var W=vw(),H=vh();try{c.send({t:'info',name:S.name||'',dev:S.dev,run:!!S.running,roi:(S.roi&&W)?{nx:S.roi.x/W,ny:S.roi.y/H,nw:S.roi.w/W,nh:S.roi.h/H}:null,val:$('rVal').textContent,chip:$('rChip').textContent,conf:$('rConf').textContent,ver:Fz.VER});}catch(x){}}
   function open(){
     if(!window.Peer||!S.dev){setTimeout(open,15000);return;}
-    try{peer=new Peer('drawbread-fzcam-'+S.dev,{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});}catch(e){setTimeout(open,30000);return;}
+    try{peer=new Peer('drawbread-fzcam-'+S.dev+['','-2','-3'][pidx],{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});}catch(e){setTimeout(open,30000);return;}
     peer.on('open',function(){retry=0;mark();});
     peer.on('connection',function(c){var q={w:480,ms:1500},cv=document.createElement('canvas'),cx=cv.getContext('2d'),tm=null,rt=null;
       function frame(){if(!c.open)return;var dc=c.dataChannel;if(dc&&dc.bufferedAmount>250000)return;if(c.bufferSize>0)return;/* v029b: 보는 쪽이 느리면 쌓지 않음(메모리 보호) */var V=$('v'),w=V.videoWidth,h=V.videoHeight;if(!w)return;cv.width=q.w;cv.height=Math.round(q.w*h/w);cx.drawImage(V,0,0,cv.width,cv.height);try{c.send(cv.toDataURL('image/jpeg',0.6));}catch(x){}}
@@ -359,7 +360,7 @@ $('autoGo').onclick=$('autoGo2').onclick=function(){$('autoMsg').textContent='�
       c.on('close',function(){clearInterval(tm);clearInterval(rt);watchers=Math.max(0,watchers-1);mark();});c.on('error',function(){});
     });
     peer.on('disconnected',function(){mark();setTimeout(function(){try{peer.reconnect();}catch(x){}},5000);});
-    peer.on('error',function(e){if(/unavailable-id|network|server-error|socket/.test(e.type)){try{peer.destroy();}catch(x){}retry++;mark();setTimeout(open,Math.min(120000,15000*retry));}});
+    peer.on('error',function(e){if(e.type==='unavailable-id'&&pidx<2){try{peer.destroy();}catch(x){}pidx++;setTimeout(open,1500);return;}if(/unavailable-id|network|server-error|socket/.test(e.type)){try{peer.destroy();}catch(x){}if(e.type==='unavailable-id')pidx=0;retry++;mark();setTimeout(open,Math.min(120000,15000*retry));}});
   }
   setTimeout(open,4000);setInterval(mark,10000);
 })();
