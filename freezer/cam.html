@@ -159,10 +159,24 @@ function camCheck(){if(camRe.busy)return false;var v=$('v');
   return true;}
 try{$('camSel').addEventListener('change',camPickGo);}catch(e){}setTimeout(camList,800);
 navigator.mediaDevices&&navigator.mediaDevices.addEventListener&&navigator.mediaDevices.addEventListener('devicechange',function(){camList();if(S.running&&(!track||track.readyState!=='live'))camLost('카메라 다시 연결됨');});
-function zoomUI(){var c=track&&track.getCapabilities?track.getCapabilities():{};if(!c.zoom){$('zoomRow').innerHTML='';return;}
+function zoomUI(){var c=track&&track.getCapabilities?track.getCapabilities():{};if(!c.zoom){$('zoomRow').innerHTML='';expoUI(c);return;}
   var z=S.zoom||c.zoom.min;applyZoom(z);$('zoomRow').innerHTML='<button class="btn" id="zOut">− 멀리</button><button class="btn" id="zIn">+ 가까이</button><span class="muted">확대 '+z.toFixed(1)+'배</span>';
   function setZ(d){var nz=Math.max(c.zoom.min,Math.min(c.zoom.max,(S.zoom||c.zoom.min)+d));applyZoom(nz);zoomUI();}
-  $('zIn').onclick=function(){setZ(0.5);};$('zOut').onclick=function(){setZ(-0.5);};}
+  $('zIn').onclick=function(){setZ(0.5);};$('zOut').onclick=function(){setZ(-0.5);};expoUI(c);}
+
+/* v048 2026-12-16 조조: 냉장 창고 1번 판넬 숫자가 너무 밝게 번져(빛 번짐) 「2.5」를 「1.8」로 계속 읽던 문제 → 카메라 밝기(노출)를 창마다 줄일 수 있게. 0~10단계, 「자동」은 카메라가 알아서. 값은 이 창에 기억 */
+function expoUI(c){try{var row=$('zoomRow');var has=c.exposureTime?'t':(c.exposureCompensation?'c':(c.brightness?'b':''));
+  if(!has){row.insertAdjacentHTML('beforeend','<span class="muted">이 카메라는 밝기 조절이 안 돼요</span>');return;}
+  var lv=(typeof S.expo==='number')?S.expo:null;applyExpo(c,has,lv);
+  row.insertAdjacentHTML('beforeend','<button class="btn" id="eDn">🔅 숫자 빛 줄이기</button><button class="btn" id="eUp">🔆 밝게</button><button class="btn" id="eAuto">밝기 자동</button><span class="muted" id="eTxt"></span>');
+  function txt(){$('eTxt').textContent=(typeof S.expo==='number'?'밝기 '+S.expo+'/10':'밝기 자동');}txt();
+  function set(n){put('expo',n);applyExpo(c,has,n);txt();}
+  $('eDn').onclick=function(){set(Math.max(0,(typeof S.expo==='number'?S.expo:5)-1));};$('eUp').onclick=function(){set(Math.min(10,(typeof S.expo==='number'?S.expo:5)+1));};$('eAuto').onclick=function(){set(null);};}catch(e){}}
+function applyExpo(c,has,lv){try{if(lv===null||lv===undefined){if(c.exposureMode&&c.exposureMode.indexOf('continuous')>=0)track.applyConstraints({advanced:[{exposureMode:'continuous'}]}).catch(function(){});return;}
+  var R=has==='t'?c.exposureTime:has==='c'?c.exposureCompensation:c.brightness,v;
+  if(has==='t'){var lo=Math.max(R.min,1),hi=Math.max(lo+1,R.max);v=lo*Math.pow(hi/lo,lv/10);}else v=R.min+(R.max-R.min)*lv/10;
+  if(R.step)v=Math.round(v/R.step)*R.step;v=Math.max(R.min,Math.min(R.max,v));
+  var a=has==='t'?{exposureMode:'manual',exposureTime:v}:has==='c'?{exposureCompensation:v}:{brightness:v};track.applyConstraints({advanced:[a]}).catch(function(){});}catch(e){}}
 function applyZoom(z){put('zoom',z);try{track.applyConstraints({advanced:[{zoom:z}]});}catch(e){}}
 // 2. 숫자 칸 그리기
 var drag=null,ov=$('ov');
