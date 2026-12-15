@@ -403,6 +403,8 @@ $('autoGo').onclick=$('autoGo2').onclick=function(){$('autoMsg').textContent='�
   setTimeout(open,4000);setInterval(mark,10000);
 })();
 window.FzCam={tick:tick,S:S,autoFix:autoFix};
+/* v042 2026-12-15 조조: 공장 복도 PC 지킴이 창 자동 다시 열기(fz_watch.ps1)가 창마다 구분하도록 제목에 창 번호 표시 [fzN] */
+try{var _tt=function(){document.title='냉동고 지킴이 · 창 '+Fz.SLOT+(S.name?' · '+S.name:'')+' [fz'+Fz.SLOT+']'};_tt();setInterval(_tt,60000);}catch(e){}
 })();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
