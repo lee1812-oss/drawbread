@@ -38,7 +38,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 </style><script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head>
 <body>
-<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v045 · 12.16 05:50</span><span class="step" id="stepTag">설치</span></header>
+<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v046 · 12.16 06:26</span><span class="step" id="stepTag">설치</span></header>
 <div id="camPick" style="display:none;align-items:center;gap:10px;padding:8px 14px;background:#FFF7E6;border-bottom:1px solid #E8D9C0;font-size:17px;font-weight:700;color:#3B2716"><span style="white-space:nowrap">이 창의 카메라</span><select id="camSel" style="flex:1;min-height:48px;font-size:17px;border-radius:10px;border:2px solid #C9B7A2;padding:0 10px"></select><span id="camSlot" style="white-space:nowrap;color:#6b4226"></span></div>
 <main>
 <!-- 0 회사 열쇠 -->
@@ -331,12 +331,14 @@ function tick(){
   measure().then(photoCheck).then(function(o){PC=o;var r=o.r;
     try{posCheck(o.F);}catch(e){}
     if(r&&r.num!==null&&badFz(r)&&(String(lampCode()||'').charAt(1)==='1'||(defAt&&Date.now()-defAt<6*60000))){/* v044: 제상 램프가 꺼진 직후(6분)에도 판넬에 dF가 남아 -2로 읽힘(20:21) → 같이 제상으로 */r={text:'dF',num:null,conf:r.conf||0,by:'defguard'};} /* v043 2026-12-15 조조: 제상 램프가 켜진 채 판넬 「dF」를 「-2」로 잘못 읽어 냉동창고 1이 -2℃ 「높음」으로 기록됨 → 제상 램프 켜짐 + 냉동고에 안 맞는 값이면 숫자 대신 제상으로 처리 */
-var rw=rawWithLamps(r.text),dfr=r.num===null&&Fz.isDef&&Fz.isDef(rw); /* 2026-12-09 v006: 제상 중(dF)은 못 읽음으로 세지 않고 칸 자동 찾기도 하지 않음 */
+var rw=rawWithLamps(r.text),dfr=r.num===null&&Fz.isDef&&Fz.isDef(rw);
+    /* v046 2026-12-16 조조(조조 친구 카이 제안): 어떤 규칙으로 받은 값인지 「판독 근거」를 실시간 보기·서버로 같이 보냄 */
+    window.__fzBy=dfr?'제상 중 · 자동 제외':r.num===null?'못 읽음':(r.by==='recover'?'제상 뒤 회복 추세':r.by==='hist'||r.by==='photo-hist'?'직전 정상값과 대조':r.by==='tesseract'?'보조 읽기':r.by==='follow'||r.by==='scan'?'숫자 칸 다시 찾아 읽음':(r.again||r.agree)?'두 번 읽어 일치':r.by==='photo'?'사진 장면과 일치':'한 번 읽음'); /* 2026-12-09 v006: 제상 중(dF)은 못 읽음으로 세지 않고 칸 자동 찾기도 하지 않음 */
     if(r.num!==null){last=r.num;try{Fz.set('lastOk',{v:r.num,t:Date.now()});}catch(e){}}miss=(r.num===null&&!dfr?miss+1:0);if(dfr){defAt=Date.now();try{Fz.set('defAt',defAt);}catch(e){}}
     $('rVal').innerHTML=(r.num===null?(dfr?'제상 중':'못 읽음'):r.text+'<small>℃</small>');$('rConf').textContent=(r.conf||0)+'%'+(r.again?' (두 번 확인)':'')+(r.by==='tesseract'?' (보조 읽기)':'');
     var st=r.num===null?(dfr?'제상':'못읽음'):(r.num>S.limit?'높음':(typeof S.lo==='number'&&r.num<S.lo?'낮음':'정상'));setChip(st);$('rVal').style.color=(st==='높음'||st==='낮음')?'#c62828':'#1f1f1f';
     if(st==='높음'||st==='낮음'){if(!overSince)overSince=Date.now();}else overSince=0;
-    var body={a:'post',dev:S.dev,name:S.name,v:r.num,raw:mvRaw(rw),conf:r.conf||0,thumb:thumb(PC&&PC.F),pv:PC?PC.pv:null,pt:PC?PC.pt:null,camr:camRe.n,batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
+    var body={a:'post',by:window.__fzBy||'',dev:S.dev,name:S.name,v:r.num,raw:mvRaw(rw),conf:r.conf||0,thumb:thumb(PC&&PC.F),pv:PC?PC.pv:null,pt:PC?PC.pt:null,camr:camRe.n,batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
     return send(body);
   }).catch(function(e){$('rSrv').textContent='오류 '+(e&&e.message||'');}).then(function(){localAlarm();schedule();if(miss>=3)autoFix('3번 연속 못 읽음').then(autoDone);});}
 function send(body){return Fz.api(body).then(function(res){
@@ -386,7 +388,7 @@ $('autoGo').onclick=$('autoGo2').onclick=function(){$('autoMsg').textContent='�
 /* v037 2026-12-15 조조: 같은 냉동고 번호로 열린 다른 창(카메라를 안 쥔 옛 창)이 실시간 연결 이름을 먼저 차지하면, 지키는 창이 「-2」「-3」 예비 이름으로 열림 → 상황실·실시간 보기가 예비 이름도 찾아 붙음 */
 (function(){var peer=null,watchers=0,retry=0,pidx=0;
   function mark(){var e=$('rLive');if(e)e.textContent=watchers?('보는 사람 '+watchers+'명'):(peer&&peer.open?'켜짐 · 보는 사람 없음':'연결 준비 중');}
-  function info(c){var W=vw(),H=vh();try{c.send({t:'info',name:S.name||'',dev:S.dev,run:!!S.running,roi:(S.roi&&W)?{nx:S.roi.x/W,ny:S.roi.y/H,nw:S.roi.w/W,nh:S.roi.h/H}:null,val:$('rVal').textContent,chip:$('rChip').textContent,conf:$('rConf').textContent,ver:Fz.VER});}catch(x){}}
+  function info(c){var W=vw(),H=vh();try{c.send({t:'info',name:S.name||'',dev:S.dev,run:!!S.running,roi:(S.roi&&W)?{nx:S.roi.x/W,ny:S.roi.y/H,nw:S.roi.w/W,nh:S.roi.h/H}:null,val:$('rVal').textContent,chip:$('rChip').textContent,conf:$('rConf').textContent,by:window.__fzBy||'',ver:Fz.VER});}catch(x){}}
   function open(){
     if(!window.Peer||!S.dev){setTimeout(open,15000);return;}
     try{peer=new Peer('drawbread-fzcam-'+S.dev+['','-2','-3'][pidx],{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});}catch(e){setTimeout(open,30000);return;}
