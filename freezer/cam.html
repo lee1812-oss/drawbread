@@ -38,7 +38,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 </style><script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head>
 <body>
-<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v041 · 12.15 18:15</span><span class="step" id="stepTag">설치</span></header>
+<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v042 · 12.15 19:44</span><span class="step" id="stepTag">설치</span></header>
 <div id="camPick" style="display:none;align-items:center;gap:10px;padding:8px 14px;background:#FFF7E6;border-bottom:1px solid #E8D9C0;font-size:17px;font-weight:700;color:#3B2716"><span style="white-space:nowrap">이 창의 카메라</span><select id="camSel" style="flex:1;min-height:48px;font-size:17px;border-radius:10px;border:2px solid #C9B7A2;padding:0 10px"></select><span id="camSlot" style="white-space:nowrap;color:#6b4226"></span></div>
 <main>
 <!-- 0 회사 열쇠 -->
@@ -75,6 +75,31 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 </main>
 <div id="dim" class="hide">화면을 어둡게 해 두었어요<br>(읽기는 계속돼요)<br><br>누르면 밝아져요</div>
 <div id="alarm" class="hide"><div style="font-size:30px;font-weight:800">🚨 냉동고 온도 높음</div><div class="read" id="aVal">--</div><div id="aTxt" style="font-size:22px;margin:10px 0 20px"></div><button class="btn" id="aOk" style="background:#fff">확인했어요</button></div>
+<script>window.PC_GUARD_LIMIT=300;</script>
+<script>
+/* PC_GUARD v1 · 2026-12-15 조조 (공카 반복 고장 방지)
+   크롬은 한 화면 묶음에서 WebRTC 연결을 500개까지만 만든다. 카메라 화면이 꺼진 휴대폰·PC를 몇 시간 다시 찾다 보면
+   닫힌 연결이 쌓여 500개를 넘고, 그때부터 PeerJS가 「browser-incompatible」을 내며 모든 카메라가 막힌다(12/15 상황실 사고).
+   이 조각은 이 화면이 만든 연결 수를 세다가 한도(PC_GUARD_LIMIT)에 닿으면 화면을 조용히 새로 고쳐 비운다.
+   연결 만들기가 실패하면(칸이 가득 참) 칸이 빌 때까지 5초마다 시험하다가 비면 새로 고친다.
+   크게 보기·영상 재생·숫자 칸 맞추는 중(PC_GUARD_BUSY)에는 최대 20분 기다린다. 연속 새로고침은 30초→1분→…→10분 간격으로 늦춘다.
+   쓰는 곳: cctv/view.html·relay.html·phone.html, freezer/live.html·cam.html (PeerJS 스크립트보다 먼저 넣는다) */
+(function(){var R=window.RTCPeerConnection;if(!R||R.__pcg)return;
+var L=+(window.PC_GUARD_LIMIT||150),n=0,tripped=0,K='pcg_'+location.pathname,S=window.sessionStorage;
+function gs(k){try{return +S.getItem(K+k)||0}catch(e){return 0}}function ss(k,v){try{S.setItem(K+k,String(v))}catch(e){}}
+function busy(){try{return !!document.fullscreenElement||(typeof window.PC_GUARD_BUSY==='function'&&!!window.PC_GUARD_BUSY())}catch(e){return false}}
+function free(){try{var p=new R();p.close();return true}catch(e){return false}}
+function go(hard,t0){var k=gs('k'),gap=Math.min(600000,30000*Math.pow(2,k)),w=gap-(Date.now()-gs('t'));
+  if(w>0){setTimeout(function(){go(hard,t0)},Math.min(w,5000));return}
+  if(hard&&n<50&&!free()&&Date.now()-t0<300000){setTimeout(function(){go(hard,t0)},5000);return}
+  ss('t',Date.now());ss('k',k+1);try{console.warn('[PC_GUARD] 새로고침 · 만든 연결 '+n+(hard?' · 연결 칸 가득 참':''))}catch(e){}
+  try{window.PC_GUARD_NOTE&&window.PC_GUARD_NOTE(hard)}catch(e){}setTimeout(function(){location.reload()},300)}
+function trip(hard){if(tripped)return;tripped=1;var t0=Date.now();(function w(){if(!hard&&busy()&&Date.now()-t0<1200000){setTimeout(w,30000);return}go(hard,Date.now())})()}
+class G extends R{constructor(a,b){try{super(a,b)}catch(e){trip(1);throw e}n++;if(n>=L)trip(0)}}
+G.__pcg=1;window.RTCPeerConnection=G;if(window.webkitRTCPeerConnection)window.webkitRTCPeerConnection=G;
+setTimeout(function(){if(!tripped)ss('k',0)},600000);
+window.PC_GUARD={made:function(){return n},limit:L,trip:trip};})();
+</script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="fz_common.js"></script>
 <script src="fz_seg7.js"></script>

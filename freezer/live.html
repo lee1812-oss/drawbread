@@ -100,17 +100,43 @@ body.embed header{display:none}body.embed main{padding:8px 10px 12px;max-width:n
 </section>
 </main>
 <script src="fz_common.js"></script>
+<script>window.PC_GUARD_LIMIT=120;</script>
+<script>
+/* PC_GUARD v1 · 2026-12-15 조조 (공카 반복 고장 방지)
+   크롬은 한 화면 묶음에서 WebRTC 연결을 500개까지만 만든다. 카메라 화면이 꺼진 휴대폰·PC를 몇 시간 다시 찾다 보면
+   닫힌 연결이 쌓여 500개를 넘고, 그때부터 PeerJS가 「browser-incompatible」을 내며 모든 카메라가 막힌다(12/15 상황실 사고).
+   이 조각은 이 화면이 만든 연결 수를 세다가 한도(PC_GUARD_LIMIT)에 닿으면 화면을 조용히 새로 고쳐 비운다.
+   연결 만들기가 실패하면(칸이 가득 참) 칸이 빌 때까지 5초마다 시험하다가 비면 새로 고친다.
+   크게 보기·영상 재생·숫자 칸 맞추는 중(PC_GUARD_BUSY)에는 최대 20분 기다린다. 연속 새로고침은 30초→1분→…→10분 간격으로 늦춘다.
+   쓰는 곳: cctv/view.html·relay.html·phone.html, freezer/live.html·cam.html (PeerJS 스크립트보다 먼저 넣는다) */
+(function(){var R=window.RTCPeerConnection;if(!R||R.__pcg)return;
+var L=+(window.PC_GUARD_LIMIT||150),n=0,tripped=0,K='pcg_'+location.pathname,S=window.sessionStorage;
+function gs(k){try{return +S.getItem(K+k)||0}catch(e){return 0}}function ss(k,v){try{S.setItem(K+k,String(v))}catch(e){}}
+function busy(){try{return !!document.fullscreenElement||(typeof window.PC_GUARD_BUSY==='function'&&!!window.PC_GUARD_BUSY())}catch(e){return false}}
+function free(){try{var p=new R();p.close();return true}catch(e){return false}}
+function go(hard,t0){var k=gs('k'),gap=Math.min(600000,30000*Math.pow(2,k)),w=gap-(Date.now()-gs('t'));
+  if(w>0){setTimeout(function(){go(hard,t0)},Math.min(w,5000));return}
+  if(hard&&n<50&&!free()&&Date.now()-t0<300000){setTimeout(function(){go(hard,t0)},5000);return}
+  ss('t',Date.now());ss('k',k+1);try{console.warn('[PC_GUARD] 새로고침 · 만든 연결 '+n+(hard?' · 연결 칸 가득 참':''))}catch(e){}
+  try{window.PC_GUARD_NOTE&&window.PC_GUARD_NOTE(hard)}catch(e){}setTimeout(function(){location.reload()},300)}
+function trip(hard){if(tripped)return;tripped=1;var t0=Date.now();(function w(){if(!hard&&busy()&&Date.now()-t0<1200000){setTimeout(w,30000);return}go(hard,Date.now())})()}
+class G extends R{constructor(a,b){try{super(a,b)}catch(e){trip(1);throw e}n++;if(n>=L)trip(0)}}
+G.__pcg=1;window.RTCPeerConnection=G;if(window.webkitRTCPeerConnection)window.webkitRTCPeerConnection=G;
+setTimeout(function(){if(!tripped)ss('k',0)},600000);
+window.PC_GUARD={made:function(){return n},limit:L,trip:trip};})();
+</script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
+/* v042 2026-12-15 조조: 「공카」 요청. 오래 켜 두면 WebRTC 연결이 쌓여 browser-incompatible로 막히던 문제 → PC_GUARD 자동 정리 + 끊긴 카메라 재시도 2분 */
 /* v032 2026-12-13 조조: 이혜영 상무님 요청 「냉동고 1 실시간 화면, 캡처 사진 영역만 나오게, 불필요하게 많이 보여」 → 크게 보기 기본을 노란 네모 둘레만 잘라 보여 주기로 바꿈(전체 화면은 단추로)
    냉동고 실시간 보기 v028 (2026-12-13 조조, 이혜영 상무님 요청 「냉동고 지킴이 안에 실시간 보기를 넣어주세요」)
    냉동고 지킴이 화면(cam.html v028~)이 쥔 웹캠 영상을 그대로 받아 보여 줌. 따로 웹캠을 켜지 않으니 온도 기록이 멈추지 않음.
    연결 이름 = drawbread-fzcam-<기기 번호>(서버 목록은 회사 열쇠가 있어야 보임). 여러 대 동시에 보기 + 한 대 크게 보고 숫자 칸 옮기기·자동 맞추기 */
 (function(){
 'use strict';
-var BUILT='2026-12-15 18:27';
+var BUILT='2026-12-15 19:44';
 var $=function(i){return document.getElementById(i)};
-$('ver').textContent='v039 · '+BUILT.slice(5).replace('-','.');
+$('ver').textContent='v042 · '+BUILT.slice(5).replace('-','.');
 var bv=document.getElementById('bVer');bv.textContent=$('ver').textContent;bv.style.cssText='font-size:14px;font-weight:700;color:#5b4a3a;background:#f3e7da;border-radius:999px;padding:4px 10px;white-space:nowrap';
 var CROP=true;/* v032 기본은 숫자 칸만 보기 */
 var SLOTS=['냉동창고 1','냉동창고 2','냉장 창고 1번','냉동창고 A','냉동창고 B','냉동창고 C'];/* v039 2026-12-15: 이름 냉동고→냉동창고, 냉장 창고 1번(0~10℃) */
@@ -151,7 +177,7 @@ function srvLine(d){if(!d)return '';var t=d.vt?('서버 기록 '+(d.v==null?'-':
 function devOf(id){return devs.filter(function(x){return x.id===id;})[0];}
 
 /* ── 연결 */
-var SUF=['','-2','-3'];/* v034 2026-12-15: 카메라 창이 예비 이름(-2,-3)으로 열렸을 수 있어 차례로 찾음. 카메라를 안 쥔 창(run:false)에 붙으면 4초 뒤 다음 이름으로 */
+window.PC_GUARD_BUSY=function(){return !!bigId};var SUF=['','-2','-3'];/* v034 2026-12-15: 카메라 창이 예비 이름(-2,-3)으로 열렸을 수 있어 차례로 찾음. 카메라를 안 쥔 창(run:false)에 붙으면 4초 뒤 다음 이름으로 */
 function connect(id){
   var o=T[id]||(T[id]={id:id});
   if(!peer||peer.disconnected||peer.destroyed)return;
@@ -246,7 +272,7 @@ function openPeer(){
   peer.on('error',function(e){if(e.type==='peer-unavailable'){/* 그 카메라 화면이 아직 연결을 안 받음 → 아래 주기 재시도 */return;}if(/network|server-error|socket/.test(e.type)){try{peer.destroy();}catch(x){}setTimeout(openPeer,8000);}});
 }
 function start(){load();openPeer();setInterval(load,30000);
-  setInterval(function(){devs.forEach(function(d){var o=T[d.id]||{};if(!o.open&&(!o.tryAt||Date.now()-o.tryAt>20000)){if(o.tryAt)o.sx=((o.sx||0)+1)%3;connect(d.id);}paint(d.id);});},5000);}
+  setInterval(function(){devs.forEach(function(d){var o=T[d.id]||{};var dd=devOf(d.id),gap=dd&&(!dd.seen||Date.now()-dd.seen>600000)?120000:20000;/* v042: 서버 신호도 끊긴 카메라는 2분마다만 찾음(연결 쌓임 방지) */if(!o.open&&(!o.tryAt||Date.now()-o.tryAt>gap)){if(o.tryAt)o.sx=((o.sx||0)+1)%3;connect(d.id);}paint(d.id);});},5000);}
 if(!Fz.get('key',''))needKey();else start();
 })();
 </script>
