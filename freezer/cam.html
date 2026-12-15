@@ -365,7 +365,7 @@ function wakeOn(){if(!('wakeLock' in navigator)){$('rWake').textContent='지원 
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$('s3').classList.contains('hide')){wakeOn();setTimeout(tick,1500);}});
 function battOn(){if(!navigator.getBattery)return;navigator.getBattery().then(function(b){batt=b;function u(){$('rBat').innerHTML=Math.round(b.level*100)+'% '+(b.charging?'충전 중':'<span style="color:#c62828">충전기 빠짐</span>');}u();b.addEventListener('levelchange',u);b.addEventListener('chargingchange',u);});}
 function photoLabel(){$('photoMode').textContent={roi:'📷 사진: 숫자 칸만',full:'📷 사진: 전체 화면',none:'📷 사진: 저장 안 함'}[S.photo];}
-$('photoMode').onclick=function(){var o=['roi','full','none'];put('photo',o[(o.indexOf(S.photo)+1)%3]);if(S.photo==='full'&&!confirm('전체 화면 사진에는 지나가는 직원이 찍힐 수 있어요. 바꿀까요?'))put('photo','none');photoLabel();};
+$('photoMode').onclick=function(){var o=['roi','full','none'];put('photo',o[(o.indexOf(S.photo)+1)%3]);if(S.photo==='full'&&!confirm('전체 화면 사진에는 지나가는 직원이 찍힐 수 있어요. 바꿀까요?'))put('photo','roi');/* v047 2026-12-16 조조: 12/15 17:32 시험 중 이 단추가 「저장 안 함」으로 넘어가 냉동창고 2 사진이 14시간 멈춤 → 「전체 화면」 취소는 「숫자 칸만」으로, 「저장 안 함」은 한 번 더 묻기 */if(S.photo==='none'&&!confirm('사진을 저장하지 않으면 대시보드·보고에 사진이 안 나와요. 정말 끌까요?'))put('photo','roi');photoLabel();};
 $('dimGo').onclick=function(){$('dim').classList.remove('hide');};$('dim').onclick=function(){$('dim').classList.add('hide');};
 $('redo').onclick=function(){clearTimeout(timer);timer=null;step(2);drawOv();};
 function runStart(){if(!S.roi){alert('숫자 칸을 먼저 그려 주세요');return;}put('running',true);step(3);$('rName').textContent=S.name;$('rLim').textContent=limTxt();photoLabel();drawOv();wakeOn();battOn();tick();}
