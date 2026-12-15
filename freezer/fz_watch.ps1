@@ -1,10 +1,10 @@
-# fz_watch.ps1 v001 (2026-12-15 jojo) - factory corridor PC: reopen freezer watch windows if closed
+# fz_watch.ps1 v002 (2026-12-15 jojo) - factory corridor PC: reopen freezer watch windows if closed
 # Runs every 5 min (task JojoBiseo_FreezerWindows). Each cam.html window title ends with [fzN] (cam.html v042+).
 $ErrorActionPreference = 'SilentlyContinue'
 $log = 'C:\jojo\fz_watch.log'
 $chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 $wins = @(
-  @{ tag = '[fz1]'; args = '--profile-directory="Profile 1" --app-id=gnmdeshpmhagbelmincnedbjfifmjlgp' },
+  @{ tag = '[fz1]'; args = '--profile-directory="Profile 1" --app=https://lee1812-oss.github.io/drawbread/freezer/cam.html' },
   @{ tag = '[fz3]'; args = '--profile-directory="Profile 1" --app=https://lee1812-oss.github.io/drawbread/freezer/cam.html?cam=3' }
 )
 if (Test-Path 'C:\jojo\fz_watch_off.txt') { exit }
