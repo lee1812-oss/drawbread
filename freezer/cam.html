@@ -38,7 +38,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 </style><script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head>
 <body>
-<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v038 · 12.15 17:41</span><span class="step" id="stepTag">설치</span></header>
+<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v039 · 12.15 18:20</span><span class="step" id="stepTag">설치</span></header>
 <div id="camPick" style="display:none;align-items:center;gap:10px;padding:8px 14px;background:#FFF7E6;border-bottom:1px solid #E8D9C0;font-size:17px;font-weight:700;color:#3B2716"><span style="white-space:nowrap">이 창의 카메라</span><select id="camSel" style="flex:1;min-height:48px;font-size:17px;border-radius:10px;border:2px solid #C9B7A2;padding:0 10px"></select><span id="camSlot" style="white-space:nowrap;color:#6b4226"></span></div>
 <main>
 <!-- 0 회사 열쇠 -->
@@ -108,8 +108,9 @@ function camPickGo(){var sel=$('camSel'),id=sel.value;if(!id||id===S.camId)retur
 function camOn(){ if(stream&&track&&track.readyState==='live')return Promise.resolve();
   if(stream){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}stream=null;track=null;}
   if(Fz.SLOT!=='1'&&!S.camId&&!Fz.demo){camList();try{$('camPick').style.display='flex';$('camSlot').textContent='↑ 이 창이 쓸 카메라를 먼저 고르세요';}catch(e){}return Promise.reject(new Error('카메라를 먼저 고르세요'));}/* v036: 창 2는 다른 냉동고 카메라를 잘못 잡지 않게 고르기 전엔 안 켬 */
-  var vc=S.camId?{deviceId:{exact:S.camId},width:{ideal:1920},height:{ideal:1080}}:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}};/* v035: 고른 카메라(또는 처음 잡힌 카메라)를 기억해 한 PC에 웹캠이 여러 대여도 바뀌지 않게 */
-  return navigator.mediaDevices.getUserMedia({audio:false,video:vc}).then(function(s){stream=s;track=s.getVideoTracks()[0];try{var gs=track.getSettings&&track.getSettings();if(gs&&gs.deviceId&&!S.camId&&!Fz.demo&&Fz.SLOT==='1')put('camId',gs.deviceId);ownSet(S.camId||(gs&&gs.deviceId));}catch(e){}camList();
+  var RES=[[1920,1080],[1280,720],[640,480]],ri=Math.min(RES.length-1,Number(S.camRes||0));function vcOf(k){var w=RES[k][0],h=RES[k][1],o=S.camId?{deviceId:{exact:S.camId}}:{facingMode:{ideal:'environment'}};o.width={ideal:w};o.height={ideal:h};if(k>0)o.frameRate={ideal:10,max:15};return o;}/* v039 2026-12-15 조조: 한 PC에 같은 웹캠 2대면 USB 폭이 모자라 둘째 카메라가 NotReadableError → 해상도를 단계로 낮춰 다시 켜고, 성공한 단계를 그 창에 기억 *//* v035: 고른 카메라(또는 처음 잡힌 카메라)를 기억해 한 PC에 웹캠이 여러 대여도 바뀌지 않게 */
+  function gum(k){return navigator.mediaDevices.getUserMedia({audio:false,video:vcOf(k)}).then(function(s){if(k!==Number(S.camRes||0))put('camRes',k);return s;},function(e){if(k<RES.length-1&&e&&/NotReadable|TrackStart|Overconstrained|Abort/.test(e.name||''))return gum(k+1);throw e;});}
+  return gum(ri).then(function(s){stream=s;track=s.getVideoTracks()[0];try{var gs=track.getSettings&&track.getSettings();if(gs&&gs.deviceId&&!S.camId&&!Fz.demo&&Fz.SLOT==='1')put('camId',gs.deviceId);ownSet(S.camId||(gs&&gs.deviceId));}catch(e){}camList();
     try{track.addEventListener('ended',function(){if(track&&track.readyState==='ended')camLost('카메라 연결 끊김');});}catch(e){}
     $('v').srcObject=s;$('v2').srcObject=s;
     return new Promise(function(ok){var done=false;function fin(){if(done)return;done=true;$('v').play().catch(function(){});$('v2').play().catch(function(){});ok();}$('v').onloadedmetadata=fin;setTimeout(fin,5000);});}).then(zoomUI);}
@@ -300,15 +301,15 @@ function tick(){
     var rw=rawWithLamps(r.text),dfr=r.num===null&&Fz.isDef&&Fz.isDef(rw); /* 2026-12-09 v006: 제상 중(dF)은 못 읽음으로 세지 않고 칸 자동 찾기도 하지 않음 */
     if(r.num!==null){last=r.num;try{Fz.set('lastOk',{v:r.num,t:Date.now()});}catch(e){}}miss=(r.num===null&&!dfr?miss+1:0);if(dfr){defAt=Date.now();try{Fz.set('defAt',defAt);}catch(e){}}
     $('rVal').innerHTML=(r.num===null?(dfr?'제상 중':'못 읽음'):r.text+'<small>℃</small>');$('rConf').textContent=(r.conf||0)+'%'+(r.again?' (두 번 확인)':'')+(r.by==='tesseract'?' (보조 읽기)':'');
-    var st=r.num===null?(dfr?'제상':'못읽음'):(r.num>S.limit?'높음':'정상');setChip(st);$('rVal').style.color=st==='높음'?'#c62828':'#1f1f1f';
-    if(st==='높음'){if(!overSince)overSince=Date.now();}else overSince=0;
+    var st=r.num===null?(dfr?'제상':'못읽음'):(r.num>S.limit?'높음':(typeof S.lo==='number'&&r.num<S.lo?'낮음':'정상'));setChip(st);$('rVal').style.color=(st==='높음'||st==='낮음')?'#c62828':'#1f1f1f';
+    if(st==='높음'||st==='낮음'){if(!overSince)overSince=Date.now();}else overSince=0;
     var body={a:'post',dev:S.dev,name:S.name,v:r.num,raw:mvRaw(rw),conf:r.conf||0,thumb:thumb(PC&&PC.F),pv:PC?PC.pv:null,pt:PC?PC.pt:null,camr:camRe.n,batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
     return send(body);
   }).catch(function(e){$('rSrv').textContent='오류 '+(e&&e.message||'');}).then(function(){localAlarm();schedule();if(miss>=3)autoFix('3번 연속 못 읽음').then(autoDone);});}
 function send(body){return Fz.api(body).then(function(res){
     if(!res.ok){$('rSrv').textContent=res.err==='key'?'열쇠 오류':'저장 실패';return;}
     $('rSrv').textContent='저장됨 '+new Date().toTimeString().slice(0,5);
-    if(res.cfg){put('limit',res.cfg.limit);put('minutes',res.cfg.minutes);put('interval',res.cfg.interval);if(res.cfg.name)put('name',res.cfg.name);$('rLim').textContent=S.limit+'℃ 이하 · '+S.minutes+'분';$('rName').textContent=S.name;}
+    if(res.cfg){put('limit',res.cfg.limit);put('lo',(typeof res.cfg.lo==='number'?res.cfg.lo:null));put('minutes',res.cfg.minutes);put('interval',res.cfg.interval);if(res.cfg.name)put('name',res.cfg.name);$('rLim').textContent=limTxt();$('rName').textContent=S.name;}
     if(res.alarm)serverAlarm=true;else serverAlarm=false;
     if(res.cmd==='now')setTimeout(tick,1500);if(res.cmd==='auto')autoFix('원격 요청',true).then(autoDone);if(res.cmd==='reload')setTimeout(function(){location.reload();},500);
     flush();
@@ -316,9 +317,10 @@ function send(body){return Fz.api(body).then(function(res){
     body.thumb='';q.push(body);if(q.length>300)q=q.slice(-300);Fz.set('q',q);$('rSrv').textContent='연결 안 됨 · 모아 둔 기록 '+q.length+'건';});}
 var serverAlarm=false;
 function flush(){if(!q.length)return;var b=q.shift();Fz.set('q',q);Fz.api(b).then(function(){if(q.length)setTimeout(flush,800);}).catch(function(){q.unshift(b);Fz.set('q',q);});}
+function limTxt(){return (typeof S.lo==='number'?S.lo+'~'+S.limit+'℃ 사이':S.limit+'℃ 이하')+' · '+S.minutes+'분';}/* v039: 냉장고처럼 아래 기준이 있으면 「0~10℃ 사이」 */
 function setChip(st){var s=Fz.ST[st]||Fz.ST[''];$('rChip').textContent=s.t;$('rChip').style.color=s.c;$('rChip').style.background=s.bg;}
 function localAlarm(){var on=serverAlarm||(overSince&&Date.now()-overSince>=S.minutes*60000);
-  if(on&&Date.now()-alarmAck>30*60000){$('alarm').classList.remove('hide');$('aVal').textContent=(last===null?'--':last)+'℃';$('aTxt').textContent=S.name+' · 기준 '+S.limit+'℃ 넘음';}
+  if(on&&Date.now()-alarmAck>30*60000){$('alarm').classList.remove('hide');$('aVal').textContent=(last===null?'--':last)+'℃';$('aTxt').textContent=S.name+' · 기준 '+(typeof S.lo==='number'&&last!==null&&last<S.lo?S.lo+'℃ 아래':S.limit+'℃ 넘음');}
   if(!on)$('alarm').classList.add('hide');}
 $('aOk').onclick=function(){alarmAck=Date.now();$('alarm').classList.add('hide');};
 var nextAt=0;function schedule(){var ms=Math.max(1,S.interval)*60000;nextAt=Date.now()+ms;timer=setTimeout(tick,ms);}
@@ -331,7 +333,7 @@ function photoLabel(){$('photoMode').textContent={roi:'📷 사진: 숫자 칸�
 $('photoMode').onclick=function(){var o=['roi','full','none'];put('photo',o[(o.indexOf(S.photo)+1)%3]);if(S.photo==='full'&&!confirm('전체 화면 사진에는 지나가는 직원이 찍힐 수 있어요. 바꿀까요?'))put('photo','none');photoLabel();};
 $('dimGo').onclick=function(){$('dim').classList.remove('hide');};$('dim').onclick=function(){$('dim').classList.add('hide');};
 $('redo').onclick=function(){clearTimeout(timer);timer=null;step(2);drawOv();};
-function runStart(){if(!S.roi){alert('숫자 칸을 먼저 그려 주세요');return;}put('running',true);step(3);$('rName').textContent=S.name;$('rLim').textContent=S.limit+'℃ 이하 · '+S.minutes+'분';photoLabel();drawOv();wakeOn();battOn();tick();}
+function runStart(){if(!S.roi){alert('숫자 칸을 먼저 그려 주세요');return;}put('running',true);step(3);$('rName').textContent=S.name;$('rLim').textContent=limTxt();photoLabel();drawOv();wakeOn();battOn();tick();}
 // 시작 지점
 if(!Fz.demo&&!S.key)step(0);else if(!S.name)step(1);
 else (function boot(n){camOn().then(function(){drawOv();if(S.running&&S.roi)runStart();else step(2);}).catch(function(){step(1);/* v034: 지키던 중 새로 열렸는데 카메라가 바로 안 켜지면(앞 화면이 카메라를 늦게 놓음 등) 손대지 않아도 다시 시도 */if(S.running&&S.roi&&n<60)setTimeout(function(){boot(n+1);},n<6?10000:60000);});})(0);

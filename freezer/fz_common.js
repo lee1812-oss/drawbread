@@ -1,7 +1,7 @@
 /* 빵을그리다 냉동고 지킴이 — 공통(서버 주소, 열쇠 보관, 시험용 가짜 자료) v001 */
 (function (G) {
   'use strict';
-  var FZ_VER = 'v038';
+  var FZ_VER = 'v039';
   // 서버(Apps Script 웹 앱) 주소. 열쇠가 없으면 아무것도 못 읽고 못 쓴다.
   var FZ_API = 'https://script.google.com/macros/s/AKfycbx1HPzq2ET-snCvGVhN3yU3K-Xi9FEQVUFCe9D9PjVICYGt4n-fh3pGRW1oxlxOalFO/exec';
   var SLOT = ((location.search.match(/[?&]cam=(\d)/) || [])[1]) || '1';
@@ -62,6 +62,7 @@
   var ST = {
     '정상': { c: '#1a7f37', bg: '#e8f5ec', t: '정상' },
     '높음': { c: '#c62828', bg: '#fdecec', t: '기준 넘음' },
+    '낮음': { c: '#c62828', bg: '#fdecec', t: '기준보다 낮음' }, /* v039 2026-12-15: 냉장고 0℃ 아래 */
     '못읽음': { c: '#b45309', bg: '#fff4e5', t: '숫자 못 읽음' },
     '제상': { c: '#1d4ed8', bg: '#e8f0fe', t: '제상 중' }, /* 2026-12-09 v006: 판넬 「dF」+제상 램프 = 성에 녹이는 중 (고장 아님) */
     '끊김': { c: '#4b5563', bg: '#eef0f3', t: '공폰 신호 끊김' },
