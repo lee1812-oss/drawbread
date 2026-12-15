@@ -38,7 +38,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 </style><script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head>
 <body>
-<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v037 · 12.15 07:55</span><span class="step" id="stepTag">설치</span></header>
+<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v038 · 12.15 17:41</span><span class="step" id="stepTag">설치</span></header>
 <div id="camPick" style="display:none;align-items:center;gap:10px;padding:8px 14px;background:#FFF7E6;border-bottom:1px solid #E8D9C0;font-size:17px;font-weight:700;color:#3B2716"><span style="white-space:nowrap">이 창의 카메라</span><select id="camSel" style="flex:1;min-height:48px;font-size:17px;border-radius:10px;border:2px solid #C9B7A2;padding:0 10px"></select><span id="camSlot" style="white-space:nowrap;color:#6b4226"></span></div>
 <main>
 <!-- 0 회사 열쇠 -->
@@ -82,8 +82,16 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 <script>
 (function(){
 var $=function(id){return document.getElementById(id);};
-var S=Fz.load();(function(){/* v036 조조: cam.html?cam=2&dev=…&name=… → 처음 설치(이름 없음)일 때만 기존 기기번호·이름을 이어받음(냉동고 1을 키오스크→공장 복도로 옮길 때 기록·대시보드 그대로) */var q=location.search;var qd=(q.match(/[?&]dev=(fz[a-z0-9]{4,12})/)||[])[1],qn=(q.match(/[?&]name=([^&]+)/)||[])[1];if(!S.name&&!S.running){if(qd)S.dev=qd;if(qn)try{S.name=decodeURIComponent(qn);}catch(e){}}})(); S.dev=S.dev||('fz'+Fz.rid(8)); S.n=S.n||4; S.dp=(S.dp===undefined?1:S.dp); S.photo=S.photo||'roi'; S.interval=S.interval||1; S.limit=(S.limit===undefined?-18:S.limit); S.minutes=S.minutes||10; Fz.save(S);
+var S=Fz.load();(function(){/* v036 조조: cam.html?cam=2&dev=…&name=… → 처음 설치(이름 없음)일 때만 기존 기기번호·이름을 이어받음(냉동고 1을 키오스크→공장 복도로 옮길 때 기록·대시보드 그대로) */var q=location.search;var qd=(q.match(/[?&]dev=(fz[a-z0-9]{4,12})/)||[])[1],qn=(q.match(/[?&]name=([^&]+)/)||[])[1];var qp=(q.match(/[?&]pick=([^&]+)/)||[])[1];if(qp&&!S.camId&&!S.name)try{S.camId=decodeURIComponent(qp);}catch(e){}/* v038: 다른 창에서 넘겨준 카메라 */if(!S.name&&!S.running){if(qd)S.dev=qd;if(qn)try{S.name=decodeURIComponent(qn);}catch(e){}}})(); S.dev=S.dev||('fz'+Fz.rid(8)); S.n=S.n||4; S.dp=(S.dp===undefined?1:S.dp); S.photo=S.photo||'roi'; S.interval=S.interval||1; S.limit=(S.limit===undefined?-18:S.limit); S.minutes=S.minutes||10; Fz.save(S);
 function put(k,v){S[k]=v;Fz.set(k,v);}
+/* v038 2026-12-15 조조: 한 PC 카메라 여러 대 — 카메라 1대 = 창 1개 = 기기번호 1개. 이 창(이미 이름·카메라가 정해진 창)에서 카메라를 바꾸면
+   그 창의 기기 기록(예: 냉동고 2)에 다른 냉장고 값이 섞이고 숫자 칸·자동 맞추기 설정도 섞였음(12/15 공장 복도 냉장 창고 카메라 사례).
+   → 카메라마다 담당 창을 기억(drawbread.freezer.camOwner)하고, 다른 창 담당 카메라를 고르면 그 창으로, 새 카메라를 고르면 새 창(빈 번호)으로 보냄 */
+var OWN_K='drawbread.freezer.camOwner';
+function ownGet(){try{return JSON.parse(localStorage.getItem(OWN_K)||'{}')||{};}catch(e){return {};}}
+function ownSet(id){if(!id||Fz.demo)return;try{var o=ownGet();for(var k in o){if(o[k]===Fz.SLOT&&k!==id)delete o[k];}o[id]=Fz.SLOT;localStorage.setItem(OWN_K,JSON.stringify(o));}catch(e){}}
+function slotUsed(n){try{var x=JSON.parse(localStorage.getItem('drawbread.freezer.v1'+(n!=='1'?'.c'+n:''))||'{}');return !!(x.name||x.camId);}catch(e){return false;}}
+function freeSlot(){var o=ownGet(),own={};for(var k in o)own[o[k]]=1;for(var n=3;n<=9;n++){var s=String(n);if(!slotUsed(s)&&!own[s])return s;}return null;}
 var miss=0,autoAt=0,autoFail=0,autoBusy=false,stream=null,track=null,timer=null,wake=null,last=(function(){var o=Fz.get('lastOk',null);return o&&Date.now()-o.t<120*60000?o.v:null;})()/* v010: 새로 열어도 직전 정상값을 기억. v014: 120분까지 기억(「-」 붙이기는 signWin이 30분 또는 제상 뒤 120분으로 따로 제한) */,overSince=0,alarmAck=0,batt=null,q=Fz.get('q',[]);
 function step(n){['s0','s1','s2','s3'].forEach(function(x,i){$(x).classList.toggle('hide',i!==n);});$('stepTag').textContent=['설치 1/3','설치 2/3','설치 3/3','지키는 중'][n];window.scrollTo(0,0);}
 // 0. 열쇠
@@ -96,12 +104,12 @@ $('nmGo').onclick=function(){var n=$('nm').value.trim()||'냉동고';put('name',
    이제 끊김·검은 화면·영상 멈춤을 알아채면 카메라를 스스로 다시 켬. 해상도 요청은 그대로(숫자 칸 좌표 유지). */
 var camRe={n:0,at:0,why:'',busy:false,dark:0,mute:0,lastTry:0};
 function camList(){try{navigator.mediaDevices.enumerateDevices().then(function(ds){var v=ds.filter(function(x){return x.kind==='videoinput';}),sel=$('camSel'),box=$('camPick');if(!sel||!box)return;var cur=S.camId||(track&&track.getSettings&&track.getSettings().deviceId)||'';sel.innerHTML=(Fz.SLOT!=='1'&&!S.camId?'<option value="">— 카메라 고르기 —</option>':'')+v.map(function(x,i){return '<option value="'+x.deviceId+'"'+(x.deviceId===cur?' selected':'')+'>'+(i+1)+'번 카메라 · '+(x.label||'이름 없음').replace(/</g,'')+'</option>';}).join('');box.style.display=(v.length>1||Fz.SLOT!=='1')?'flex':'none';$('camSlot').textContent=Fz.SLOT!=='1'?('창 '+Fz.SLOT):'';});}catch(e){}}
-function camPickGo(){var id=$('camSel').value;if(!id||id===S.camId)return;put('camId',id);if(stream){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}}stream=null;track=null;camOn().then(function(){drawOv&&drawOv();}).catch(function(){});}
+function camPickGo(){var sel=$('camSel'),id=sel.value;if(!id||id===S.camId)return;var ow=ownGet()[id];if(ow&&ow!==Fz.SLOT){alert('이 카메라는 「창 '+ow+'」가 지키는 카메라예요.\n그 창으로 바꿔 드릴게요. (이 창의 카메라는 그대로)');sel.value=S.camId||'';location.href='cam.html'+(ow==='1'?'':'?cam='+ow);return;}if(S.camId&&S.name){var fs2=freeSlot();sel.value=S.camId;if(!fs2){alert('빈 창 번호가 없어요. 조조에게 알려 주세요.');return;}alert('이 창은 「'+S.name+'」 담당이라 카메라를 바꾸지 않아요.\n새 카메라는 새 창(창 '+fs2+')에서 이름·숫자 칸을 따로 정해요.');var w=window.open('cam.html?cam='+fs2+'&pick='+encodeURIComponent(id),'_blank');if(!w)location.href='cam.html?cam='+fs2+'&pick='+encodeURIComponent(id);return;}put('camId',id);ownSet(id);if(stream){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}}stream=null;track=null;camOn().then(function(){drawOv&&drawOv();}).catch(function(){});}
 function camOn(){ if(stream&&track&&track.readyState==='live')return Promise.resolve();
   if(stream){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}stream=null;track=null;}
   if(Fz.SLOT!=='1'&&!S.camId&&!Fz.demo){camList();try{$('camPick').style.display='flex';$('camSlot').textContent='↑ 이 창이 쓸 카메라를 먼저 고르세요';}catch(e){}return Promise.reject(new Error('카메라를 먼저 고르세요'));}/* v036: 창 2는 다른 냉동고 카메라를 잘못 잡지 않게 고르기 전엔 안 켬 */
   var vc=S.camId?{deviceId:{exact:S.camId},width:{ideal:1920},height:{ideal:1080}}:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}};/* v035: 고른 카메라(또는 처음 잡힌 카메라)를 기억해 한 PC에 웹캠이 여러 대여도 바뀌지 않게 */
-  return navigator.mediaDevices.getUserMedia({audio:false,video:vc}).then(function(s){stream=s;track=s.getVideoTracks()[0];try{var gs=track.getSettings&&track.getSettings();if(gs&&gs.deviceId&&!S.camId&&!Fz.demo&&Fz.SLOT==='1')put('camId',gs.deviceId);}catch(e){}camList();
+  return navigator.mediaDevices.getUserMedia({audio:false,video:vc}).then(function(s){stream=s;track=s.getVideoTracks()[0];try{var gs=track.getSettings&&track.getSettings();if(gs&&gs.deviceId&&!S.camId&&!Fz.demo&&Fz.SLOT==='1')put('camId',gs.deviceId);ownSet(S.camId||(gs&&gs.deviceId));}catch(e){}camList();
     try{track.addEventListener('ended',function(){if(track&&track.readyState==='ended')camLost('카메라 연결 끊김');});}catch(e){}
     $('v').srcObject=s;$('v2').srcObject=s;
     return new Promise(function(ok){var done=false;function fin(){if(done)return;done=true;$('v').play().catch(function(){});$('v2').play().catch(function(){});ok();}$('v').onloadedmetadata=fin;setTimeout(fin,5000);});}).then(zoomUI);}
