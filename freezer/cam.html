@@ -38,7 +38,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 </style><script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head>
 <body>
-<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v042 · 12.15 19:44</span><span class="step" id="stepTag">설치</span></header>
+<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v043 · 12.15 20:12</span><span class="step" id="stepTag">설치</span></header>
 <div id="camPick" style="display:none;align-items:center;gap:10px;padding:8px 14px;background:#FFF7E6;border-bottom:1px solid #E8D9C0;font-size:17px;font-weight:700;color:#3B2716"><span style="white-space:nowrap">이 창의 카메라</span><select id="camSel" style="flex:1;min-height:48px;font-size:17px;border-radius:10px;border:2px solid #C9B7A2;padding:0 10px"></select><span id="camSlot" style="white-space:nowrap;color:#6b4226"></span></div>
 <main>
 <!-- 0 회사 열쇠 -->
@@ -326,7 +326,8 @@ function tick(){
   var PC=null;
   measure().then(photoCheck).then(function(o){PC=o;var r=o.r;
     try{posCheck(o.F);}catch(e){}
-    var rw=rawWithLamps(r.text),dfr=r.num===null&&Fz.isDef&&Fz.isDef(rw); /* 2026-12-09 v006: 제상 중(dF)은 못 읽음으로 세지 않고 칸 자동 찾기도 하지 않음 */
+    if(r&&r.num!==null&&badFz(r)&&String(lampCode()||'').charAt(1)==='1'){r={text:'dF',num:null,conf:r.conf||0,by:'defguard'};} /* v043 2026-12-15 조조: 제상 램프가 켜진 채 판넬 「dF」를 「-2」로 잘못 읽어 냉동창고 1이 -2℃ 「높음」으로 기록됨 → 제상 램프 켜짐 + 냉동고에 안 맞는 값이면 숫자 대신 제상으로 처리 */
+var rw=rawWithLamps(r.text),dfr=r.num===null&&Fz.isDef&&Fz.isDef(rw); /* 2026-12-09 v006: 제상 중(dF)은 못 읽음으로 세지 않고 칸 자동 찾기도 하지 않음 */
     if(r.num!==null){last=r.num;try{Fz.set('lastOk',{v:r.num,t:Date.now()});}catch(e){}}miss=(r.num===null&&!dfr?miss+1:0);if(dfr){defAt=Date.now();try{Fz.set('defAt',defAt);}catch(e){}}
     $('rVal').innerHTML=(r.num===null?(dfr?'제상 중':'못 읽음'):r.text+'<small>℃</small>');$('rConf').textContent=(r.conf||0)+'%'+(r.again?' (두 번 확인)':'')+(r.by==='tesseract'?' (보조 읽기)':'');
     var st=r.num===null?(dfr?'제상':'못읽음'):(r.num>S.limit?'높음':(typeof S.lo==='number'&&r.num<S.lo?'낮음':'정상'));setChip(st);$('rVal').style.color=(st==='높음'||st==='낮음')?'#c62828':'#1f1f1f';
