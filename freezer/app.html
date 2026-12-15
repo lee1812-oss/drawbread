@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0D1C42">
-<title>냉동고 온도 · 빵을그리다</title>
+<title>냉동·냉장 창고 온도 · 빵을그리다</title>
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="app-192.png"><link rel="apple-touch-icon" href="app-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -60,7 +60,7 @@ main{padding:14px 14px 40px;max-width:1100px;margin:0 auto}
 </style>
 <script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head><body>
-<header><div class="hrow"><h1>냉동고·냉장고 온도</h1><span class="sp"></span><button class="rbtn" id="rf">새로고침</button></div><div class="hrow r2"><span id="ver"></span><span id="upd">불러오는 중…</span></div></header>
+<header><div class="hrow"><h1>냉동·냉장 창고 온도</h1><span class="sp"></span><button class="rbtn" id="rf">새로고침</button></div><div class="hrow r2"><span id="ver"></span><span id="upd">불러오는 중…</span></div></header>
 <main>
 <div id="keyBox"><b>회사 열쇠를 한 번만 넣어 주세요</b><p>열쇠는 이혜영 상무님께 받아 주세요.<br>이 휴대폰에 저장되어 다음부터는 묻지 않아요.</p><input id="key" type="password" autocomplete="off" placeholder="회사 열쇠"><button id="keyGo">확인</button><span id="keyMsg"></span></div>
 <div class="grid" id="grid"></div>
@@ -76,11 +76,11 @@ main{padding:14px 14px 40px;max-width:1100px;margin:0 auto}
    · 색: 정상 노랑, 기준 넘음 빨강, 숫자 못 읽음·끊김 흰색(업무 대시보드와 같음). 기준은 서버 값(냉동고 1 -30℃, 냉동고 2 -18℃) */
 (function(){
 'use strict';
-var APP_VER='v003',BUILT='2026-12-15 17:33';
+var APP_VER='v004',BUILT='2026-12-15 18:27';/* v004 2026-12-15: 이름 냉동고→냉동창고(상무님 요청), 냉장 창고 1번 정상 0~10℃(아래 기준 lo) 반영 */
 var $=function(i){return document.getElementById(i)};
 $('ver').textContent=APP_VER+' · '+BUILT.slice(5).replace('-','.');
-var SLOTS=['냉동고 1','냉동고 2','냉동고 A','냉동고 B','냉동고 C'];
-var ALIAS={corridor:'냉동고 2'},ALIAS_ID={fz3zhf44uj:'냉동고 1',fz32dy8w82:'냉동고 2'};
+var SLOTS=['냉동창고 1','냉동창고 2','냉동창고 A','냉동창고 B','냉동창고 C'];
+var ALIAS={corridor:'냉동창고 2','냉동고 1':'냉동창고 1','냉동고 2':'냉동창고 2','냉동고':'냉동창고 1'},ALIAS_ID={fz3zhf44uj:'냉동창고 1',fz32dy8w82:'냉동창고 2',fz76e59m76:'냉장 창고 1번'};
 var HIDE={fzfjjxekzv:1};/* 12/9부터 안 쓰는 옛 기기 */
 var SER={},serAt={},devs=[],now0=Date.now(),timer=null;
 function label(d){return ALIAS_ID[d.id]||ALIAS[d.name]||d.name;}
@@ -92,23 +92,24 @@ function state(d){
   var s=d.st||'';
   if(!d.seen||now0-d.seen>10*60000||s==='끊김')return ['off','신호 끊김'];
   if(s==='제상')return ['warn','제상 중'];
-  if(s==='못읽음'&&d.v!=null&&d.vt&&d.seen-d.vt<5*60000)return d.v>d.limit?overSt(d):['ok','정상'];
+  if(s==='못읽음'&&d.v!=null&&d.vt&&d.seen-d.vt<5*60000)return out(d)?overSt(d):['ok','정상'];
   if(s==='못읽음'||d.v==null)return ['warn','숫자 못 읽음'];
-  if(s==='높음')return overSt(d);
-  return d.v>d.limit?overSt(d):['ok','정상'];
+  if(s==='높음'||s==='낮음')return overSt(d);
+  return out(d)?overSt(d):['ok','정상'];
 }
 /* v002: 업무 대시보드 v186과 같은 우리 기준 — 주황 = 일시 상승(60분 안·기준+6℃ 이하), 빨강 = 확인 필요(60분 넘음 또는 기준+6℃ 넘음) */
-function overSt(d){var m=d.overMin||0;if(d.v!=null&&d.v>d.limit+6)return ['hi','확인 필요'];if(m>60)return ['hi','확인 필요 '+m+'분'];return ['tmp','일시 상승 '+m+'분'];}
+function out(d){return d.v>d.limit||(d.lo!=null&&d.v<d.lo);}
+function overSt(d){var m=d.overMin||0;if(d.lo!=null&&d.v!=null&&d.v<d.lo){if(d.v<d.lo-6)return ['hi','확인 필요'];if(m>60)return ['hi','확인 필요 '+m+'분'];return ['tmp','일시 하강 '+m+'분'];}if(d.v!=null&&d.v>d.limit+6)return ['hi','확인 필요'];if(m>60)return ['hi','확인 필요 '+m+'분'];return ['tmp','일시 상승 '+m+'분'];}
 var CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg>';
 function chart(d){
   var neg=d.limit<0,p=(SER[d.id]||[]).filter(function(x){return x[1]!=null&&x[1]>-40&&x[1]<40&&(!neg||x[1]<0);});
   if(p.length<2)return '';
-  var W=600,H=92,L=8,R=8,T=8,B=8,t1=now0,t0=t1-6*3600000,lo=d.limit,hi=d.limit;
+  var W=600,H=92,L=8,R=8,T=8,B=8,t1=now0,t0=t1-6*3600000,lo=d.lo!=null?Math.min(d.lo,d.limit):d.limit,hi=d.limit;
   p.forEach(function(x){lo=Math.min(lo,x[1]);hi=Math.max(hi,x[1]);});lo=Math.floor(lo-1);hi=Math.ceil(hi+1);
   var X=function(t){return L+(W-L-R)*(t-t0)/(t1-t0)},Y=function(v){return T+(H-T-B)*(hi-v)/(hi-lo)};
   var ln=p.map(function(x,i){return (i?'L':'M')+X(x[0]).toFixed(1)+' '+Y(x[1]).toFixed(1);}).join(' ');
   var st=state(d)[0],col=st==='hi'?'#fff':'#0D1C42',lim=st==='hi'?'#fff':'#C62828';
-  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-label="최근 6시간 온도"><line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(d.limit).toFixed(1)+'" y2="'+Y(d.limit).toFixed(1)+'" stroke="'+lim+'" stroke-width="2" stroke-dasharray="8 6" vector-effect="non-scaling-stroke"/><path d="'+ln+'" fill="none" stroke="'+col+'" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-label="최근 6시간 온도"><line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(d.limit).toFixed(1)+'" y2="'+Y(d.limit).toFixed(1)+'" stroke="'+lim+'" stroke-width="2" stroke-dasharray="8 6" vector-effect="non-scaling-stroke"/>'+(d.lo!=null?'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(d.lo).toFixed(1)+'" y2="'+Y(d.lo).toFixed(1)+'" stroke="'+lim+'" stroke-width="2" stroke-dasharray="8 6" vector-effect="non-scaling-stroke"/>':'')+'<path d="'+ln+'" fill="none" stroke="'+col+'" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
 }
 function emptyCard(n){return '<div class="card empty off"><div class="hd"><span class="nm">'+esc(n)+'</span><span class="badge">연결 전</span></div><div class="val">--<small>℃</small></div><div class="meta">아직 카메라가 연결되지 않았어요</div><div class="lim">&nbsp;</div><div class="act"><span class="live">'+CAM+'카메라 준비 중</span></div></div>';}
 function card(n,d){
@@ -118,7 +119,7 @@ function card(n,d){
   else if(s[1]==='제상 중')meta='성에 녹이는 중이에요(고장 아님)';
   else meta=hm(d.vt)+' 측정';
   return '<div class="card '+s[0]+'"><div class="hd"><span class="nm">'+esc(n)+'</span><span class="badge">'+s[1]+'</span></div>'+
-    '<div class="val">'+(showV?f1(d.v):'--')+'<small>℃</small></div><div class="meta">'+meta+'</div><div class="lim">기준 '+d.limit+'℃ 이하 · 최근 6시간</div>'+chart(d)+
+    '<div class="val">'+(showV?f1(d.v):'--')+'<small>℃</small></div><div class="meta">'+meta+'</div><div class="lim">'+(d.lo!=null?'정상 '+d.lo+'~'+d.limit+'℃':'기준 '+d.limit+'℃ 이하')+' · 최근 6시간</div>'+chart(d)+
     '<div class="act"><a class="live" href="live.html?ro=1#dev='+encodeURIComponent(d.id)+'">'+CAM+'실시간 카메라</a></div></div>';
 }
 function draw(){

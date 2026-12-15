@@ -108,13 +108,13 @@ body.embed header{display:none}body.embed main{padding:8px 10px 12px;max-width:n
    연결 이름 = drawbread-fzcam-<기기 번호>(서버 목록은 회사 열쇠가 있어야 보임). 여러 대 동시에 보기 + 한 대 크게 보고 숫자 칸 옮기기·자동 맞추기 */
 (function(){
 'use strict';
-var BUILT='2026-12-15 13:50';
+var BUILT='2026-12-15 18:27';
 var $=function(i){return document.getElementById(i)};
-$('ver').textContent='v038 · '+BUILT.slice(5).replace('-','.');
+$('ver').textContent='v039 · '+BUILT.slice(5).replace('-','.');
 var bv=document.getElementById('bVer');bv.textContent=$('ver').textContent;bv.style.cssText='font-size:14px;font-weight:700;color:#5b4a3a;background:#f3e7da;border-radius:999px;padding:4px 10px;white-space:nowrap';
 var CROP=true;/* v032 기본은 숫자 칸만 보기 */
-var SLOTS=['냉동고 1','냉동고 2','냉동고 A','냉동고 B','냉동고 C'];
-var ALIAS={corridor:'냉동고 2'},ALIAS_ID={fz3zhf44uj:'냉동고 1',fz32dy8w82:'냉동고 2'};/* v029: 기기가 보내는 이름이 서버 이름을 덮어써서 기기 번호로도 이름을 맞춤 */
+var SLOTS=['냉동창고 1','냉동창고 2','냉장 창고 1번','냉동창고 A','냉동창고 B','냉동창고 C'];/* v039 2026-12-15: 이름 냉동고→냉동창고, 냉장 창고 1번(0~10℃) */
+var ALIAS={corridor:'냉동창고 2','냉동고 1':'냉동창고 1','냉동고 2':'냉동창고 2','냉동고':'냉동창고 1'},ALIAS_ID={fz3zhf44uj:'냉동창고 1',fz32dy8w82:'냉동창고 2',fz76e59m76:'냉장 창고 1번'};/* v029: 기기가 보내는 이름이 서버 이름을 덮어써서 기기 번호로도 이름을 맞춤 */
 var RO=/[?&]ro=1/.test(location.search);if(RO){document.body.classList.add('ro');document.title='냉동고 실시간 카메라 · 빵을그리다';var hb=$('hdBtn');hb.textContent='냉동고 목록';$('bBack').textContent='냉동고 목록';hb.href='app.html';document.querySelector('header h1').textContent='실시간 카메라';}
 /* v033 2026-12-14 조조: 이혜영 상무님 요청 「조조상황실에 cctv+업무대시보드 웹 카메라도 모두 나오게」 → 상황실 CCTV 탭이 #k=회사열쇠 로 넘기면 저장하고 주소에서 지움(상황실 안은 저장 칸이 따로라 다시 묻지 않게). ?embed=1 = 머리·빈 칸 숨김 */
 if(/[?&]embed=1/.test(location.search))document.body.classList.add('embed');
@@ -147,7 +147,7 @@ function build(){
   g.innerHTML=html;
   list.forEach(function(d){$('p_'+d.id).onclick=function(){openBig(d.id);};});
 }
-function srvLine(d){if(!d)return '';var t=d.vt?('서버 기록 '+(d.v==null?'-':d.v.toFixed(1)+'℃')+' · '+hm(d.vt)):'서버 기록 없음';return t+' · 기준 '+d.limit+'℃ 이하';}
+function srvLine(d){if(!d)return '';var t=d.vt?('서버 기록 '+(d.v==null?'-':d.v.toFixed(1)+'℃')+' · '+hm(d.vt)):'서버 기록 없음';return t+(d.lo!=null?' · 정상 '+d.lo+'~'+d.limit+'℃':' · 기준 '+d.limit+'℃ 이하');}
 function devOf(id){return devs.filter(function(x){return x.id===id;})[0];}
 
 /* ── 연결 */
@@ -194,7 +194,7 @@ function paint(id){
     if(!dirty){R=o.roi?{nx:o.roi.nx,ny:o.roi.ny,nw:o.roi.nw,nh:o.roi.nh}:R;}
     box($('bBox'),R);$('bAuto').disabled=!o.open;
     set2('bVal2',val);$('bNote2').innerHTML=note;$('bNote2').style.display=note?'flex':'none';$('bCv').style.visibility=live?'visible':'hidden';
-    $('bLive').textContent=(live?'실시간 · '+ago(o.last):'실시간 화면 없음')+(d?' · 기준 '+d.limit+'℃ 이하':'');
+    $('bLive').textContent=(live?'실시간 · '+ago(o.last):'실시간 화면 없음')+(d?(d.lo!=null?' · 정상 '+d.lo+'~'+d.limit+'℃':' · 기준 '+d.limit+'℃ 이하'):'');
   }
 }
 function set(i,t,c){var e=$(i);if(!e)return;e.textContent=t;e.className='chip '+(c||'');}
