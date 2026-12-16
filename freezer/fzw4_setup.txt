@@ -1,0 +1,27 @@
+$ErrorActionPreference='SilentlyContinue'
+$o = New-Object System.Collections.Generic.List[string]
+$o.Add('=== FZ v004 SETUP ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ' PC=' + $env:COMPUTERNAME + ' USER=' + $env:USERNAME)
+New-Item -ItemType Directory -Force C:\jojo | Out-Null
+if (Test-Path C:\jojo\fz_watch.ps1) { Copy-Item C:\jojo\fz_watch.ps1 C:\jojo\fz_watch_v003_bak.ps1 -Force }
+Invoke-WebRequest ('https://lee1812-oss.github.io/drawbread/freezer/fzw4_watch.txt?v=' + (Get-Random)) -UseBasicParsing -OutFile C:\jojo\fz_watch_new.ps1
+if ((Get-Content C:\jojo\fz_watch_new.ps1 -Raw) -match 'fz_watch.ps1 v004') { Move-Item -Force C:\jojo\fz_watch_new.ps1 C:\jojo\fz_watch.ps1; $o.Add('WATCH: v004 installed') } else { $o.Add('WATCH: DOWNLOAD FAIL (v003 kept)') }
+Set-Content C:\jojo\fz_reboot_on.txt 'corridor PC auto restart ON (2026-12-16 jojo)'
+$o.Add('REBOOT FLAG: ' + (Test-Path C:\jojo\fz_reboot_on.txt))
+$o.Add('CFG: ' + ((Get-Content C:\jojo\fz_watch_cfg.txt | ? { $_ -notmatch '^#' }) -join ' ; '))
+$wl = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon'
+$o.Add('AUTOLOGON: AutoAdminLogon=' + $wl.AutoAdminLogon + ' DefaultUserName=' + $wl.DefaultUserName + ' DefaultPassword=' + [bool]$wl.DefaultPassword)
+$lu = Get-LocalUser -Name $env:USERNAME
+$o.Add('LOCALUSER: found=' + [bool]$lu + ' PasswordRequired=' + $lu.PasswordRequired + ' PasswordLastSet=' + $lu.PasswordLastSet)
+$pl = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\PasswordLess\Device'
+$o.Add('PASSWORDLESS: ' + $pl.DevicePasswordLessBuildVersion)
+$boot = (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+$o.Add('BOOT: ' + $boot.ToString('MM-dd HH:mm') + ' uptime ' + [int]((Get-Date) - $boot).TotalMinutes + 'min')
+Get-PnpDevice -Class Camera,Image | % { $o.Add('CAM: ' + $_.Status + ' present=' + $_.Present + ' ' + $_.FriendlyName + ' ' + $_.InstanceId) }
+Get-ScheduledTask | ? { $_.TaskName -like 'Jojo*' -or $_.TaskName -like '*CCTV*' -or $_.TaskName -like '*jojo*' } | % { $o.Add('TASK: ' + $_.TaskName + ' ' + $_.State) }
+Get-ChildItem (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Startup') | % { $o.Add('STARTUP: ' + $_.Name) }
+Get-ChildItem 'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp' | % { $o.Add('STARTUP-ALL: ' + $_.Name) }
+Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' | Out-String -Stream | ? { $_ -match '\S' -and $_ -notmatch '^PS' } | % { $o.Add('RUN: ' + $_.Trim()) }
+Get-Process | ? { $_.Path -like '*JojoCCTV*' -or $_.ProcessName -like '*ffmpeg*' -or $_.ProcessName -like '*node*' } | % { $o.Add('PROC: ' + $_.ProcessName + ' ' + $_.Path) }
+Get-Content C:\jojo\fz_watch.log -Tail 12 | % { $o.Add('LOG: ' + $_) }
+$o | Set-Content C:\jojo\fz_v004_setup.txt -Encoding UTF8
+Start-Process notepad.exe C:\jojo\fz_v004_setup.txt

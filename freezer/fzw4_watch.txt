@@ -1,0 +1,88 @@
+# fz_watch.ps1 v004 (2026-12-16 jojo) - kiosk/corridor: keep freezer watch windows alive
+# v004: only when C:\jojo\fz_reboot_on.txt exists (corridor PC only, NOT kiosk):
+#   camera bad for 60+ min -> restart this PC (title "#HHMM" = last good read, cam v052+; or window missing/no save 60+ min)
+#   guards: PC idle 10+ min, uptime 70+ min, last auto restart 3h+ ago, max 3 per day. off: create C:\jojo\fz_reboot_off.txt
+# 1) window missing -> open  2) title "@HHMM" (last server save, cam.html v045+) older than 12 min -> close & reopen (max once per 20 min per window)
+$ErrorActionPreference = 'SilentlyContinue'
+$log = 'C:\jojo\fz_watch.log'
+if (Test-Path 'C:\jojo\fz_watch_off.txt') { exit }
+$chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+if (-not (Test-Path $chrome)) { $chrome = 'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe' }
+$cfg = Get-Content 'C:\jojo\fz_watch_cfg.txt' | ? { $_ -match '\S' -and $_ -notmatch '^#' }
+# cfg line: tag|profile|url   e.g. [fz1]|Profile 1|https://lee1812-oss.github.io/drawbread/freezer/cam.html
+Add-Type -TypeDefinition @"
+using System; using System.Text; using System.Runtime.InteropServices; using System.Collections.Generic;
+public class FzW4 {
+  public delegate bool P(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(P p, IntPtr l);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] public static extern IntPtr PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  [StructLayout(LayoutKind.Sequential)] public struct LII { public uint cbSize; public uint dwTime; }
+  [DllImport("user32.dll")] public static extern bool GetLastInputInfo(ref LII p);
+  public static uint IdleMs() { var x = new LII(); x.cbSize = (uint)Marshal.SizeOf(x); GetLastInputInfo(ref x); return (uint)Environment.TickCount - x.dwTime; }
+  public static List<KeyValuePair<IntPtr,string>> All() { var r = new List<KeyValuePair<IntPtr,string>>(); EnumWindows((h, l) => { if (IsWindowVisible(h)) { var t = new StringBuilder(512); GetWindowText(h, t, 512); if (t.Length > 0) r.Add(new KeyValuePair<IntPtr,string>(h, t.ToString())); } return true; }, IntPtr.Zero); return r; }
+}
+"@
+function L($m) { Add-Content $log ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ' ' + $m) }
+$wins = [FzW4]::All()
+$now = Get-Date
+$bad = 0
+$rb = @()
+foreach ($line in $cfg) {
+  $p = $line -split '\|'; $tag = $p[0]; $prof = $p[1]; $url = $p[2]
+  $st = 'C:\jojo\fz_watch_state_' + ($tag -replace '[^\w]', '') + '.txt'
+  $last = $null; if (Test-Path $st) { $last = [datetime]::Parse((Get-Content $st | Select -First 1)) }
+  $w = $wins | ? { $_.Value.IndexOf($tag) -ge 0 } | Select -First 1
+  $open = $false
+  if (-not $w) { $open = $true; L ("reopen " + $tag + " (window missing)") }
+  else {
+    $m = [regex]::Match($w.Value, '@(\d\d)(\d\d)')
+    if ($m.Success) {
+      $t = Get-Date -Hour ([int]$m.Groups[1].Value) -Minute ([int]$m.Groups[2].Value) -Second 0
+      if ($t -gt $now.AddMinutes(5)) { $t = $t.AddDays(-1) }
+      $age = ($now - $t).TotalMinutes
+      if ($age -gt 12 -and (-not $last -or ($now - $last).TotalMinutes -gt 20)) { L ("restart " + $tag + " (last save " + [int]$age + " min ago)"); [FzW4]::PostMessage($w.Key, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null; Start-Sleep -Seconds 5; $open = $true }
+      elseif ($age -gt 12) { $bad++ }
+    } elseif ($w.Value -match '@----' -and $last -and ($now - $last).TotalMinutes -gt 15 -and ($now - $last).TotalMinutes -lt 16) { L ("warn " + $tag + " still no save 15 min after open") }
+  }
+  # v004 camera health for auto restart
+  $bf = 'C:\jojo\fz_bad_' + ($tag -replace '[^\w]', '') + '.txt'
+  $okSave = $false
+  if ($w -and -not $open) { $m2 = [regex]::Match($w.Value, '@(\d\d)(\d\d)'); if ($m2.Success) { $t2 = Get-Date -Hour ([int]$m2.Groups[1].Value) -Minute ([int]$m2.Groups[2].Value) -Second 0; if ($t2 -gt $now.AddMinutes(5)) { $t2 = $t2.AddDays(-1) }; if (($now - $t2).TotalMinutes -le 12) { $okSave = $true } } }
+  if ($okSave) { if (Test-Path $bf) { Remove-Item $bf } }
+  else { if (-not (Test-Path $bf)) { Set-Content $bf ($now.ToString('yyyy-MM-dd HH:mm:ss')) } else { $bs = [datetime]::Parse((Get-Content $bf | Select -First 1)); if (($now - $bs).TotalMinutes -ge 60) { $rb += ($tag + ' no save ' + [int]($now - $bs).TotalMinutes + 'min') } } }
+  if ($w -and $okSave) { $m3 = [regex]::Match($w.Value, '#(\d\d)(\d\d)'); if ($m3.Success) { $t3 = Get-Date -Hour ([int]$m3.Groups[1].Value) -Minute ([int]$m3.Groups[2].Value) -Second 0; if ($t3 -gt $now.AddMinutes(5)) { $t3 = $t3.AddDays(-1) }; $ra = ($now - $t3).TotalMinutes; if ($ra -ge 60) { $rb += ($tag + ' no read ' + [int]$ra + 'min') } } }
+  if ($open) {
+    $a = '--profile-directory="' + $prof + '" --app=' + $url
+    Start-Process -FilePath $chrome -ArgumentList $a
+    Set-Content $st ($now.ToString('yyyy-MM-dd HH:mm:ss'))
+    Start-Sleep -Seconds 20
+    $bad++
+  }
+}
+if ($bad -eq 0) { Set-Content 'C:\jojo\fz_watch_last_ok.txt' ($now.ToString('yyyy-MM-dd HH:mm:ss')) }
+
+# v004 auto restart (corridor only)
+if ($rb.Count -gt 0 -and (Test-Path 'C:\jojo\fz_reboot_on.txt') -and -not (Test-Path 'C:\jojo\fz_reboot_off.txt')) {
+  $why = ($rb -join ', ')
+  $up = ($now - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime).TotalMinutes
+  $idle = [FzW4]::IdleMs() / 60000
+  $lf = 'C:\jojo\fz_reboot_last.txt'; $cf = 'C:\jojo\fz_reboot_count.txt'; $pf = 'C:\jojo\fz_reboot_wait.txt'
+  $lastR = $null; if (Test-Path $lf) { $lastR = [datetime]::Parse((Get-Content $lf | Select -First 1)) }
+  $day = $now.ToString('yyyy-MM-dd'); $cnt = 0; if (Test-Path $cf) { $c = (Get-Content $cf | Select -First 1) -split '\|'; if ($c[0] -eq $day) { $cnt = [int]$c[1] } }
+  $hold = $null
+  if ($up -lt 70) { $hold = 'uptime ' + [int]$up + 'min' }
+  elseif ($lastR -and ($now - $lastR).TotalMinutes -lt 180) { $hold = 'last auto restart ' + $lastR.ToString('HH:mm') }
+  elseif ($cnt -ge 3) { $hold = 'max 3 per day' }
+  elseif ($idle -lt 10) { $hold = 'PC in use (idle ' + [int]$idle + 'min)' }
+  if ($hold) {
+    $lp = $null; if (Test-Path $pf) { $lp = [datetime]::Parse((Get-Content $pf | Select -First 1)) }
+    if (-not $lp -or ($now - $lp).TotalMinutes -ge 30) { L ('auto restart held: ' + $hold + ' / ' + $why); Set-Content $pf ($now.ToString('yyyy-MM-dd HH:mm:ss')) }
+  } else {
+    L ('AUTO RESTART: ' + $why + ' (idle ' + [int]$idle + 'min, today ' + ($cnt + 1) + ')')
+    Set-Content $lf ($now.ToString('yyyy-MM-dd HH:mm:ss')); Set-Content $cf ($day + '|' + ($cnt + 1))
+    Get-ChildItem 'C:\jojo' -Filter 'fz_bad_*.txt' | Remove-Item
+    shutdown.exe /r /t 60 /c "Jojo: freezer camera not reading 60+ min - auto restart in 60s (shutdown /a to cancel)"
+  }
+}
