@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="stock-ver" content="v021">
-<meta name="stock-build" content="2026-12-05 17:43 v021 팝업 크게·크기 조절·수불 표 넓게">
+<meta name="stock-ver" content="v022">
+<meta name="stock-build" content="2026-12-17 03:05 v022 생산 가능 계산(관리자) 바로가기">
 <title>오늘의 재고 현황 · 빵을그리다</title>
 <meta name="theme-color" content="#FFFFFF">
 <style>
@@ -313,7 +313,7 @@ table.lg tr.mh td{line-height:1.5}
 </style><script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head><body>
 <header id="top">
- <div class="brand"><img src="brand_logo.png" alt="빵을그리다 로고"><div class="bm"><div><span class="co">빵을그리다 주식회사</span><span class="ver" id="ver"></span></div><h1>오늘의 재고 현황</h1><div class="tsl num" id="tsl"></div><div class="hint">카드를 누르면 입고 · 출고 · 재고 내역</div></div></div>
+ <div class="brand"><img src="brand_logo.png" alt="빵을그리다 로고"><div class="bm"><div><span class="co">빵을그리다 주식회사</span><span class="ver" id="ver"></span></div><h1>오늘의 재고 현황</h1><div class="tsl num" id="tsl"></div><div class="hint">카드를 누르면 입고 · 출고 · 재고 내역 · <a href="prodcap.html" target="_blank" rel="noopener" style="color:#6b4a2b;font-weight:800;text-decoration:underline">🧮 생산 가능 계산(관리자)</a></div></div></div>
  <div id="sum"></div>
  <div class="sortbox"><div class="sb1"><label for="sortSel">보는 순서</label><select id="sortSel"><option value="need">급한 순</option><option value="list">수불부 순서</option><option value="name">가나다순</option></select></div><div class="sb1"><label for="q">품목 찾기</label><div class="srch"><span class="mg" aria-hidden="true">🔍</span><input id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="품목 이름·초성" aria-label="품목 찾기 (이름·거래처·규격·초성)"><button type="button" id="qx" aria-label="찾기 지우기" hidden>✕</button></div></div></div>
  <div class="clock"><div class="t num" id="ck"></div><div class="s" id="ts1"></div><div class="s" id="ts2"></div></div>

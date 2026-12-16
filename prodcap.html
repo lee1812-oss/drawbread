@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="prodcap-ver" content="v001">
+<meta name="robots" content="noindex,nofollow">
+<title>생산 가능 재고 현황 · 빵을그리다</title>
+<link rel="icon" href="brand_logo.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<style>
+:root{--br:#6b4a2b;--br2:#8a6440;--brl:#f6efe6;--ink:#111827;--ink2:#374151;--line:#e5e7eb;--bg:#f3f4f6;--ok:#15803d;--okb:#e8f6ec;--wa:#b45309;--wab:#fff4e0;--ng:#b91c1c;--ngb:#fdecec;--in:#1d4ed8;--inb:#e8f0fe;--gr:#4b5563;--grb:#eef0f3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable","Pretendard","Malgun Gothic",sans-serif;font-size:17px;line-height:1.45;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
+h1,h2,h3,.wd{font-family:"Wanted Sans Variable","Pretendard Variable",sans-serif}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.nw{white-space:nowrap}
+button{font:inherit;cursor:pointer}
+/* 머리 */
+#top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:3px solid var(--br);display:flex;align-items:center;gap:16px;padding:10px 18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 420px}
+.brand img{width:52px;height:52px;border-radius:12px;flex:0 0 auto}
+.brand .co{font-size:15px;font-weight:700;color:var(--br)}
+.brand .ver{display:inline-block;margin-left:8px;font-size:14px;font-weight:700;color:#fff;background:var(--br);border-radius:6px;padding:1px 8px}
+.brand .upd{font-size:14px;color:var(--ink2);font-weight:600;margin-left:6px}
+.brand h1{margin:2px 0 0;font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1.15}
+.basis{display:flex;gap:8px;flex-wrap:wrap;flex:2 1 520px;justify-content:center}
+.bx{border:1px solid var(--line);border-radius:12px;padding:6px 12px;background:#fafafa;min-width:0}
+.bx .k{font-size:14px;color:var(--ink2);font-weight:700}
+.bx .v{font-size:18px;font-weight:800;white-space:nowrap}
+.bx .s{font-size:13.5px;color:var(--ink2);font-weight:600;white-space:nowrap}
+.bx.warn{background:var(--wab);border-color:#f3c98b}
+.tbtn{display:flex;gap:8px;flex:0 0 auto}
+.btn{min-height:54px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);font-weight:800;font-size:17px;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{border-color:#9ca3af}
+.btn.pri{background:var(--br);border-color:var(--br);color:#fff}
+.btn.sm{min-height:44px;padding:0 12px;font-size:16px}
+main{max-width:1600px;margin:0 auto;padding:14px 18px 40px}
+section{margin-bottom:18px}
+.sh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 2px 10px}
+.sh h2{margin:0;font-size:23px;font-weight:800;color:var(--ink)}
+.sh .d{font-size:16px;color:var(--ink2);font-weight:600}
+/* 품목 카드 */
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.pc{position:relative;background:#fff;border:2px solid var(--line);border-left-width:10px;border-radius:16px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:182px}
+.pc:hover{border-color:#9ca3af}
+.pc.sel{outline:4px solid var(--br);outline-offset:-2px}
+.pc.ok{border-left-color:var(--ok)}.pc.wa{border-left-color:#f59e0b}.pc.ng{border-left-color:var(--ng)}
+.pc .nm{font-size:20px;font-weight:800;line-height:1.2;color:var(--ink)}
+.pc .big{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+.pc .big b{font-family:"Wanted Sans Variable",sans-serif;font-size:46px;font-weight:900;line-height:1;letter-spacing:-1px}
+.pc .big span{font-size:19px;font-weight:800;color:var(--ink2)}
+.pc .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pc .lab{flex:0 0 auto;font-size:14px;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.pc .spec{font-size:14.5px;color:var(--ink2);font-weight:600}
+.lab.ok{background:var(--okb);color:var(--ok)}.lab.wa{background:var(--wab);color:var(--wa)}.lab.ng{background:var(--ngb);color:var(--ng)}
+.pc .sub{font-size:15.5px;color:var(--ink2);font-weight:600}
+.pc .bt{font-size:15.5px;font-weight:700;color:var(--ink)}
+.pc .bt em{font-style:normal;color:var(--ng)}
+.pc .add{margin-top:auto;font-size:15px;font-weight:800;color:var(--br)}
+/* 계획 */
+.panel{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px}
+#plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.pl{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:#fcfcfd}
+.pl.on{border-color:var(--br);background:var(--brl)}
+.pl .r1{display:flex;align-items:center;gap:10px}
+.pl .r1 label{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;flex:1;min-width:0;cursor:pointer}
+.pl input[type=checkbox]{width:26px;height:26px;accent-color:var(--br);flex:0 0 auto}
+.pl .r2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.qty{width:110px;min-height:54px;font-size:24px;font-weight:800;text-align:right;border:2px solid #cbd5e1;border-radius:12px;padding:0 10px;font-family:"Wanted Sans Variable",sans-serif}
+.qty:focus{outline:3px solid var(--br);border-color:var(--br)}
+.pl .u{font-size:17px;font-weight:700;color:var(--ink2)}
+.pl .hint{font-size:15px;color:var(--ink2);font-weight:600}
+.pl .more{font-size:16px;font-weight:800}
+.pl .more.ok{color:var(--ok)}.pl .more.ng{color:var(--ng)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 4px}
+.seg{display:inline-flex;border:2px solid var(--br);border-radius:12px;overflow:hidden}
+.seg button{min-height:50px;padding:0 16px;border:0;background:#fff;color:var(--br);font-weight:800;font-size:17px}
+.seg button.on{background:var(--br);color:#fff}
+.chk{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:16.5px;padding:0 6px;min-height:50px}
+.chk input{width:24px;height:24px;accent-color:var(--br)}
+#verdict{border-radius:14px;padding:14px 16px;font-size:21px;font-weight:800;margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#verdict.ok{background:var(--okb);color:var(--ok);border:2px solid #9fd8b0}
+#verdict.ng{background:var(--ngb);color:var(--ng);border:2px solid #f2b3b3}
+#verdict.none{background:var(--grb);color:var(--gr);border:2px solid var(--line)}
+#verdict small{font-size:16px;font-weight:700;color:var(--ink2)}
+/* 표 */
+table.t{width:100%;border-collapse:collapse;background:#fff}
+table.t th{background:#f3eee8;color:var(--br);font-size:15.5px;font-weight:800;text-align:left;padding:9px 8px;border-bottom:2px solid #d9c9b5;white-space:nowrap}
+table.t td{padding:9px 8px;border-bottom:1px solid var(--line);font-size:17px;vertical-align:middle}
+table.t td.r,table.t th.r{text-align:right}
+table.t tr.ng td{background:#fff7f7}
+table.t .rn{font-weight:800}
+table.t .rs{font-size:14.5px;color:var(--ink2);font-weight:600}
+.tag{display:inline-block;font-size:14px;font-weight:800;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.tag.ok{background:var(--okb);color:var(--ok)}.tag.wa{background:var(--wab);color:var(--wa)}.tag.ng{background:var(--ngb);color:var(--ng)}.tag.in{background:var(--inb);color:var(--in)}.tag.gr{background:var(--grb);color:var(--gr)}
+.ord{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;margin-top:10px}
+.oc{border:2px solid #f2b3b3;background:#fff;border-radius:14px;padding:12px}
+.oc h3{margin:0 0 6px;font-size:19px;color:var(--ng)}
+.oc ol{margin:0;padding-left:22px}
+.oc li{margin:3px 0;font-size:16.5px;font-weight:600}
+.oc .cp{margin-top:8px}
+details.how{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+details.how summary{font-size:19px;font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details.how ol{margin:6px 0;padding-left:24px}
+details.how li{margin:4px 0}
+.bom{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:8px}
+.bom .b{border:1px solid var(--line);border-radius:12px;padding:10px}
+.bom .b h4{margin:0 0 4px;font-size:17px}
+.bom .b div{font-size:15.5px}
+.empty{padding:40px;text-align:center;font-size:19px;color:var(--ink2);font-weight:700}
+/* 설정 창 */
+#ov{position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:40;display:none}
+#dlg{position:fixed;z-index:41;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,94vw);max-height:88vh;background:#fff;border-radius:18px;display:none;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#dlg .dh{padding:14px 18px;border-bottom:2px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+#dlg .dh h2{margin:0;font-size:22px}
+#dlg .db{padding:12px 18px;overflow:auto}
+#dlg .df{padding:12px 18px;border-top:2px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.srow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:18px;font-weight:700;cursor:pointer}
+.srow input{width:26px;height:26px;accent-color:var(--br)}
+.srow .m{margin-left:auto;font-size:15px;color:var(--ink2);font-weight:600;text-align:right}
+#keybox{max-width:560px;margin:40px auto;background:#fff;border:2px solid var(--line);border-radius:16px;padding:20px}
+#keybox input{width:100%;min-height:54px;font-size:19px;border:2px solid #cbd5e1;border-radius:12px;padding:0 12px;margin:10px 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;border-radius:12px;padding:12px 18px;font-weight:700;display:none;z-index:60}
+@media(max-width:760px){
+ #top{padding:8px 10px;gap:8px;position:static}.basis .bx{flex:1 1 auto}.brand h1{font-size:23px}.brand img{width:42px;height:42px}
+ main{padding:10px 8px 30px}
+ .tbtn{width:100%}.tbtn .btn{flex:1;justify-content:center}
+ .pc .big b{font-size:40px}
+ table.t thead{display:none}
+ table.t,table.t tbody,table.t tr,table.t td{display:block;width:100%}
+ table.t tr{border:2px solid var(--line);border-radius:12px;margin-bottom:8px;padding:6px 8px;background:#fff}
+ table.t td{border:0;padding:3px 2px;text-align:left!important;display:flex;justify-content:space-between;gap:10px}
+ table.t td::before{content:attr(data-h);font-size:15px;color:var(--ink2);font-weight:700}
+ table.t td.rnc::before{content:none}
+}
+@media print{#top{position:static}.tbtn,.ctl,.btn{display:none!important}}
+</style>
+<script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
+</head>
+<body>
+<header id="top">
+ <div class="brand"><img src="brand_logo.png" alt="빵을그리다 로고"><div><div><span class="co">빵을그리다 · 관리자용</span><span class="ver" id="ver">v001</span><span class="upd num" id="upd"></span></div><h1>생산 가능 재고 현황</h1></div></div>
+ <div class="basis" id="basis"></div>
+ <div class="tbtn"><button class="btn" id="bSet" type="button">⚙ 생산 품목 설정</button><a class="btn" href="stock.html" target="_blank" rel="noopener">📦 재고 현황</a></div>
+</header>
+<main id="main"><div class="empty">자료를 불러오는 중입니다…</div></main>
+<div id="ov"></div>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="dh"><h2 id="dlgT">생산 품목 설정</h2><button class="btn sm" type="button" id="dX">닫기</button></div><div class="db" id="dB"></div><div class="df"><button class="btn sm" type="button" id="dAll">최근 생산 품목으로</button><button class="btn sm pri" type="button" id="dOk">저장</button></div></div>
+<div id="toast"></div>
+<script>
+(function(){
+'use strict';
+const APP_VER='v001', APP_UPD='2026.12.17 03:05';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DOW='일월화수목금토';
+const md=s=>{if(!s)return '';const t=new Date(s+'T00:00:00');return (t.getMonth()+1)+'/'+t.getDate()+'('+DOW[t.getDay()]+')';};
+const LS_ACT='prodcap_active_v1', LS_PLAN='prodcap_plan_v1', LS_UI='prodcap_ui_v1', LS_KEY='prodcap_key_v1';
+let D=null, ACT=null, PLAN={}, UI={basis:'phys',safe:false};
+try{PLAN=JSON.parse(localStorage.getItem(LS_PLAN)||'{}')||{};}catch(_){}
+try{Object.assign(UI,JSON.parse(localStorage.getItem(LS_UI)||'{}'));}catch(_){}
+const save=()=>{try{localStorage.setItem(LS_PLAN,JSON.stringify(PLAN));localStorage.setItem(LS_UI,JSON.stringify(UI));}catch(_){}};
+$('#ver').textContent=APP_VER;$('#upd').textContent=APP_UPD+' 업데이트';
+
+// ---- 숫자 표시 ----
+const fnum=(v,d)=>{const m=Math.pow(10,d||0);return (Math.round(v*m)/m).toLocaleString('ko-KR');};
+function qtyTxt(v,u){if(v==null||isNaN(v))return '-';if(u==='g'){const a=Math.abs(v);if(a>=1000)return fnum(v/1000,a>=100000?0:1)+'kg';return fnum(v,a<10?1:0)+'g';}return fnum(v,Math.abs(v)<10&&Math.round(v)!==v?2:1)+(u||'');}
+function boxTxt(n){return n>=9999?'∞':fnum(Math.max(0,n),0);}
+
+// ---- 열쇠·복호화 ----
+async function decrypt(e,pw){const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const enc=new TextEncoder();const it=+((e.kdf||'').match(/(\d+)$/)||[0,100000])[1];
+ const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(e.salt),iterations:it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(e.iv)},key,b(e.ct))));}
+function keys(){const out=[];const h=new URLSearchParams(location.hash.slice(1)).get('k');if(h)out.push(h);
+ for(const k of [LS_KEY,'dash_key_v1','dash_key_bak']){try{const v=localStorage.getItem(k);if(v&&!out.includes(v))out.push(v);}catch(_){}}return out;}
+async function load(){
+ let e;try{const r=await fetch('prodcap.enc.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('자료 파일 '+r.status);e=await r.json();}
+ catch(err){$('#main').innerHTML='<div class="empty">자료를 열지 못했습니다 ('+esc(err.message||err)+')</div>';return;}
+ for(const k of keys()){try{D=await decrypt(e,k);try{localStorage.setItem(LS_KEY,k);}catch(_){}if(location.hash.includes('k=')){history.replaceState(null,'',location.pathname+location.search);}break;}catch(_){}}
+ if(!D){askKey(e);return;}
+ boot();
+}
+function askKey(e){
+ $('#main').innerHTML='<div id="keybox"><h2 style="margin:0 0 6px">관리자 열쇠가 필요합니다</h2><div>이 화면에는 제품별 원료 사용량(레시피)이 들어 있어 관리자만 열 수 있습니다. 업무 대시보드 관리자 열쇠를 한 번만 넣으면 이 PC에서는 다시 묻지 않습니다. 열쇠는 이혜영 상무님께 받으세요.</div><input id="kin" type="password" autocomplete="off" placeholder="관리자 열쇠"><button class="btn pri" id="kok" type="button" style="width:100%;justify-content:center">열기</button><div id="kmsg" style="color:var(--ng);font-weight:700;margin-top:8px"></div></div>';
+ const go=async()=>{const k=$('#kin').value.trim();if(!k)return;try{D=await decrypt(e,k);localStorage.setItem(LS_KEY,k);boot();}catch(_){$('#kmsg').textContent='열쇠가 맞지 않습니다';}};
+ $('#kok').onclick=go;$('#kin').onkeydown=ev=>{if(ev.key==='Enter')go();};
+}
+
+// ---- 계산 ----
+let P={}, R={};
+function prep(){
+ P={};for(const p of D.products)P[p.code]=p;R=D.raws;
+ // 제품별 원료(중간재 풀기): need[c] = 1박스당 양
+ for(const p of D.products){const need={},via={};
+  for(const l of p.lines){const it=D.inter[l.c];
+   if(it){for(const x of it.bom.main){need[x.c]=(need[x.c]||0)+l.per*x.per;(via[x.c]||=[]).push(it.nm.replace(/\(.*?\)|_기본배합/g,''));}}
+   else{need[l.c]=(need[l.c]||0)+l.per;}}
+  p.need=need;p.via=via;}
+ try{ACT=JSON.parse(localStorage.getItem(LS_ACT)||'null');}catch(_){}
+ if(!Array.isArray(ACT)||!ACT.length)ACT=defAct();
+ ACT=ACT.filter(c=>P[c]);
+}
+function defAct(){const lim=addD(D.today,-60);return D.products.filter(p=>p.last&&p.last>=lim).map(p=>p.code);}
+function addD(s,n){const t=new Date(s+'T00:00:00');t.setDate(t.getDate()+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}
+function stockOf(c,basis){const r=R[c];if(!r)return 0;if(basis==='phys'&&r.phys!=null)return r.phys;return r.cur;}
+function physLabel(r){if(r.src==='input')return {t:'실물 입력',c:'ok'};if(r.src==='est')return {t:'실사 추정',c:'in'};if(r.src==='hold')return {t:'실사 보류',c:'wa'};return {t:'실물 기록 없음',c:'gr'};}
+function maxBoxes(p,avail){let best=Infinity,bot=null;for(const [c,per] of Object.entries(p.need)){if(!(per>0))continue;const a=Math.max(0,avail[c]==null?0:avail[c]);const n=Math.floor(a/per+1e-9);if(n<best){best=n;bot=c;}}return {n:best===Infinity?9999:best,bot};}
+function availMap(basis){const m={};for(const c of Object.keys(R))m[c]=stockOf(c,basis);return m;}
+
+// ---- 그리기 ----
+function boot(){prep();renderBasis();render();}
+function renderBasis(){
+ const s=D.silsa||{};const age=s.age;
+ const phys=D.physInput>0?{k:'실물',v:md(D.base)+' 입력 '+D.physInput+'품목',w:false}:{k:'실물 (추정)',v:(s.last?md(s.last)+' 실사 + 이후 증감':'실사 기록 없음'),w:age==null||age>7};
+ $('#basis').innerHTML='<div class="bx"><div class="k">전산 재고 기준</div><div class="v num">'+md(D.base)+' 마감</div><div class="s">자료 '+esc(String(D.built).slice(5).replace('-','/'))+'</div></div>'+
+  '<div class="bx'+(phys.w?' warn':'')+'"><div class="k">'+esc(phys.k)+'</div><div class="v">'+esc(phys.v)+'</div></div>'+
+  (age!=null?'<div class="bx'+(age>7?' warn':'')+'"><div class="k">실사 지난 날</div><div class="v num">'+age+'일'+(age>7?' · 오차 주의':'')+'</div></div>':'');
+}
+function render(){
+ const m=$('#main');const av=availMap(UI.basis), avC=availMap('cur'), avP=availMap('phys');
+ const acts=ACT.map(c=>P[c]).filter(Boolean);
+ // A. 카드
+ let h='<section><div class="sh"><h2>오늘 만들 수 있는 양</h2><span class="d">'+md(D.base)+' 마감 재고로, 한 품목만 만든다고 할 때 · 카드를 누르면 아래 계획에 담깁니다</span></div><div id="cards">';
+ if(!acts.length)h+='<div class="empty">⚙ 생산 품목 설정에서 품목을 골라 주세요</div>';
+ for(const p of acts){
+  const a=maxBoxes(p,avP), b=maxBoxes(p,avC);
+  const us=p.usual||0; const st=a.n<=0?'ng':(us&&a.n<us?'wa':'ok');
+  const lab=st==='ng'?'생산 불가':(st==='wa'?'보통 1회분 미만':'1회분 이상');
+  const br=a.bot&&R[a.bot]; const bl=br?(esc(br.nm)+' <span class="num">'+qtyTxt(stockOf(a.bot,'phys'),br.u)+'</span>'):'';
+  const physMiss=Object.keys(p.need).some(c=>R[c]&&R[c].phys==null);
+  h+='<button type="button" class="pc '+st+(PLAN[p.code]>0?' sel':'')+'" data-p="'+esc(p.code)+'"><div class="hd"><div><div class="nm">'+esc(p.nm)+'</div><div class="spec">'+esc(p.full)+'</div></div><span class="lab '+st+'">'+lab+'</span></div>'+
+   '<div class="big"><b class="num">'+boxTxt(a.n)+'</b><span>'+esc(p.unit)+'</span></div>'+
+   '<div class="sub"><span class="nw">실물 기준'+(physMiss?'(일부 전산)':'')+'</span> · <span class="nw">전산 기준 <b class="num">'+boxTxt(b.n)+'</b>'+esc(p.unit)+'</span>'+(us?' · <span class="nw">보통 1회 '+fnum(us,0)+esc(p.unit)+'</span>':'')+'</div>'+
+   (br?'<div class="bt">먼저 떨어지는 원료: <em>'+bl+'</em></div>':'')+
+   '<div class="add">'+(PLAN[p.code]>0?'✔ 계획에 담김 ('+fnum(PLAN[p.code],1)+esc(p.unit)+')':'＋ 계획에 담기')+'</div></button>';
+ }
+ h+='</div></section>';
+ // B. 계획
+ h+='<section><div class="sh"><h2>생산 계획 넣어 보기</h2><span class="d">여러 품목을 같이 고르면 원료를 함께 빼서 계산합니다</span></div><div class="panel"><div id="plan">';
+ for(const p of acts){const on=PLAN[p.code]>0;
+  h+='<div class="pl'+(on?' on':'')+'" data-p="'+esc(p.code)+'"><div class="r1"><label><input type="checkbox" class="pk"'+(on?' checked':'')+'><span>'+esc(p.nm)+'</span></label></div>'+
+   '<div class="r2"><input class="qty num" type="number" inputmode="decimal" min="0" step="1" value="'+(on?PLAN[p.code]:'')+'" placeholder="0" aria-label="'+esc(p.nm)+' 생산 수량"><span class="u">'+esc(p.unit)+'</span>'+
+   (p.usual?'<button type="button" class="btn sm us">보통 '+fnum(p.usual,0)+'</button>':'')+'<button type="button" class="btn sm mx">최대</button></div>'+
+   '<div class="more" data-more="'+esc(p.code)+'"></div><div class="hint">최근 생산 '+md(p.last)+' · 최근 '+p.used+'회 기준</div></div>';}
+ h+='</div><div class="ctl"><div class="seg" role="group" aria-label="계산 기준"><button type="button" data-b="phys" class="'+(UI.basis==='phys'?'on':'')+'">실물 기준</button><button type="button" data-b="cur" class="'+(UI.basis==='cur'?'on':'')+'">전산 기준</button></div>'+
+  '<label class="chk"><input type="checkbox" id="safe"'+(UI.safe?' checked':'')+'>발주 제안에 안전재고까지 채우기</label><button type="button" class="btn sm" id="clr">계획 비우기</button></div>'+
+  '<div id="verdict" class="none"></div><div id="rtab"></div><div id="ord"></div></div></section>';
+ // C. 전산 vs 실물
+ h+='<section><div class="sh"><h2>전산 재고와 실물 재고 비교</h2><span class="d">설정한 품목에 쓰는 원료 · 차이가 큰 것부터</span></div><div class="panel" id="diff"></div></section>';
+ // D. 계산 기준
+ h+='<section><details class="how"><summary>계산 기준과 제품별 원료 사용량 보기</summary><ol>'+
+  '<li>'+esc(D.rule.bom)+'</li><li>'+esc(D.rule.sauce)+'</li><li>'+esc(D.rule.cur)+'</li><li>'+esc(D.rule.phys)+'</li>'+
+  '<li>「생산 가능」은 원료마다 「재고 ÷ 1'+'박스당 사용량」을 구해 가장 작은 값(먼저 떨어지는 원료)으로 정합니다. 마이너스 재고는 0으로 봅니다.</li>'+
+  '<li>발주 제안은 부족한 양을 매입 포장 단위로 올리고, 주문 단위(예: 생크림 12팩)에 맞춥니다. 보내기는 하지 않습니다. 발주는 기존 결재 흐름대로 합니다.</li></ol><div class="bom" id="bom"></div></details></section>';
+ m.innerHTML=h;
+ bind();calcPlan();renderDiff(acts);renderBom(acts);
+}
+function bind(){
+ document.querySelectorAll('.pc').forEach(el=>el.onclick=()=>{const c=el.dataset.p;const p=P[c];if(PLAN[c]>0){delete PLAN[c];}else{PLAN[c]=p.usual||1;}save();render();const t=document.querySelector('.pl[data-p="'+CSS.escape(c)+'"]');if(t&&PLAN[c])t.scrollIntoView({behavior:'smooth',block:'center'});});
+ document.querySelectorAll('.pl').forEach(el=>{const c=el.dataset.p,p=P[c];const q=el.querySelector('.qty'),k=el.querySelector('.pk');
+  const upd=()=>{const v=parseFloat(q.value);if(v>0){PLAN[c]=v;k.checked=true;el.classList.add('on');}else{delete PLAN[c];k.checked=false;el.classList.remove('on');}save();calcPlan();syncCards();};
+  q.oninput=upd;
+  k.onchange=()=>{if(k.checked){q.value=PLAN[c]||p.usual||1;}else{q.value='';}upd();};
+  const us=el.querySelector('.us');if(us)us.onclick=()=>{q.value=p.usual;upd();};
+  el.querySelector('.mx').onclick=()=>{delete PLAN[c];const left=leftAfter();const mb=maxBoxes(p,left).n;q.value=mb>=9999?0:mb;upd();};
+ });
+ document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{UI.basis=b.dataset.b;save();document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));calcPlan();});
+ $('#safe').onchange=e=>{UI.safe=e.target.checked;save();calcPlan();};
+ $('#clr').onclick=()=>{PLAN={};save();render();};
+}
+function syncCards(){document.querySelectorAll('.pc').forEach(el=>{const c=el.dataset.p;el.classList.toggle('sel',PLAN[c]>0);const a=el.querySelector('.add');if(a)a.textContent=PLAN[c]>0?'✔ 계획에 담김 ('+fnum(PLAN[c],1)+P[c].unit+')':'＋ 계획에 담기';});}
+function needOfPlan(){const need={},who={};for(const [c,q] of Object.entries(PLAN)){const p=P[c];if(!p||!(q>0))continue;for(const [r,per] of Object.entries(p.need)){need[r]=(need[r]||0)+q*per;(who[r]||=[]).push(p.nm);}}return {need,who};}
+function leftAfter(){const av=availMap(UI.basis);const {need}=needOfPlan();const m={};for(const c of Object.keys(R))m[c]=Math.max(0,av[c])-(need[c]||0);return m;}
+function packOf(r){const s=r.spec&&r.u==='g'?r.spec:1;return s;}
+function calcPlan(){
+ const {need,who}=needOfPlan();const codes=Object.keys(need);
+ const av=availMap(UI.basis);const left={};for(const c of Object.keys(R))left[c]=Math.max(0,av[c])-(need[c]||0);
+ // 품목별 추가 가능
+ document.querySelectorAll('[data-more]').forEach(el=>{const p=P[el.dataset.more];if(!Object.keys(PLAN).length){el.textContent='';el.className='more';return;}
+  const short=Object.keys(p.need).some(c=>left[c]<-1e-9);
+  if(short){el.textContent='원료 부족 → 계획대로 못 만듦';el.className='more ng';return;}
+  const mb=maxBoxes(p,left).n;if(mb<=0){el.textContent=(PLAN[p.code]>0?'계획 뒤 ':'')+'남은 원료로는 더 못 만듦';el.className='more ng';return;}el.textContent=(PLAN[p.code]>0?'계획 뒤 ':'')+'남은 원료로 '+boxTxt(mb)+p.unit+' 더 가능';el.className='more ok';});
+ const vd=$('#verdict'), rt=$('#rtab'), od=$('#ord');
+ if(!codes.length){vd.className='none';vd.innerHTML='품목을 고르고 수량을 넣으면 여기에 결과가 나옵니다';rt.innerHTML='';od.innerHTML='';return;}
+ const rows=codes.map(c=>{const r=R[c]||{nm:c,u:''};const n=need[c];const cur=r.cur,ph=r.phys;const base=Math.max(0,av[c]);const lf=base-n;
+  const safe=UI.safe&&r.safe?r.safe:0;const gap=Math.max(0,n+safe-base);
+  let ord=null;if(gap>0){const pk=packOf(r);const packs=Math.ceil(gap/pk-1e-9);const on=r.ordN||1;const units=Math.ceil(packs/on)*on;ord={packs:units,u:r.ordU||'개',g:units*pk};}
+  const st=lf<-1e-9?'ng':(gap>0?'wa':'ok');
+  return {c,r,n,cur,ph,lf,st,ord,who:who[c]};});
+ rows.sort((a,b)=>({ng:0,wa:1,ok:2}[a.st]-{ng:0,wa:1,ok:2}[b.st])||(a.lf/Math.max(1,a.n))-(b.lf/Math.max(1,b.n)));
+ const ng=rows.filter(x=>x.st==='ng'), wa=rows.filter(x=>x.st==='wa');
+ const planTxt=Object.entries(PLAN).filter(([c,q])=>P[c]&&q>0).map(([c,q])=>P[c].nm+' '+fnum(q,1)+P[c].unit).join(' · ');
+ if(ng.length){vd.className='ng';vd.innerHTML='⚠ 원료 '+ng.length+'가지가 모자랍니다 → 발주 필요 <small>'+esc(planTxt)+' · '+(UI.basis==='phys'?'실물':'전산')+' 기준</small>';}
+ else{vd.className='ok';vd.innerHTML='✔ 계획대로 만들 수 있습니다'+(wa.length?' (안전재고 아래 '+wa.length+'가지)':'')+' <small>'+esc(planTxt)+' · '+(UI.basis==='phys'?'실물':'전산')+' 기준</small>';}
+ let t='<table class="t"><thead><tr><th>원료</th><th class="r">필요량</th><th class="r">전산 재고</th><th class="r">실물 재고</th><th class="r">계획 뒤 남음</th><th>상태</th><th>발주 제안</th></tr></thead><tbody>';
+ for(const x of rows){const pl=physLabel(x.r);
+  const ordTx=x=>x.ord?(fnum(x.ord.packs,0)+x.ord.u+(x.r.u==='g'&&x.r.spec?' ('+qtyTxt(x.ord.g,'g')+')':'')):'-';
+  t+='<tr class="'+(x.st==='ng'?'ng':'')+'"><td class="rnc"><div class="rn">'+esc(x.r.nm)+'</div><div class="rs">'+esc([...new Set(x.who||[])].join(', '))+'</div></td>'+
+   '<td class="r num" data-h="필요량">'+qtyTxt(x.n,x.r.u)+'</td><td class="r num" data-h="전산 재고">'+qtyTxt(x.cur,x.r.u)+'</td>'+
+   '<td class="r" data-h="실물 재고"><span><span class="num">'+(x.ph!=null?qtyTxt(x.ph,x.r.u):'-')+'</span> <span class="tag '+pl.c+'">'+pl.t+'</span></span></td>'+
+   '<td class="r num" data-h="계획 뒤 남음" style="color:'+(x.lf<0?'var(--ng)':'inherit')+';font-weight:800">'+(x.lf<0?'−'+qtyTxt(-x.lf,x.r.u):qtyTxt(x.lf,x.r.u))+'</td>'+
+   '<td data-h="상태"><span class="tag '+x.st+'">'+(x.st==='ng'?'부족':(x.st==='wa'?'안전재고 아래':'충분'))+'</span></td>'+
+   '<td data-h="발주 제안">'+(x.ord?'<b class="num">'+ordTx(x)+'</b> <span class="rs">'+esc(x.r.sup||'거래처 확인 필요')+'</span>':'-')+'</td></tr>';}
+ t+='</tbody></table>';rt.innerHTML=t;
+ // 거래처별 발주 묶음
+ const by={};for(const x of rows)if(x.ord)(by[x.r.sup||'거래처 확인 필요']||=[]).push(x);
+ const sups=Object.keys(by);
+ if(!sups.length){od.innerHTML='';return;}
+ let o='<div class="sh" style="margin-top:14px"><h2 style="font-size:20px">거래처별 발주 제안</h2><span class="d">확인용 · 보내지 않습니다 (기존 결재 흐름대로)</span></div><div class="ord">';
+ sups.forEach((s,i)=>{const L=by[s];o+='<div class="oc"><h3>'+esc(s)+'</h3><ol>'+L.map(x=>'<li>'+esc(x.r.nm)+' <b class="num">'+fnum(x.ord.packs,0)+x.ord.u+(x.r.u==='g'&&x.r.spec?' ('+qtyTxt(x.ord.g,'g')+')':'')+'</b> <span class="rs num">(모자람 '+qtyTxt(Math.max(0,x.n+(UI.safe&&x.r.safe?x.r.safe:0)-Math.max(0,av[x.c])),x.r.u)+')</span></li>').join('')+'</ol><button type="button" class="btn sm cp" data-s="'+i+'">글로 복사</button></div>';});
+ o+='</div>';od.innerHTML=o;
+ od.querySelectorAll('.cp').forEach(b=>b.onclick=async()=>{const s=sups[+b.dataset.s];const txt='[원료 발주 요청] '+s+'\n생산 계획: '+planTxt+'\n'+by[s].map((x,k)=>(k+1)+'. '+x.r.nm+' '+fnum(x.ord.packs,0)+x.ord.u+(x.r.u==='g'&&x.r.spec?' ('+qtyTxt(x.ord.g,'g')+')':'')).join('\n')+'\n('+md(D.base)+' 마감 '+(UI.basis==='phys'?'실물':'전산')+' 재고 기준)';
+  try{await navigator.clipboard.writeText(txt);toast('복사했습니다');}catch(_){toast('복사하지 못했습니다');}});
+}
+function renderDiff(acts){
+ const set=new Set();for(const p of acts)for(const c of Object.keys(p.need))set.add(c);
+ const rows=[...set].map(c=>{const r=R[c];if(!r)return null;const d=r.phys!=null?r.phys-r.cur:null;const base=Math.max(Math.abs(r.cur),1);
+  let st='gr';if(d!=null){const a=Math.abs(d);if(r.u==='g'){st=a<=Math.max(50,base*0.02)?'ok':(a<=Math.max(500,base*0.10)?'wa':'ng');}else{st=a<=0.5?'ok':(a<=2?'wa':'ng');}}
+  return {c,r,d,st};}).filter(Boolean);
+ rows.sort((a,b)=>({ng:0,wa:1,ok:2,gr:3}[a.st]-{ng:0,wa:1,ok:2,gr:3}[b.st])||Math.abs(b.d||0)-Math.abs(a.d||0));
+ let t='<table class="t"><thead><tr><th>원료</th><th class="r">전산 재고</th><th class="r">실물 재고</th><th class="r">차이 (실물 − 전산)</th><th>판단</th><th>실물 근거</th></tr></thead><tbody>';
+ for(const x of rows){const pl=physLabel(x.r);
+  t+='<tr><td class="rnc"><div class="rn">'+esc(x.r.nm)+'</div><div class="rs">'+esc(x.r.sup||'')+(x.r.k?' · '+esc(x.r.k):'')+'</div></td><td class="r num" data-h="전산 재고">'+qtyTxt(x.r.cur,x.r.u)+'</td><td class="r num" data-h="실물 재고">'+(x.r.phys!=null?qtyTxt(x.r.phys,x.r.u):'-')+'</td>'+
+  '<td class="r num" data-h="차이" style="font-weight:800;color:'+(x.st==='ng'?'var(--ng)':(x.st==='wa'?'var(--wa)':'inherit'))+'">'+(x.d==null?'-':(x.d>0?'+':(x.d<0?'−':''))+qtyTxt(Math.abs(x.d),x.r.u))+'</td>'+
+  '<td data-h="판단"><span class="tag '+(x.d==null?pl.c:x.st)+'">'+(x.d==null?pl.t:(x.st==='ok'?'맞음':(x.st==='wa'?'조금 다름':'많이 다름')))+'</span></td><td data-h="실물 근거" class="rs">'+esc(x.r.note||'실물 기록 없음 → 전산으로 계산')+'</td></tr>';}
+ t+='</tbody></table>';$('#diff').innerHTML=rows.length?t:'<div class="empty">설정한 품목이 없습니다</div>';
+}
+function renderBom(acts){
+ let h='';for(const p of acts){h+='<div class="b"><h4>'+esc(p.nm)+' <span class="rs">1'+esc(p.unit)+'당 · 최근 '+p.used+'회('+md(p.first)+'~'+md(p.last)+')</span></h4>';
+  h+=Object.entries(p.need).sort((a,b)=>b[1]-a[1]).map(([c,per])=>{const r=R[c]||{nm:c,u:''};return '<div>'+esc(r.nm)+' <b class="num">'+qtyTxt(per,r.u)+'</b>'+(p.via[c]?' <span class="tag in">'+esc([...new Set(p.via[c])].join('·'))+' 추정</span>':'')+'</div>';}).join('');
+  if(p.noRaw&&p.noRaw.length)h+='<div class="rs">계산에서 뺀 중간재: '+esc(p.noRaw.map(x=>x.nm).join(', '))+' (원료 기록 없음)</div>';
+  if(p.some&&p.some.length)h+='<div class="rs">가끔 쓰는 원료(계산 제외): '+esc(p.some.map(x=>x.nm).join(', '))+'</div>';
+  h+='</div>';}
+ for(const [c,it] of Object.entries(D.inter)){h+='<div class="b"><h4>'+esc(it.nm)+' <span class="rs">1배합당 · 마늘빵류 1박스당 '+fnum(it.ratio.per,3)+'배합(추정)</span></h4>'+it.bom.main.map(x=>{const r=R[x.c]||{nm:x.nm,u:'g'};return '<div>'+esc(r.nm)+' <b class="num">'+qtyTxt(x.per,r.u)+'</b></div>';}).join('')+'<div class="rs">추정 근거: '+esc(it.ratio.days.join(' / '))+'</div></div>';}
+ $('#bom').innerHTML=h;
+}
+// ---- 설정 ----
+function openSet(){const list=D.products.slice().sort((a,b)=>(b.last||'').localeCompare(a.last||''));
+ $('#dB').innerHTML='<div style="margin-bottom:6px;font-weight:600;color:var(--ink2)">지금 생산하는 품목만 체크하세요. 이 PC에 저장됩니다.</div>'+list.map(p=>'<label class="srow"><input type="checkbox" value="'+esc(p.code)+'"'+(ACT.includes(p.code)?' checked':'')+'><span>'+esc(p.nm)+'</span><span class="m">최근 생산 '+md(p.last)+'<br>보통 '+fnum(p.usual||0,0)+esc(p.unit)+'</span></label>').join('');
+ $('#ov').style.display='block';$('#dlg').style.display='flex';}
+function closeSet(){$('#ov').style.display='none';$('#dlg').style.display='none';}
+$('#bSet').onclick=()=>{if(D)openSet();};$('#dX').onclick=closeSet;$('#ov').onclick=closeSet;
+$('#dAll').onclick=()=>{const d=defAct();$('#dB').querySelectorAll('input').forEach(i=>i.checked=d.includes(i.value));};
+$('#dOk').onclick=()=>{ACT=[...$('#dB').querySelectorAll('input:checked')].map(i=>i.value);try{localStorage.setItem(LS_ACT,JSON.stringify(ACT));}catch(_){}for(const c of Object.keys(PLAN))if(!ACT.includes(c))delete PLAN[c];save();closeSet();render();toast('생산 품목을 저장했습니다');};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSet();});
+function toast(s){const t=$('#toast');t.textContent=s;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2000);}
+load();
+// 자료는 아침에 한 번 바뀝니다. 화면을 오래 켜 두면 1시간마다 새 자료가 있는지 봅니다(입력한 계획은 그대로).
+setInterval(async()=>{try{const r=await fetch('prodcap.enc.json?t='+Date.now(),{cache:'no-store'});const e=await r.json();if(D&&e.updated&&e.updated!==D.built){const k=localStorage.getItem(LS_KEY);D=await decrypt(e,k);boot();toast('새 재고 자료로 바꿨습니다');}}catch(_){}},3600e3);
+})();
+</script>
+</body>
+</html>
