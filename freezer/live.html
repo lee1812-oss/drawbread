@@ -141,9 +141,9 @@ window.PC_GUARD={made:function(){return n},limit:L,trip:trip};})();
    연결 이름 = drawbread-fzcam-<기기 번호>(서버 목록은 회사 열쇠가 있어야 보임). 여러 대 동시에 보기 + 한 대 크게 보고 숫자 칸 옮기기·자동 맞추기 */
 (function(){
 'use strict';
-var BUILT='2026-12-16 10:41';
+var BUILT='2026-12-16 10:43';
 var $=function(i){return document.getElementById(i)};
-$('ver').textContent='v048 · '+BUILT.slice(5).replace('-','.');
+$('ver').textContent='v049 · '+BUILT.slice(5).replace('-','.');
 var bv=document.getElementById('bVer');bv.textContent=$('ver').textContent;bv.style.cssText='font-size:14px;font-weight:700;color:#5b4a3a;background:#f3e7da;border-radius:999px;padding:4px 10px;white-space:nowrap';
 var CROP=true;/* v032 기본은 숫자 칸만 보기 */
 var SLOTS=['냉동창고 1','냉동창고 2','냉장 창고 1번','냉동창고 A','냉동창고 B','냉동창고 C'];/* v039 2026-12-15: 이름 냉동고→냉동창고, 냉장 창고 1번(0~10℃) */
@@ -196,7 +196,7 @@ function connect(id){
   c.on('data',function(d){
     if(typeof d==='string'&&d.indexOf('data:image')===0){o.last=Date.now();o.img=d;var im=$('i_'+id);if(im)im.src=d;if(bigId===id){$('bImg').src=d;drawCrop(d);}paint(id);return;}
     if(!d||typeof d!=='object')return;
-    /* v045 2026-12-16 조조: 카메라 PC가 사진과 같은 장면을 읽은 값 */ if(d.t==='lv'){/* v047: 카메라 cam v048은 5초(이상)마다 새로 읽음. 새 판독(d.at 바뀜)일 때만 시각 갱신, 못 읽은 판독은 마지막 값을 (간격+10초) 유지 */o.lvGap=Number(d.gap)||5000;if(typeof d.v==='number'&&isFinite(d.v)&&d.text&&(Number(d.conf)||0)>=65){/* v048: 믿음도 65% 이상만 */if(!o.lv||o.lv.rat!==d.at)o.lv={v:d.v,text:String(d.text),rat:d.at,at:Date.now()};}o.lvSeen=Date.now();paint(id);return;}
+    /* v045 2026-12-16 조조: 카메라 PC가 사진과 같은 장면을 읽은 값 */ if(d.t==='lv'){/* v047: 카메라 cam v048은 5초(이상)마다 새로 읽음. 새 판독(d.at 바뀜)일 때만 시각 갱신, 못 읽은 판독은 마지막 값을 (간격+10초) 유지 */o.lvGap=Number(d.gap)||5000;if(typeof d.v==='number'&&isFinite(d.v)&&d.text&&(Number(d.conf)||0)>=65){/* v048: 믿음도 65% 이상만. v049: 새 판독이 직전 판독(또는 정식 판독)과 0.5℃ 이내일 때만 인정(한 번 잘못 읽은 값 걸러냄) */if(!o.lv||o.lv.rat!==d.at){var pv=o.lvPrev,iv=o.info&&/-?\d/.test(o.info.val||'')?parseFloat(String(o.info.val).replace(/[^0-9.\-]/g,'')):NaN;var ok=(pv!=null&&Math.abs(d.v-pv)<=0.5)||(isFinite(iv)&&Math.abs(d.v-iv)<=0.5)||(o.lv&&Math.abs(d.v-o.lv.v)<=0.5);o.lvPrev=d.v;if(ok)o.lv={v:d.v,text:String(d.text),rat:d.at,at:Date.now()};}}else if(o.lvRat!==d.at){o.lvPrev=null;}o.lvRat=d.at;o.lvSeen=Date.now();paint(id);return;}
     if(d.t==='info'){/* v048: 정식 판독값이 바뀐 시각 */if(String(d.val||'')!==String(o.infoVal||'')){if(o.infoVal!=null)o.infoChg=1;o.infoVal=d.val;o.infoAt=Date.now();}o.info=d;if(d.run===false&&!o.flip){o.flip=1;setTimeout(function(){o.flip=0;if(o.c===c&&o.info&&o.info.run===false&&!(o.last&&Date.now()-o.last<15000)){o.sx=((o.sx||0)+1)%3;o.info=null;try{c.close();}catch(x){}o.open=false;o.tryAt=0;}},4000);}if(!(bigId===id&&dirty)&&d.roi)o.roi=d.roi;paint(id);}
     if(d.t==='saved'){if(bigId===id){dirty=false;$('bSave').disabled=true;$('bMsg').textContent='저장했어요. 다음 읽기부터 이 칸으로 읽어요.';}}
     if(d.t==='busy'&&bigId===id)$('bMsg').textContent=d.text+'… (10초쯤)';
