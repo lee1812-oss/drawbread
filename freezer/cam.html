@@ -38,7 +38,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 </style><script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head>
 <body>
-<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v049 · 12.16 11:06</span><span class="step" id="stepTag">설치</span></header>
+<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v052 · 12.16 15:10</span><span class="step" id="stepTag">설치</span></header>
 <div id="camPick" style="display:none;align-items:center;gap:10px;padding:8px 14px;background:#FFF7E6;border-bottom:1px solid #E8D9C0;font-size:17px;font-weight:700;color:#3B2716"><span style="white-space:nowrap">이 창의 카메라</span><select id="camSel" style="flex:1;min-height:48px;font-size:17px;border-radius:10px;border:2px solid #C9B7A2;padding:0 10px"></select><span id="camSlot" style="white-space:nowrap;color:#6b4226"></span></div>
 <main>
 <!-- 0 회사 열쇠 -->
@@ -350,7 +350,7 @@ var rw=rawWithLamps(r.text),dfr=r.num===null&&Fz.isDef&&Fz.isDef(rw);
     window.__fzBy=dfr?'제상 중 · 자동 제외':r.num===null?'못 읽음':(r.by==='recover'?'제상 뒤 회복 추세':r.by==='hist'||r.by==='photo-hist'?'직전 정상값과 대조':r.by==='tesseract'?'보조 읽기':r.by==='follow'||r.by==='scan'?'숫자 칸 다시 찾아 읽음':(r.again||r.agree)?'두 번 읽어 일치':r.by==='photo'?'사진 장면과 일치':'한 번 읽음'); /* 2026-12-09 v006: 제상 중(dF)은 못 읽음으로 세지 않고 칸 자동 찾기도 하지 않음 */
     if(r.num!==null){last=r.num;try{Fz.set('lastOk',{v:r.num,t:Date.now()});}catch(e){}}miss=(r.num===null&&!dfr?miss+1:0);if(dfr){defAt=Date.now();try{Fz.set('defAt',defAt);}catch(e){}}
     $('rVal').innerHTML=(r.num===null?(dfr?'제상 중':'못 읽음'):r.text+'<small>℃</small>');$('rConf').textContent=(r.conf||0)+'%'+(r.again?' (두 번 확인)':'')+(r.by==='tesseract'?' (보조 읽기)':'');
-    var st=r.num===null?(dfr?'제상':'못읽음'):(r.num>S.limit?'높음':(typeof S.lo==='number'&&r.num<S.lo?'낮음':'정상'));setChip(st);$('rVal').style.color=(st==='높음'||st==='낮음')?'#c62828':'#1f1f1f';
+    var st=r.num===null?(dfr?'제상':'못읽음'):(r.num>S.limit?'높음':(typeof S.lo==='number'&&r.num<S.lo?'낮음':'정상'));setChip(st);if(r.num!==null||dfr)window.__fzRd=Date.now();/* v052: 마지막 정상 판독 시각(창 제목 #HHMM) → 복도 PC 감시가 1시간 넘게 못 읽으면 PC 재시작 */$('rVal').style.color=(st==='높음'||st==='낮음')?'#c62828':'#1f1f1f';
     if(st==='높음'||st==='낮음'){if(!overSince)overSince=Date.now();}else overSince=0;
     var body={a:'post',by:window.__fzBy||'',dev:S.dev,name:S.name,v:r.num,raw:mvRaw(rw),conf:r.conf||0,thumb:thumb(PC&&PC.F),pv:PC?PC.pv:null,pt:PC?PC.pt:null,camr:camRe.n,batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
     return send(body);
@@ -437,7 +437,7 @@ function liveRead(){var now=Date.now();if(!LIVE_READ||now-LR.at<LRgap)return LR;
 window.FzCam={tick:tick,S:S,autoFix:autoFix};
 /* v042 2026-12-15 조조: 공장 복도 PC 지킴이 창 자동 다시 열기(fz_watch.ps1)가 창마다 구분하도록 제목에 창 번호 표시 [fzN] */
 /* v045 2026-12-16 조조: 제목 끝에 마지막 서버 저장 시각 @HHMM(저장 전 @----). 키오스크·복도 PC 감시 스크립트가 12분 넘게 그대로면 창을 다시 연다 */
-try{var _tt=function(){var k=window.__fzOk?new Date(window.__fzOk).toTimeString().slice(0,5).replace(':',''):'----';document.title='냉동고 지킴이 · 창 '+Fz.SLOT+(S.name?' · '+S.name:'')+' [fz'+Fz.SLOT+'] @'+k};window.__fzTT=_tt;_tt();setInterval(_tt,60000);}catch(e){}
+try{window.__fzT0=window.__fzT0||Date.now();var _tt=function(){var k=window.__fzOk?new Date(window.__fzOk).toTimeString().slice(0,5).replace(':',''):'----';var q=new Date(window.__fzRd||window.__fzT0).toTimeString().slice(0,5).replace(':','');document.title='냉동고 지킴이 · 창 '+Fz.SLOT+(S.name?' · '+S.name:'')+' [fz'+Fz.SLOT+'] @'+k+' #'+q};window.__fzTT=_tt;_tt();setInterval(_tt,60000);}catch(e){}
 })();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
