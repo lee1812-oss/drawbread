@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<!-- 현장 상황판 v001 2026-12-17 (빵을그리다 · 현장 모니터 컨트롤 타워)
+     조조 상황실 「현장 상황판」 탭(옛 CCTV 탭)과 같은 배치를 대표님 PC 2번 모니터용으로 따로 뗀 화면.
+     열쇠는 이 파일에 없음: 업무 대시보드(같은 출처)의 관리자 열쇠(이 PC 브라우저 저장값 또는 주소 ?k=)로 dash.enc.json을 풀어
+     배송표·냉동고 열쇠·생산 공유 열쇠를 얻고, 기기 화면 보기 표는 sha256('scr|'+열쇠)로 만든다(업무 대시보드와 같은 방식).
+     사람 감시용 사무실 CCTV(타포)는 넣지 않는다. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="field-ver" content="v001">
+<title>현장 상황판 · 빵을그리다</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--n1:#0D1C42;--n2:#22396F;--line:#D1D5DB;--bg:#EEF0F4;--gold:#BF913C}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:#111827;font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;word-break:keep-all;overflow:hidden}
+header{display:flex;align-items:center;gap:12px;height:46px;padding:0 10px 0 14px;background:var(--n1);color:#fff;white-space:nowrap}
+header h1{margin:0;font-size:21px;font-weight:900;letter-spacing:-.2px}
+header .sub{font-size:15px;font-weight:700;color:#C7D2FE}
+header .ver{font-size:14px;font-weight:800;color:#0D1C42;background:#FCF1D0;border-radius:999px;padding:2px 10px}
+header .sp{flex:1}
+header .clock{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+header button{font:inherit;font-size:15px;font-weight:800;color:#0D1C42;background:#fff;border:0;border-radius:8px;padding:5px 12px;cursor:pointer;min-height:34px}
+#cw{display:grid;gap:8px;padding:8px;height:calc(100vh - 46px);grid-template-columns:minmax(0,1fr) min(30vw,calc((100vh - 103px)*0.5625));grid-template-rows:minmax(0,1fr)}
+#cw .rt{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;min-height:0;min-width:0}
+#cw .top2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px;min-height:0;min-width:0}
+#cw .bot{display:grid;grid-template-columns:minmax(0,28fr) minmax(0,13.33fr) minmax(0,13.33fr);gap:8px;min-width:0}
+#cw .bot .cb{flex:none;aspect-ratio:4/3}#cw .bot .c-fz .cb{aspect-ratio:2.8/1}
+.cc{display:flex;flex-direction:column;min-height:0;min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ch{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;font-size:17px;font-weight:800;color:var(--n1);background:#F3F4F6;border-bottom:1px solid var(--line);white-space:nowrap;height:41px;flex:none}
+.ch small{font-size:14px;font-weight:700;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.ch .st{font-size:14px;font-weight:800;white-space:nowrap;padding:2px 8px;border-radius:999px;background:#E5E7EB;color:#374151}
+.ch .st.live{background:#DCFCE7;color:#166534}.ch .st.stop{background:#FEE2E2;color:#991B1B}
+.ch button{flex:none;font:inherit;font-size:14px;font-weight:800;color:var(--n1);background:#fff;border:1px solid #9CA3AF;border-radius:8px;padding:3px 10px;cursor:pointer;min-height:30px}
+.ch button:hover{background:#EEF2FF}
+.cb{position:relative;flex:1;min-height:0;background:#111827;overflow:hidden}
+.cb.lt{background:#F3F4F6}.c-tv .cb{background:#05080F}
+.cb.dl{background:#fff;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.cb.dl>img{position:static;display:block;width:100%;height:auto}
+.cb.dl>.msg{position:sticky;bottom:0;color:var(--n1);background:#FEF3C7}
+.cc.big .cb.dl>img{max-width:1150px;margin:0 auto}
+.cb>iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:#F3F4F6;transform-origin:0 0}
+.cb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.cb>.msg{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;font-size:15px;font-weight:700;color:#fff;background:rgba(17,24,39,.8);text-align:center}
+.cb>.msg:empty{display:none}
+.cc.big{position:fixed;inset:10px;z-index:9000;box-shadow:0 0 0 100vmax rgba(15,23,42,.62),0 10px 40px rgba(0,0,0,.45)}.cc.big .cb{flex:1;aspect-ratio:auto}
+#lock{display:none;position:fixed;inset:46px 0 0 0;z-index:9500;background:var(--bg);align-items:center;justify-content:center;padding:24px}
+#lock.show{display:flex}
+#lock div{max-width:760px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px 32px;font-size:20px;line-height:1.7;color:#111827}
+#lock b{color:#991B1B}
+@media (max-width:1299px){html,body{overflow:auto}#cw{height:auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"tv tv" "fz fz" "dl ki" "po hl"}
+ #cw .rt,#cw .top2,#cw .bot{display:contents}.c-tv{grid-area:tv}.c-fz{grid-area:fz}.c-dl{grid-area:dl}.c-ki{grid-area:ki}.c-pos{grid-area:po}.c-hl{grid-area:hl}
+ .c-tv .cb{flex:none;aspect-ratio:16/9}.c-ki .cb{flex:none;aspect-ratio:9/16}header .sub{display:none}}
+</style>
+<script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
+</head>
+<body>
+<header><h1>현장 상황판</h1><span class="sub">현장 모니터 컨트롤 타워 · 빵을그리다</span><span class="ver" id="ver">v001 · 2026.12.17 09:52</span><span class="sp"></span><span class="clock" id="clock"></span><button type="button" id="reload" title="화면을 새로 불러옵니다">↻ 새로고침</button></header>
+<div id="cw"><div class="rt"><div class="top2">
+<section class="cc c-dl"><div class="ch">배송 정보 <small id="dlInfo">서재우 부장 배송표 (업무 대시보드와 같은 그림)</small><button type="button" data-dlprint title="배송표를 A4 한 장으로 출력">출력</button><button type="button" data-big>크게</button></div><div class="cb dl"><img id="imgDl" alt="서재우 부장 배송표"><div class="msg" id="msgDl">배송 정보를 불러오는 중이에요</div></div></section>
+<section class="cc c-tv"><div class="ch">생산실 TV 모니터 <small>생산실 HACCP 관제판 · TV와 같은 화면</small><button type="button" data-big>크게</button></div><div class="cb lt"><iframe id="tvF" title="생산실 TV 모니터(관제판)" allow="autoplay; fullscreen" tabindex="-1"></iframe></div></section>
+</div><div class="bot">
+<section class="cc c-fz"><div class="ch">냉동고 웹캠 <small>냉동창고 1·2 · 냉장 창고 1번</small><button type="button" data-big>크게</button></div><div class="cb lt"><iframe id="fzF" title="냉동고 웹캠" allow="autoplay; fullscreen" allowfullscreen></iframe></div></section>
+<section class="cc c-pos"><div class="ch">사무실 포스기<span style="flex:1"></span><span class="st" id="stPos">연결 중</span><button type="button" data-big>크게</button></div><div class="cb"><img id="imgPos" alt="사무실 포스기 화면"><div class="msg" id="msgPos">화면을 받아 오는 중이에요</div></div></section>
+<section class="cc c-hl"><div class="ch">건강일지 체크 현황<span style="flex:1"></span><span class="st live">보기 전용</span><button type="button" data-big>크게</button></div><div class="cb lt"><iframe id="hlF" title="건강일지 메인화면 보기 전용" sandbox="allow-scripts" referrerpolicy="no-referrer" allow="camera 'none'; microphone 'none'; autoplay 'none'" tabindex="-1" inert></iframe><div class="msg" id="msgHl"></div></div></section>
+</div></div>
+<section class="cc c-ki"><div class="ch">생산실 키오스크 <small>세로 터치 화면</small><span class="st" id="stKi">연결 중</span><button type="button" data-big>크게</button></div><div class="cb"><img id="imgKi" alt="생산실 키오스크 화면"><div class="msg" id="msgKi">화면을 받아 오는 중이에요</div></div></section>
+</div>
+<div id="lock"><div id="lockMsg"></div></div>
+<script>
+(function(){'use strict';
+var LS_KEY='dash_key_v1',LS_KEY_BAK='dash_key_bak';
+var SCR_API='https://script.google.com/macros/s/AKfycby9gg2nvnirIbBheaFs7sa6Mqdkj6qhFz4OIfl7j6fiJDBY6IldV4NeACtv_Dhm44jbRw/exec';
+/* 건강일지 보기 열쇠: 업무 대시보드와 같은 암호문(관리자 열쇠로만 풀림) */
+var HL_ENC={"v":1,"kdf":"PBKDF2-SHA256-100000","salt":"r2TXPD1Vzj8dh0urxMWbww==","iv":"8sHe+OKficdbA97D","ct":"qkLEXHMZPqTvB5NF3xlFWUsEMTtoC053CX/bcL/msEy1GnOmqEBjMbY="};
+var TV_SRC='/wonryo/prodboard/?v=004&tv=1&in=dash',FZ_SRC='/drawbread/freezer/live.html?v=035&ro=1&embed=1';
+function $(i){return document.getElementById(i)}
+function p2(n){return String(n).padStart(2,'0')}
+function hm(ms){var d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds());}
+function pickKey(s){s=String(s||'');try{s=decodeURIComponent(s);}catch(_){}var m=s.match(/(?:^|[#?&\s])k=([A-Za-z0-9_-]{16,})/);return m?m[1]:'';}
+function lock(html){$('lockMsg').innerHTML=html;$('lock').classList.add('show');}
+async function decrypt(e,pw){var b=function(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})};var enc=new TextEncoder();var it=+((e.kdf||'').match(/(\d+)$/)||[0,100000])[1];
+ var base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+ var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(e.salt),iterations:it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(e.iv)},key,b(e.ct))));}
+function validImg(s){return /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s||'');}
+function today(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10);}
+/* 시계 */
+function tick(){var d=new Date();$('clock').textContent=(d.getMonth()+1)+'/'+d.getDate()+' ('+'일월화수목금토'[d.getDay()]+') '+p2(d.getHours())+':'+p2(d.getMinutes());}
+tick();setInterval(tick,10000);
+$('reload').addEventListener('click',function(){location.reload();});
+/* 칸 크기 맞춤 */
+function fit(f,W,H){var b=f&&f.parentElement;if(!b)return;var w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;var z=Math.min(w/W,h/H);f.style.width=W+'px';f.style.height=H+'px';f.style.transform='scale('+z+')';f.style.left=Math.max(0,(w-W*z)/2)+'px';f.style.top=Math.max(0,(h-H*z)/2)+'px';}
+function fitFZ(f){var b=f&&f.parentElement;if(!b)return;var w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;var Wv=Math.max(980,372*w/h),z=w/Wv;f.style.width=Wv+'px';f.style.height=Math.ceil(h/z)+'px';f.style.transform='scale('+z+')';}
+function fitAll(){fitFZ($('fzF'));fit($('tvF'),1920,1080);fit($('hlF'),1024,768);}
+addEventListener('resize',fitAll);if(window.ResizeObserver){var ro=new ResizeObserver(fitAll);document.querySelectorAll('.cb').forEach(function(b){ro.observe(b)});}
+/* 크게 */
+function big(sec){var cur=document.querySelector('.cc.big');if(cur){cur.classList.remove('big');var b0=cur.querySelector('[data-big]');if(b0)b0.textContent='크게';}
+ if(sec&&sec!==cur){sec.classList.add('big');var b1=sec.querySelector('[data-big]');if(b1)b1.textContent='작게 ✕';}setTimeout(fitAll,30);}
+document.addEventListener('click',function(e){var pb=e.target.closest&&e.target.closest('[data-dlprint]');if(pb){dlPrint();return;}var b=e.target.closest&&e.target.closest('[data-big]');if(b){big(b.closest('.cc'));return;}
+ if(document.querySelector('.cc.big')&&!(e.target.closest&&e.target.closest('.cc.big')))big(null);});
+addEventListener('keydown',function(e){if(e.key==='Escape')big(null);});
+
+var K='',D=null,S={rt:'',have:{},meta:{},src:{},err:'',skew:0,busy:false};
+/* 기기 화면(키오스크·포스기): 업무 대시보드와 같은 화면 사진 저장소 */
+function paint(){[['kiosk','Ki'],['pos','Pos']].forEach(function(a){var d=a[0],st=$('st'+a[1]),im=$('img'+a[1]),ms=$('msg'+a[1]);var x=S.meta[d],c,t,m;
+ if(S.err){c='stop';t='연결 확인';m=S.err;}else if(!x){c='stop';t='꺼짐';m='아직 화면이 안 와요. 기기가 꺼져 있거나 인터넷이 끊겼어요.';}
+ else{var age=(Date.now()+S.skew)-(x.seen||x.t);if(age<=90e3){c='live';t='● 실시간 '+hm(x.t);m=S.src[d]?'':'화면을 받아 오는 중이에요';}else{c='stop';t='⏸ 멈춤 '+hm(x.seen||x.t);m='화면 소식이 '+Math.round(age/60e3)+'분째 없어요. 기기가 꺼졌거나 인터넷이 끊겼을 수 있어요.';}}
+ st.className='st '+c;st.textContent=t;ms.textContent=m;if(S.src[d]&&im.getAttribute('src')!==S.src[d])im.src=S.src[d];});}
+function pull(){if(!S.rt||document.hidden||S.busy)return;S.busy=true;
+ fetch(SCR_API,{method:'POST',body:JSON.stringify({op:'get',rt:S.rt,have:S.have}),cache:'no-store',credentials:'omit'}).then(function(r){return r.json()}).then(function(j){
+  if(!j||!j.ok){S.err=(j&&j.err==='auth')?'보기 권한이 안 맞아요. 이혜영 상무님께 알려 주세요.':'잠시 연결이 안 돼요. 곧 다시 받아 와요.';return;}
+  S.err='';if(j.now)S.skew=j.now-Date.now();var dv=j.dev||{};['kiosk','pos'].forEach(function(d){if(!(d in dv))return;var x=dv[d];S.meta[d]=x;if(x&&x.img){S.src[d]='data:image/jpeg;base64,'+x.img;S.have[d]=x.id;}else if(x&&x.miss){delete S.have[d];}});
+ }).catch(function(){S.err='잠시 연결이 안 돼요. 곧 다시 받아 와요.';}).then(function(){S.busy=false;paint();});}
+/* 배송 정보: 업무 대시보드 자료(dash.enc.json)의 서재우 부장 배송표 */
+var DL={cache:{},cur:''};
+function dlRows(){var s=D&&D.deliverySchedule;if(!s)return [];var r=(s.entries||[]).slice();if(s.weekStart&&s.weekEnd&&!r.some(function(e){return e.scheduleDate===s.scheduleDate}))r.push({scheduleDate:s.scheduleDate,weekStart:s.weekStart,weekEnd:s.weekEnd,revision:s.updated});return r;}
+async function dlShow(){var im=$('imgDl'),ms=$('msgDl'),info=$('dlInfo');var s=D&&D.deliverySchedule;var rows=dlRows();if(!s||!rows.length){ms.textContent='배송표가 아직 없어요.';return;}
+ var t=today();var e=rows.find(function(x){return x.weekStart<=t&&t<=x.weekEnd});if(!e)e=rows.slice().sort(function(a,b){return String(b.weekEnd).localeCompare(String(a.weekEnd))})[0];
+ var img='';try{if(s.scheduleDate===e.scheduleDate&&validImg(s.image))img=s.image;else if(e.file&&/^delivery_20\d{6}\.enc\.json$/.test(e.file)){var c=DL.cache[e.file];if(c&&c.rev===e.revision)img=c.img;else{var r=await fetch(e.file+'?t='+encodeURIComponent(e.revision||Date.now()),{cache:'no-store'});if(!r.ok)throw 0;var doc=await decrypt(await r.json(),K);if(validImg(doc.image)){img=doc.image;DL.cache[e.file]={rev:e.revision,img:img};}}}}catch(_){}
+ if(img){if(im.getAttribute('src')!==img)im.src=img;ms.textContent='';info.textContent='서재우 부장 배송표 · '+String(e.weekStart||'').slice(5).replace('-','/')+' ~ '+String(e.weekEnd||'').slice(5).replace('-','/');}
+ else ms.textContent='배송표 그림을 못 불러왔어요. 10분 뒤 다시 볼게요.';}
+function dlPrint(){var src=$('imgDl').getAttribute('src');if(!src){alert('배송 정보 그림을 아직 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');return;}var old=$('dlPrintF');if(old)old.remove();var f=document.createElement('iframe');f.id='dlPrintF';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';document.body.appendChild(f);var d=f.contentWindow.document;d.open();d.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>서재우 부장 배송표</title><style>@page{size:A4 portrait;margin:6mm}html,body{margin:0;background:#fff}img{display:block;max-width:100%;max-height:284mm;margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body><img alt=""></body></html>');d.close();var pi=d.querySelector('img');pi.onload=function(){setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(er){alert('출력 창을 열지 못했어요. 「크게」로 연 뒤 Ctrl+P로 출력해 주세요.');}},150);};pi.src=src;}
+/* 생산실 TV(관제판): 같은 출처라 열쇠를 postMessage로 넘김(주소·파일에 열쇠 없음) */
+function tvKeys(){var s=D&&D.share;return {type:'pb-keys',sk:(D&&!D.staff&&s&&s.k)?String(s.k):'',fk:D&&D.fzKey?String(D.fzKey):''};}
+function tvSend(){var f=$('tvF');try{f.contentWindow.postMessage(tvKeys(),location.origin);}catch(_){}}
+async function loadData(){var r=await fetch('/drawbread/dash.enc.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('자료 파일 오류 ('+r.status+')');D=await decrypt(await r.json(),K);}
+async function start(){
+ K=pickKey(location.hash)||pickKey(location.search);try{if(K)localStorage.setItem(LS_KEY,K);else K=localStorage.getItem(LS_KEY)||localStorage.getItem(LS_KEY_BAK)||'';}catch(_){}
+ if(K&&(location.search||location.hash))try{history.replaceState(null,'',location.pathname);}catch(_){}
+ if(!K){lock('이 PC에는 <b>업무 대시보드 대표 열쇠</b>가 없어요.<br>업무 대시보드를 대표 링크로 한 번 연 뒤 이 화면을 새로고침해 주세요.<br>(열쇠는 이혜영 상무님께 받기)');return;}
+ if(!(window.crypto&&crypto.subtle)){lock('이 브라우저에서는 열 수 없어요. 크롬(Chrome)에서 열어 주세요.');return;}
+ try{await loadData();}catch(err){lock(err&&err.name==='OperationError'?'열쇠가 맞지 않아요. <b>업무 대시보드 대표 링크</b>로 다시 열어 주세요.':'자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');return;}
+ if(D.staff){lock('직원용 열쇠로는 이 화면을 볼 수 없어요.');return;}
+ /* 기기 화면 보기 표 */
+ try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('scr|'+K));S.rt=Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('');}catch(_){}
+ paint();pull();setInterval(pull,8000);setInterval(paint,5000);document.addEventListener('visibilitychange',function(){if(!document.hidden)pull();});
+ /* 냉동고 웹캠 */
+ if(D.fzKey)$('fzF').src=FZ_SRC+'#k='+encodeURIComponent(D.fzKey);
+ /* 생산실 TV */
+ var tv=$('tvF');tv.addEventListener('load',function(){tvSend();setTimeout(tvSend,1500);});tv.src=TV_SRC;
+ /* 건강일지 */
+ try{var hj=await decrypt(HL_ENC,K);if(hj&&hj.key){var hu='https://lee1812-oss.github.io/health/app.html?m=tablet&k='+encodeURIComponent(hj.key);$('hlF').src=hu;setInterval(function(){if(!document.hidden)$('hlF').src=hu;},5*60e3);}}catch(_){$('msgHl').textContent='건강일지 연결을 확인해 주세요';}
+ /* 배송 정보 + 자료 10분마다 새로 */
+ dlShow();setInterval(async function(){if(document.hidden)return;try{await loadData();tvSend();}catch(_){}dlShow();},10*60e3);
+ setTimeout(fitAll,50);
+}
+start();
+})();
+</script>
+</body>
+</html>
