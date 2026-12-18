@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><!-- 2026-11-22 v109: 5개 화면 공통 글꼴 Pretendard Variable(머리·K-HACCP 달력에 적용, 안 뜨면 Malgun Gothic) -->
-<meta name="dash-ver" content="v189"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
-<meta name="dash-build" content="2026-12-16 09:12 v189 냉동·냉장 창고 6칸 같은 크기 3×2">
+<meta name="dash-ver" content="v190"><!-- 버전 규칙(2026-11-22): GitHub에 dash.html이 올라간 횟수 = 버전 번호. 올리기 전에 commits?path=dash.html 개수+1 로 바꿈 -->
+<meta name="dash-build" content="2026-12-18 10:43 v190 냉장 카메라 새 기기 냉장창고 1로 교체(옛 냉장 창고 1번 삭제)">
 <!-- 화면(dash.html)을 고쳐 올릴 때는 위 dash-build 값을 바꿔 주세요. 열려 있는 대시보드(전광판·태블릿)가 5분 안에 스스로 새 화면으로 바뀝니다. 깜빡해도 내용 비교로 바뀌지만 표시 값을 바꾸는 쪽이 확실합니다. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -3620,14 +3620,14 @@ html.viewonly body::after{content:'보기 전용';position:fixed;right:10px;bott
   'use strict';
   var API='https://script.google.com/macros/s/AKfycbx1HPzq2ET-snCvGVhN3yU3K-Xi9FEQVUFCe9D9PjVICYGt4n-fh3pGRW1oxlxOalFO/exec';
   var FZLS='drawbread.freezer.v1', LS='dash_frz_v1', PREV='dash_frz_prev_v1';
-  var DEF=['냉동창고 1','냉동창고 2','냉장 창고 1번','냉동창고 A','냉동창고 B','냉동창고 C'];/* v188 2026-12-15 이혜영 상무님 요청: 이름 냉동고→냉동창고, 공장 복도 2번 카메라 「냉장 창고 1번」(정상 0~10℃, 기기 fz76e59m76) 칸 추가 → 6칸 */
+  var DEF=['냉동창고 1','냉동창고 2','냉장창고 1','냉동창고 A','냉동창고 B','냉동창고 C'];/* v190 2026-12-18: 상무님이 복도 냉장 카메라를 「냉장창고 1」(기기 fzuw4hm4d9)로 새로 등록 → 옛 「냉장 창고 1번」(fz76e59m76) 삭제·저장값 자동 이전 *//* v188 2026-12-15 이혜영 상무님 요청: 이름 냉동고→냉동창고, 공장 복도 2번 카메라 「냉장 창고 1번」(정상 0~10℃, 기기 fz76e59m76) 칸 추가 → 6칸 */
   var IV=[1,2,5,10,15,30];
   function J(s,d){try{return JSON.parse(s)||d;}catch(e){return d;}}
   function fz(){return J(localStorage.getItem(FZLS),{});}
   /* v151: 열쇠를 묻지 않음 — ① 이 PC 냉동고 지킴이 저장값 ② 대시보드 암호 자료(fzKey) ③ 이 PC 영상통화 회사 코드(같은 값) 순서로 자동 사용 */
   function key(){var k=String(fz().key||'');if(k)return k;if(window.__fzKey)return String(window.__fzKey);try{var c=String(localStorage.getItem('dbcall_code_v1')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length>=6)return c;}catch(e){}return '';}
   function staff(){return window.__dashStaff===true||document.documentElement.classList.contains('viewonly');}
-  function cfg(){var c=J(localStorage.getItem(LS),{});if(!c.map||typeof c.map!=='object')c.map={0:'fz3zhf44uj',1:'fz32dy8w82',2:'fz76e59m76'};if(Array.isArray(c.names)&&c.names.length===5){var OLD=['냉동고 1','냉동고 2','냉동고 A','냉동고 B','냉동고 C'],nn=c.names.map(function(x,k){return x===OLD[k]?DEF[k<2?k:k+1]:x;}),m2={};c.names=[nn[0],nn[1],DEF[2],nn[2],nn[3],nn[4]];Object.keys(c.map).forEach(function(k){var n=+k;m2[n>=2?n+1:n]=c.map[k];});c.map=m2;}/* v188: 예전 5칸 저장값 → 6칸(셋째 칸 = 냉장 창고 1번) */if(!Array.isArray(c.names)||c.names.length!==6)c.names=DEF.slice();if(!c.map[2]&&!Object.keys(c.map).some(function(k){return c.map[k]==='fz76e59m76';}))c.map[2]='fz76e59m76';if(!c.map[0]||c.map[0]==='fzfjjxekzv')c.map[0]='fz3zhf44uj';/* v182: 사용자 12/13 「냉동고1도 이제 연결되었으니 추가해줘」 — 냉동고 1 = 키오스크 웹캠 장치(fz3zhf44uj). 12/9 옛 장치(fzfjjxekzv)는 안 씀 *//* v152: 사용자 12/08 20:3x 「냉동고 2번은 공장 복도 웹캠으로 연결」 — 처음 여는 PC도 냉동고 2 = 공장 복도 웹캠 장치(이름 corridor) */return c;}
+  function cfg(){var c=J(localStorage.getItem(LS),{});if(!c.map||typeof c.map!=='object')c.map={0:'fz3zhf44uj',1:'fz32dy8w82',2:'fzuw4hm4d9'};if(Array.isArray(c.names)&&c.names.length===5){var OLD=['냉동고 1','냉동고 2','냉동고 A','냉동고 B','냉동고 C'],nn=c.names.map(function(x,k){return x===OLD[k]?DEF[k<2?k:k+1]:x;}),m2={};c.names=[nn[0],nn[1],DEF[2],nn[2],nn[3],nn[4]];Object.keys(c.map).forEach(function(k){var n=+k;m2[n>=2?n+1:n]=c.map[k];});c.map=m2;}/* v188: 예전 5칸 저장값 → 6칸(셋째 칸 = 냉장 창고 1번) */if(!Array.isArray(c.names)||c.names.length!==6)c.names=DEF.slice();Object.keys(c.map).forEach(function(k){if(c.map[k]==='fz76e59m76')c.map[k]='fzuw4hm4d9';});if(c.names[2]==='냉장 창고 1번')c.names[2]='냉장창고 1';/* v190 */if(!c.map[2]&&!Object.keys(c.map).some(function(k){return c.map[k]==='fzuw4hm4d9';}))c.map[2]='fzuw4hm4d9';if(!c.map[0]||c.map[0]==='fzfjjxekzv')c.map[0]='fz3zhf44uj';/* v182: 사용자 12/13 「냉동고1도 이제 연결되었으니 추가해줘」 — 냉동고 1 = 키오스크 웹캠 장치(fz3zhf44uj). 12/9 옛 장치(fzfjjxekzv)는 안 씀 *//* v152: 사용자 12/08 20:3x 「냉동고 2번은 공장 복도 웹캠으로 연결」 — 처음 여는 PC도 냉동고 2 = 공장 복도 웹캠 장치(이름 corridor) */return c;}
   function saveCfg(c){try{localStorage.setItem(LS,JSON.stringify(c));}catch(e){}}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function p2(n){return (n<10?'0':'')+n;}
