@@ -76,11 +76,11 @@ main{padding:14px 14px 40px;max-width:1100px;margin:0 auto}
    · 색: 정상 노랑, 기준 넘음 빨강, 숫자 못 읽음·끊김 흰색(업무 대시보드와 같음). 기준은 서버 값(냉동고 1 -30℃, 냉동고 2 -18℃) */
 (function(){
 'use strict';
-var APP_VER='v004',BUILT='2026-12-15 18:27';/* v004 2026-12-15: 이름 냉동고→냉동창고(상무님 요청), 냉장 창고 1번 정상 0~10℃(아래 기준 lo) 반영 */
+var APP_VER='v005',BUILT='2026-12-18 10:43';/* v005 2026-12-18: 냉장 카메라 새 기기 「냉장창고 1」(fzuw4hm4d9)로 바꿈, 옛 「냉장 창고 1번」 삭제 *//* v004 2026-12-15: 이름 냉동고→냉동창고(상무님 요청), 냉장 창고 1번 정상 0~10℃(아래 기준 lo) 반영 */
 var $=function(i){return document.getElementById(i)};
 $('ver').textContent=APP_VER+' · '+BUILT.slice(5).replace('-','.');
 var SLOTS=['냉동창고 1','냉동창고 2','냉동창고 A','냉동창고 B','냉동창고 C'];
-var ALIAS={corridor:'냉동창고 2','냉동고 1':'냉동창고 1','냉동고 2':'냉동창고 2','냉동고':'냉동창고 1'},ALIAS_ID={fz3zhf44uj:'냉동창고 1',fz32dy8w82:'냉동창고 2',fz76e59m76:'냉장 창고 1번'};
+var ALIAS={corridor:'냉동창고 2','냉동고 1':'냉동창고 1','냉동고 2':'냉동창고 2','냉동고':'냉동창고 1'},ALIAS_ID={fz3zhf44uj:'냉동창고 1',fz32dy8w82:'냉동창고 2',fzuw4hm4d9:'냉장창고 1'};
 var HIDE={fzfjjxekzv:1};/* 12/9부터 안 쓰는 옛 기기 */
 var SER={},serAt={},devs=[],now0=Date.now(),timer=null;
 function label(d){return ALIAS_ID[d.id]||ALIAS[d.name]||d.name;}
