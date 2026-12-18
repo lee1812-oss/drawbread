@@ -24,6 +24,8 @@ main{padding:14px 16px 40px;max-width:1500px;margin:0 auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
 .tile{background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .tile.on{border-color:#c9a37f}
+/* v051 냉동·냉장 구분 */.tile.k-fz{border:3px solid #3B82F6;background:#EFF6FF}.tile.k-fz.on{border-color:#1D4ED8}.tile.k-fz .th{background:#DBEAFE}.tile.k-rf{border:3px solid #0D9488;background:#ECFDF5}.tile.k-rf.on{border-color:#0F766E}.tile.k-rf .th{background:#CCFBF1}.tile.k-fz.empty,.tile.k-rf.empty{border-style:dashed;opacity:.85}
+.kd{flex:none;display:inline-block;font-weight:800;font-size:15px;line-height:1;padding:6px 9px;border-radius:8px;color:#fff;white-space:nowrap}.kd.fz{background:#1D4ED8}.kd.rf{background:#0F766E}
 .th{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
 .nm{font-size:22px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip{display:inline-block;font-weight:800;font-size:16px;padding:5px 11px;border-radius:999px;white-space:nowrap;background:#eef0f2;color:#374151}
@@ -141,9 +143,9 @@ window.PC_GUARD={made:function(){return n},limit:L,trip:trip};})();
    연결 이름 = drawbread-fzcam-<기기 번호>(서버 목록은 회사 열쇠가 있어야 보임). 여러 대 동시에 보기 + 한 대 크게 보고 숫자 칸 옮기기·자동 맞추기 */
 (function(){
 'use strict';
-var BUILT='2026-12-18 10:43';
+var BUILT='2026-12-18 10:52';
 var $=function(i){return document.getElementById(i)};
-$('ver').textContent='v050 · '+BUILT.slice(5).replace('-','.');
+$('ver').textContent='v051 · '+BUILT.slice(5).replace('-','.');
 var bv=document.getElementById('bVer');bv.textContent=$('ver').textContent;bv.style.cssText='font-size:14px;font-weight:700;color:#5b4a3a;background:#f3e7da;border-radius:999px;padding:4px 10px;white-space:nowrap';
 var CROP=true;/* v032 기본은 숫자 칸만 보기 */
 var SLOTS=['냉동창고 1','냉동창고 2','냉장창고 1','냉동창고 A','냉동창고 B','냉동창고 C'];/* v039 2026-12-15: 이름 냉동고→냉동창고, 냉장 창고 1번(0~10℃) */
@@ -171,12 +173,14 @@ function needKey(){$('keyBox').style.display='block';$('gridWrap').style.display
 $('keyGo').onclick=function(){var k=$('key').value.trim();if(!k)return;$('keyMsg').textContent='확인 중…';Fz.api({a:'list',key:k}).then(function(r){if(r&&r.ok){Fz.set('key',k);$('keyBox').style.display='none';$('gridWrap').style.display='';start();}else $('keyMsg').textContent='열쇠가 맞지 않아요';}).catch(function(){$('keyMsg').textContent='인터넷 연결을 확인해 주세요';});};
 
 /* ── 카드 그리기 */
+function isRf(n,d){return !!(d&&typeof d.lo==='number')||/냉장/.test(String(n||''));}/* v051 2026-12-18 상무님 요청: 냉동=파랑, 냉장=청록 테두리·연한 배경 + 「냉동」「냉장」 글자 */
+function kdTag(n,d){return isRf(n,d)?'<span class="kd rf">냉장</span>':'<span class="kd fz">냉동</span>';}
 function build(){
   var g=$('grid'),list=devs.slice().sort(function(a,b){var ia=SLOTS.indexOf(label(a)),ib=SLOTS.indexOf(label(b));return (ia<0?99:ia)-(ib<0?99:ib)||label(a).localeCompare(label(b));});
   var used={};list.forEach(function(d){used[label(d)]=1;});
   var html='';
-  list.forEach(function(d){html+='<div class="tile" id="t_'+d.id+'" data-id="'+d.id+'"><div class="th"><span class="nm">'+esc(label(d))+'</span><span class="chip" id="c_'+d.id+'">연결 중</span></div><div class="val" id="v_'+d.id+'">--<small>℃</small></div><div class="sub" id="s_'+d.id+'"></div><div class="pic" id="p_'+d.id+'"><img id="i_'+d.id+'" alt=""><img class="snap" id="sn_'+d.id+'" alt=""><div class="snapTag" id="sg_'+d.id+'"></div><div class="box" id="b_'+d.id+'"><div class="hd"></div></div><div class="msg" id="m_'+d.id+'">카메라에 연결하는 중…</div></div></div>';});
-  SLOTS.forEach(function(n){if(!used[n])html+='<div class="tile empty"><div class="th"><span class="nm">'+esc(n)+'</span><span class="chip">연결 전</span></div><div class="val">--<small>℃</small></div><div class="sub">카메라를 달고 냉동고 지킴이에 등록하면 여기에 나와요</div><div class="pic"><div class="msg">아직 연결된 카메라가 없어요</div></div></div>';});
+  list.forEach(function(d){html+='<div class="tile '+(isRf(label(d),d)?'k-rf':'k-fz')+'" id="t_'+d.id+'" data-id="'+d.id+'"><div class="th">'+kdTag(label(d),d)+'<span class="nm">'+esc(label(d))+'</span><span class="chip" id="c_'+d.id+'">연결 중</span></div><div class="val" id="v_'+d.id+'">--<small>℃</small></div><div class="sub" id="s_'+d.id+'"></div><div class="pic" id="p_'+d.id+'"><img id="i_'+d.id+'" alt=""><img class="snap" id="sn_'+d.id+'" alt=""><div class="snapTag" id="sg_'+d.id+'"></div><div class="box" id="b_'+d.id+'"><div class="hd"></div></div><div class="msg" id="m_'+d.id+'">카메라에 연결하는 중…</div></div></div>';});
+  SLOTS.forEach(function(n){if(!used[n])html+='<div class="tile empty '+(isRf(n)?'k-rf':'k-fz')+'"><div class="th">'+kdTag(n)+'<span class="nm">'+esc(n)+'</span><span class="chip">연결 전</span></div><div class="val">--<small>℃</small></div><div class="sub">카메라를 달고 냉동고 지킴이에 등록하면 여기에 나와요</div><div class="pic"><div class="msg">아직 연결된 카메라가 없어요</div></div></div>';});
   g.innerHTML=html;
   list.forEach(function(d){$('p_'+d.id).onclick=function(){openBig(d.id);};});
 }
