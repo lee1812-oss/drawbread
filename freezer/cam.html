@@ -38,7 +38,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 </style><script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head>
 <body>
-<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v053 · 12.25 09:30</span><span class="step" id="stepTag">설치</span></header>
+<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v054 · 12.25 16:18</span><span class="step" id="stepTag">설치</span></header>
 <div id="camPick" style="display:none;align-items:center;gap:10px;padding:8px 14px;background:#FFF7E6;border-bottom:1px solid #E8D9C0;font-size:17px;font-weight:700;color:#3B2716"><span style="white-space:nowrap">이 창의 카메라</span><select id="camSel" style="flex:1;min-height:48px;font-size:17px;border-radius:10px;border:2px solid #C9B7A2;padding:0 10px"></select><span id="camSlot" style="white-space:nowrap;color:#6b4226"></span></div>
 <main>
 <!-- 0 회사 열쇠 -->
@@ -133,8 +133,25 @@ $('nmGo').onclick=function(){var n=$('nm').value.trim()||'냉동고';put('name',
 var camRe={n:0,at:0,why:'',busy:false,dark:0,mute:0,lastTry:0};
 function camList(){try{navigator.mediaDevices.enumerateDevices().then(function(ds){var v=ds.filter(function(x){return x.kind==='videoinput';}),sel=$('camSel'),box=$('camPick');if(!sel||!box)return;var cur=S.camId||(track&&track.getSettings&&track.getSettings().deviceId)||'';sel.innerHTML=(Fz.SLOT!=='1'&&!S.camId?'<option value="">— 카메라 고르기 —</option>':'')+v.map(function(x,i){return '<option value="'+x.deviceId+'"'+(x.deviceId===cur?' selected':'')+'>'+(i+1)+'번 카메라 · '+(x.label||'이름 없음').replace(/</g,'')+'</option>';}).join('');box.style.display=(v.length>1||Fz.SLOT!=='1')?'flex':'none';$('camSlot').textContent=Fz.SLOT!=='1'?('창 '+Fz.SLOT):'';});}catch(e){}}
 function camPickGo(){var sel=$('camSel'),id=sel.value;if(!id||id===S.camId)return;var ow=ownGet()[id];if(ow&&ow!==Fz.SLOT){alert('이 카메라는 「창 '+ow+'」가 지키는 카메라예요.\n그 창으로 바꿔 드릴게요. (이 창의 카메라는 그대로)');sel.value=S.camId||'';location.href='cam.html'+(ow==='1'?'':'?cam='+ow);return;}if(S.camId&&S.name){var fs2=freeSlot();sel.value=S.camId;if(!fs2){alert('빈 창 번호가 없어요. 조조에게 알려 주세요.');return;}alert('이 창은 「'+S.name+'」 담당이라 카메라를 바꾸지 않아요.\n새 카메라는 새 창(창 '+fs2+')에서 이름·숫자 칸을 따로 정해요.');var w=window.open('cam.html?cam='+fs2+'&pick='+encodeURIComponent(id),'_blank');if(!w)location.href='cam.html?cam='+fs2+'&pick='+encodeURIComponent(id);return;}put('camId',id);ownSet(id);if(stream){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}}stream=null;track=null;camOn().then(function(){drawOv&&drawOv();}).catch(function(){});}
+/* v054 2026-12-25 조조: 타포(Tapo) 카메라 영상으로 숫자 읽기. 이 PC 타포 중계(localhost:8765)에서 /drawbread/freezer/cam.html?src=tapo 로 열면 웹캠 대신 중계 사진(frame.jpg, 1초 5장)을 받는다.
+   판넬 LED는 칸마다 번갈아 켜져서(멀티플렉싱) 타포 사진 한 장에는 숫자 일부만 찍힘 → 최근 약 6초(30장)를 「밝은 쪽」으로 겹쳐 숫자 전체를 만들고, 빨간 LED만 밝게 남긴다(12/25 시험: 한 장은 「1」만, 겹친 것은 -19.7 / -20.0). 첫 적용: 냉동창고 A(사무실 PC) */
+var TAPO=/[?&]src=tapo/.test(location.search)||S.src==='tapo';if(TAPO&&S.src!=='tapo')put('src','tapo');if(TAPO)try{$('verTag').textContent+=' · 타포 영상';}catch(e){}
+var tapoT=null,tapoBuf=[],tapoLast=0,tapoSz=0;
+function tapoOn(){var c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});c.width=960;c.height=540;g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);
+  var url=(location.protocol==='http:'&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))?'/frame.jpg':'http://localhost:8765/frame.jpg';
+  function pull(){fetch(url+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.blob():null;}).then(function(b){if(!b||b.size<1000||b.size===tapoSz)return null;tapoSz=b.size;return createImageBitmap(b);}).then(function(bm){if(!bm)return;var now=Date.now();
+    if(c.width!==bm.width||c.height!==bm.height){c.width=bm.width;c.height=bm.height;tapoBuf.forEach(function(x){try{x.bm.close();}catch(e){}});tapoBuf=[];}
+    tapoBuf.push({bm:bm,t:now});while(tapoBuf.length>30||(tapoBuf.length&&now-tapoBuf[0].t>6000)){var o=tapoBuf.shift();try{o.bm.close();}catch(e){}}
+    g.globalCompositeOperation='source-over';g.drawImage(tapoBuf[0].bm,0,0);g.globalCompositeOperation='lighten';for(var i=1;i<tapoBuf.length;i++)g.drawImage(tapoBuf[i].bm,0,0);g.globalCompositeOperation='source-over';
+    /* 판넬 덮개 반사로 화면이 뿌옇게 떠서 숫자 대비가 약함 → 빨간 LED만 밝게, 나머지는 30% 흑백으로 낮춤(12/25 시험: 그대로는 98.3·-13.8 오독, 처리 뒤 -19.8 믿음도 78%) */
+    try{var im=g.getImageData(0,0,c.width,c.height),d=im.data;for(var j=0;j<d.length;j+=4){var R=d[j],G=d[j+1],Bb=d[j+2],v=(R-(G>Bb?G:Bb))*4,y=(R*0.3+G*0.59+Bb*0.11)*0.3;v=v<0?0:v>255?255:v;d[j]=v>y?v:y;d[j+1]=y;d[j+2]=y;}g.putImageData(im,0,0);}catch(e){}
+    tapoLast=now;}).catch(function(){});}
+  if(tapoT)clearInterval(tapoT);tapoT=setInterval(pull,200);pull();
+  var s=c.captureStream(5);stream=s;track=s.getVideoTracks()[0];$('v').srcObject=s;$('v2').srcObject=s;
+  return new Promise(function(ok){var done=false;function fin(){if(done)return;done=true;try{roiFit();}catch(x){}$('v').play().catch(function(){});$('v2').play().catch(function(){});ok();}$('v').onloadedmetadata=fin;setTimeout(fin,5000);}).then(zoomUI);}
 function camOn(){ if(stream&&track&&track.readyState==='live')return Promise.resolve();
   if(stream){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}stream=null;track=null;}
+  if(TAPO)return tapoOn();
   if(Fz.SLOT!=='1'&&!S.camId&&!Fz.demo){camList();try{$('camPick').style.display='flex';$('camSlot').textContent='↑ 이 창이 쓸 카메라를 먼저 고르세요';}catch(e){}return Promise.reject(new Error('카메라를 먼저 고르세요'));}/* v036: 창 2는 다른 냉동고 카메라를 잘못 잡지 않게 고르기 전엔 안 켬 */
   var RES=[[1920,1080],[1280,720],[640,480]],ri=Math.min(RES.length-1,Number(S.camRes||0));if(S.camId)ownSet(S.camId);/* v041: 처음부터 낮추지 않음(같은 USB에 웹캠 2대는 낮춰도 안 켜짐 → 포트를 나눠 꽂아야 함) */function vcOf(k){var w=RES[k][0],h=RES[k][1],o=S.camId?{deviceId:{exact:S.camId}}:{facingMode:{ideal:'environment'}};o.width={ideal:w};o.height={ideal:h};if(k>0)o.frameRate={ideal:10,max:15};return o;}/* v039 2026-12-15 조조: 한 PC에 같은 웹캠 2대면 USB 폭이 모자라 둘째 카메라가 NotReadableError → 해상도를 단계로 낮춰 다시 켜고, 성공한 단계를 그 창에 기억 *//* v035: 고른 카메라(또는 처음 잡힌 카메라)를 기억해 한 PC에 웹캠이 여러 대여도 바뀌지 않게 */
   function gum(k){return navigator.mediaDevices.getUserMedia({audio:false,video:vcOf(k)}).then(function(s){if(k!==Number(S.camRes||0))put('camRes',k);camLvl=k;return s;},function(e){if(k<RES.length-1&&e&&/NotReadable|TrackStart|Overconstrained|Abort/.test(e.name||''))return gum(k+1);throw e;});}
