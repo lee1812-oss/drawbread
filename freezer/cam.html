@@ -38,7 +38,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 </style><script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head>
 <body>
-<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v052 · 12.16 15:10</span><span class="step" id="stepTag">설치</span></header>
+<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v053 · 12.25 09:30</span><span class="step" id="stepTag">설치</span></header>
 <div id="camPick" style="display:none;align-items:center;gap:10px;padding:8px 14px;background:#FFF7E6;border-bottom:1px solid #E8D9C0;font-size:17px;font-weight:700;color:#3B2716"><span style="white-space:nowrap">이 창의 카메라</span><select id="camSel" style="flex:1;min-height:48px;font-size:17px;border-radius:10px;border:2px solid #C9B7A2;padding:0 10px"></select><span id="camSlot" style="white-space:nowrap;color:#6b4226"></span></div>
 <main>
 <!-- 0 회사 열쇠 -->
@@ -67,7 +67,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 <section id="s3" class="hide">
   <div class="panel"><div class="row" style="justify-content:space-between"><b id="rName" style="font-size:22px"></b><span class="chip" id="rChip">시작</span></div>
     <div class="read" id="rVal" style="margin:8px 0">--<small>℃</small></div>
-    <div class="kv"><span>기준</span><b id="rLim">-18℃ 이하</b><span>다음 읽기</span><b id="rNext">-</b><span>서버</span><b id="rSrv">-</b><span>화면 켜짐 유지</span><b id="rWake">-</b><span>배터리</span><b id="rBat">-</b><span>믿음도</span><b id="rConf">-</b><span>실시간 보기</span><b id="rLive">-</b><span>카메라 위치</span><b id="rPos">-</b><span>카메라 연결</span><b id="rCamC">정상</b></div></div>
+    <div class="kv"><span>기준</span><b id="rLim">-18℃ 이하</b><span>다음 읽기</span><b id="rNext">-</b><span>서버</span><b id="rSrv">-</b><span>화면 켜짐 유지</span><b id="rWake">-</b><span>배터리</span><b id="rBat">-</b><span>믿음도</span><b id="rConf">-</b><span>실시간 보기</span><b id="rLive">-</b><span>보는 화면</span><b id="rWho" style="white-space:pre-line;line-height:1.5">-</b><span>카메라 위치</span><b id="rPos">-</b><span>카메라 연결</span><b id="rCamC">정상</b></div></div>
   <div class="panel"><div class="cam"><video id="v2" playsinline muted autoplay></video><canvas id="ov2"></canvas></div><p class="muted">노란 네모 안 숫자만 읽고, 사진도 숫자 칸만 저장해요(직원이 찍히지 않게).</p></div>
   <div class="row"><button class="btn" id="dimGo">🌙 화면 어둡게</button><button class="btn" id="redo">숫자 칸 다시 지정</button><button class="btn" id="autoGo2">숫자 칸 자동 맞추기</button><button class="btn" id="photoMode"></button><button class="btn" id="posGo">지금 카메라 위치 기억</button></div>
   <p class="muted">이 화면을 켜 둔 채로 두세요. 다른 앱으로 가면 읽기가 멈춰요. 보는 화면: <a href="./">냉동고 지킴이 보기</a> · <a href="live.html">실시간 보기</a></p>
@@ -400,7 +400,7 @@ $('autoGo').onclick=$('autoGo2').onclick=function(){$('autoMsg').textContent='�
 /* v028 2026-12-13 조조: 실시간 보기 — 이 화면이 쥔 웹캠 영상을 「냉동고 실시간 보기」(live.html)로 보냄. 웹캠을 따로 켜지 않으니 기록이 멈추지 않음. 보는 사람이 있을 때만 사진을 만듦.
    보는 쪽이 숫자 칸(roi)을 옮겨 저장하거나 자동 맞추기를 누르면 여기서 바로 적용 */
 /* v037 2026-12-15 조조: 같은 냉동고 번호로 열린 다른 창(카메라를 안 쥔 옛 창)이 실시간 연결 이름을 먼저 차지하면, 지키는 창이 「-2」「-3」 예비 이름으로 열림 → 상황실·실시간 보기가 예비 이름도 찾아 붙음 */
-(function(){var peer=null,watchers=0,retry=0,pidx=0;
+(function(){var peer=null,watchers=0,retry=0,pidx=0,V={};/* v053 2026-12-25 조조(미결 P075): 보는 사람 목록 — 연결마다 {c,m(보는 화면이 알려 준 이름·종류),at,seen,hb} 기록 */
 /* v047 2026-12-16 조조: 이혜영 상무님 요청 「현황판 실시간 사진과 온도 숫자가 실시간으로 같게」.
    보는 사람이 있을 때만, 보내는 사진과 똑같은 장면(같은 캔버스)을 바로 읽어 {t:'lv'}로 사진 바로 뒤에 같이 보냄.
    서버 기록(1분 판독·저장)은 그대로이고 이 값은 화면 표시용. 못 읽거나 믿음도 55% 미만·직전 정상값과 3℃ 넘게 다르면 v:null(보는 쪽은 기존 판독값 표시). */
@@ -412,27 +412,32 @@ function liveRead(){var now=Date.now();if(!LIVE_READ||now-LR.at<LRgap)return LR;
   var v=null,t='',cf=0,t0=(window.performance&&performance.now)?performance.now():Date.now();try{if(S.running&&S.roi&&S.roi.w>=20&&window.FzSeg7){var p=FzSeg7.read(F,cfg());if(p&&p.num!==null){var lst=(typeof last!=='undefined')?last:null,pn=p.num;if(lst!==null&&lst<0&&pn>0)pn=-pn;cf=p.conf||0;if(cf>=55&&(lst===null||Math.abs(pn-lst)<=3)){v=pn;t=pn.toFixed(S.dp===0?0:1);}}}}catch(e){v=null;}
   var dur=((window.performance&&performance.now)?performance.now():Date.now())-t0;LRgap=Math.max(5000,Math.min(60000,Math.round(dur*15)));
   LR={at:now,F:null,v:v,text:t,conf:cf,gap:LRgap};return LR;}
-  function mark(){var e=$('rLive');if(e)e.textContent=watchers?('보는 사람 '+watchers+'명'):(peer&&peer.open?'켜짐 · 보는 사람 없음':'연결 준비 중');}
-  function info(c){var W=vw(),H=vh();try{c.send({t:'info',name:S.name||'',dev:S.dev,run:!!S.running,roi:(S.roi&&W)?{nx:S.roi.x/W,ny:S.roi.y/H,nw:S.roi.w/W,nh:S.roi.h/H}:null,val:$('rVal').textContent,chip:$('rChip').textContent,conf:$('rConf').textContent,by:window.__fzBy||'',ver:Fz.VER});}catch(x){}}
+  /* v053: 보는 화면 이름표. 보는 쪽(live.html v052~)이 이름·종류(직원 앱/상황실/대시보드 안/TV/PC·휴대폰)를 알려 줌. 개인 식별(IP·로그인)은 없음 */
+  var KIND={tv:'TV 화면',emb:'다른 화면 안에 붙음',page:'실시간 보기'};
+  function hhmm(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+  function whoList(){var a=[];Object.keys(V).forEach(function(k){var v=V[k];if(!v||!v.c||!v.c.open)return;var m=v.m||{};a.push({s:m.s||'',n:m.n||'',k:m.k||'',d:m.d||'',h:m.h||'',at:v.at,old:!m.s});});a.sort(function(x,y){return x.at-y.at;});return a;}
+  function whoLine(w,i){if(w.old)return (i+1)+'. 이름 없는 옛 화면 · '+hhmm(w.at)+'부터 (그 화면을 새로고침하면 이름이 보임)';var nm=w.n?w.n:'이름 없음',kd=KIND[w.k]||w.k||'',dv=w.d||'',hs=w.h?(' · '+w.h+' 안'):'';return (i+1)+'. '+nm+' · '+[kd,dv].filter(Boolean).join(' · ')+hs+' · '+hhmm(w.at)+'부터';}
+  function mark(){var e=$('rLive');if(e)e.textContent=watchers?('보는 사람 '+watchers+'명'):(peer&&peer.open?'켜짐 · 보는 사람 없음':'연결 준비 중');var w=$('rWho');if(w){var a=whoList();w.textContent=a.length?a.map(whoLine).join('\n'):'없음';}}
+  function info(c){var W=vw(),H=vh();try{c.send({t:'info',who:whoList(),name:S.name||'',dev:S.dev,run:!!S.running,roi:(S.roi&&W)?{nx:S.roi.x/W,ny:S.roi.y/H,nw:S.roi.w/W,nh:S.roi.h/H}:null,val:$('rVal').textContent,chip:$('rChip').textContent,conf:$('rConf').textContent,by:window.__fzBy||'',ver:Fz.VER});}catch(x){}}
   function open(){
     if(!window.Peer||!S.dev){setTimeout(open,15000);return;}
     try{peer=new Peer('drawbread-fzcam-'+S.dev+['','-2','-3'][pidx],{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});}catch(e){setTimeout(open,30000);return;}
     peer.on('open',function(){retry=0;mark();});
-    peer.on('connection',function(c){var q={w:480,ms:1500},cv=document.createElement('canvas'),cx=cv.getContext('2d'),tm=null,rt=null;
+    peer.on('connection',function(c){var cid=c.connectionId||(c.peer+'_'+Date.now()),q={w:480,ms:1500},cv=document.createElement('canvas'),cx=cv.getContext('2d'),tm=null,rt=null;
       function frame(){if(!c.open)return;var dc=c.dataChannel;if(dc&&dc.bufferedAmount>250000)return;if(c.bufferSize>0)return;/* v029b: 보는 쪽이 느리면 쌓지 않음(메모리 보호) */var V=$('v'),w=V.videoWidth,h=V.videoHeight;if(!w)return;var L=liveRead();cv.width=q.w;cv.height=Math.round(q.w*h/w);cx.drawImage(V,0,0,cv.width,cv.height);try{c.send(cv.toDataURL('image/jpeg',0.6));if(LIVE_READ)c.send({t:'lv',v:L.v,text:L.text,conf:L.conf,at:L.at,gap:L.gap});}catch(x){}}
       function loop(){clearInterval(tm);tm=setInterval(frame,q.ms);}
-      c.on('open',function(){watchers++;mark();info(c);loop();rt=setInterval(function(){info(c);},3000);});
-      c.on('data',function(d){if(!d||typeof d!=='object')return;
+      c.on('open',function(){watchers++;V[cid]={c:c,m:c.metadata||{},at:Date.now(),seen:Date.now(),hb:false};mark();info(c);loop();rt=setInterval(function(){info(c);},3000);});
+      c.on('data',function(d){if(!d||typeof d!=='object')return;if(d.t==='hi'){if(V[cid]){V[cid].seen=Date.now();V[cid].hb=true;}return;}
         if(d.t==='q'){q.w=Math.max(240,Math.min(1280,Number(d.w)||480));q.ms=Math.max(250,Math.min(5000,Number(d.ms)||1500));loop();}
         if(d.t==='roi'&&isFinite(d.nx)&&d.nw>0){var W=vw(),H=vh();if(!W||!H)return;put('roi',{x:Math.round(d.nx*W),y:Math.round(d.ny*H),w:Math.round(d.nw*W),h:Math.round(d.nh*H)});put('tune',null);setTimeout(function(){posRemember('실시간 보기에서 칸 저장');},800);drawOv();miss=0;try{c.send({t:'saved',at:Date.now()});}catch(x){}info(c);if(S.running){clearTimeout(timer);setTimeout(tick,1500);}}
         if(d.t==='auto'){try{c.send({t:'busy',text:'숫자 칸 찾는 중'});}catch(x){}autoFix('실시간 화면 요청',true).then(function(a){autoDone(a||{ok:false,why:'카메라가 아직 안 켜짐'});try{c.send({t:'autodone',ok:!!(a&&a.ok)});}catch(x){}info(c);});}
       });
-      c.on('close',function(){clearInterval(tm);clearInterval(rt);watchers=Math.max(0,watchers-1);mark();});c.on('error',function(){});
+      c.on('close',function(){delete V[cid];clearInterval(tm);clearInterval(rt);watchers=Math.max(0,watchers-1);mark();});c.on('error',function(){});
     });
     peer.on('disconnected',function(){mark();setTimeout(function(){try{peer.reconnect();}catch(x){}},5000);});
     peer.on('error',function(e){if(e.type==='unavailable-id'&&pidx<2){try{peer.destroy();}catch(x){}pidx++;setTimeout(open,1500);return;}if(/unavailable-id|network|server-error|socket/.test(e.type)){try{peer.destroy();}catch(x){}if(e.type==='unavailable-id')pidx=0;retry++;mark();setTimeout(open,Math.min(120000,15000*retry));}});
   }
-  setTimeout(open,4000);setInterval(mark,10000);
+  setTimeout(open,4000);setInterval(mark,10000);/* v053: 꺼진 화면 정리 — 신호(20초마다 hi)를 보내던 화면이 60초 넘게 조용하면 연결을 닫아 「보는 사람」 숫자에서 뺌 */setInterval(function(){var n=Date.now();Object.keys(V).forEach(function(k){var v=V[k];if(v&&v.hb&&n-v.seen>60000){try{v.c.close();}catch(x){}}});},15000);
 })();
 window.FzCam={tick:tick,S:S,autoFix:autoFix};
 /* v042 2026-12-15 조조: 공장 복도 PC 지킴이 창 자동 다시 열기(fz_watch.ps1)가 창마다 구분하도록 제목에 창 번호 표시 [fzN] */
