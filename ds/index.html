@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>빵을그리다 앱 공통 디자인 시스템</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="v1/drawbread-ds.css?b=202612260818">
+<style>
+  /* 견본 화면 전용 배치 (공통 파일에는 넣지 않음) */
+  .sw-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--db-sp-2); }
+  .sw { border: 1px solid var(--db-line); border-radius: var(--db-r-card); overflow: hidden; background: var(--db-white); }
+  .sw .chip { height: 84px; display: flex; align-items: flex-end; padding: var(--db-sp-1) var(--db-sp-2); font-weight: 800; font-size: var(--db-fs-small); }
+  .sw .meta { padding: 12px var(--db-sp-2) var(--db-sp-2); }
+  .sw .nm { font-weight: 800; font-size: 18px; }
+  .type-row { display: grid; grid-template-columns: 168px 1fr; gap: var(--db-sp-2); align-items: center; padding: 14px 0; border-bottom: 1px solid var(--db-line); }
+  .type-row:last-child { border-bottom: 0; }
+  .btn-grid { display: grid; grid-template-columns: 168px repeat(4, 1fr); gap: var(--db-sp-2); align-items: end; }
+  .btn-grid .cell { display: flex; flex-direction: column; gap: 6px; }
+  .btn-grid .cap { font-size: var(--db-fs-small); font-weight: 700; color: var(--db-sub); text-align: center; }
+  .btn-grid .lab { align-self: center; }
+  .btn-grid .db-btn, .btn-grid .db-btn-line { width: 100%; padding: 8px 12px; }
+  .fake-hover.db-btn { background: var(--db-brown-dark); border-color: var(--db-brown-dark); }
+  .fake-hover.db-btn-line { background: var(--db-brown-tint); }
+  .fake-focus { outline: 3px solid var(--db-ink); outline-offset: 2px; }
+  .sp-row { display: grid; grid-template-columns: 168px 90px 1fr; gap: var(--db-sp-2); align-items: center; padding: 10px 0; border-bottom: 1px solid var(--db-line); }
+  .sp-row:last-child { border-bottom: 0; }
+  .sp-bar { height: 26px; background: var(--db-brown); border-radius: 4px; flex: none; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--db-sp-3); }
+  .phone { max-width: 400px; border: 1px solid var(--db-line-strong); border-radius: 18px; overflow: hidden; background: var(--db-cream); }
+  .phone .db-top { position: static; }
+  .rules li { margin: 6px 0; }
+  .rules .no { color: var(--db-red); font-weight: 800; }
+  .rules .yes { color: var(--db-green); font-weight: 800; }
+  pre.code { background: var(--db-white); border: 1px solid var(--db-line); border-radius: var(--db-r-btn); padding: var(--db-sp-2);
+    font: 600 15px/1.6 Consolas, "D2Coding", monospace; overflow-x: auto; white-space: pre; margin: 0; }
+  details > summary { cursor: pointer; font-weight: 800; font-size: var(--db-fs-head); list-style: none; display: flex; align-items: center; gap: var(--db-sp-1); min-height: 44px; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::after { content: "펼치기 ▾"; margin-left: auto; font-size: var(--db-fs-small); color: var(--db-sub); }
+  details[open] > summary::after { content: "접기 ▴"; }
+  .diff td:first-child, .diff th { white-space: nowrap; }
+  .kiosk-demo { background: var(--db-cream); border: 1.5px dashed var(--db-line-strong); border-radius: var(--db-r-card); padding: var(--db-sp-3); }
+  @media (max-width: 860px) {
+    .sw-grid { grid-template-columns: repeat(2, 1fr); }
+    .two { grid-template-columns: 1fr; }
+    .btn-grid { grid-template-columns: 1fr 1fr; }
+    .btn-grid .lab { grid-column: 1 / -1; margin-top: var(--db-sp-1); }
+  }
+  @media (max-width: 560px) {
+    .sw-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .sw .chip { height: 52px; }
+    .sw .meta { padding: 10px 12px 12px; }
+    .type-row { grid-template-columns: 1fr; gap: 4px; }
+    .sp-row { grid-template-columns: 1fr 70px; }
+    .sp-row .sp-use { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body class="db-app">
+
+<header class="db-top">
+  <h1 class="db-title">빵을그리다 앱 공통 디자인 시스템</h1>
+  <span class="db-ver">v001 · 2026.12.26 08:18</span>
+</header>
+
+<main class="db-wrap db-stack db-s4">
+
+  <section class="db-card db-stack">
+    <p class="db-text">모든 빵을그리다 앱이 <b>같은 색 6개, 같은 글자 크기 4단계, 같은 버튼 2종, 같은 간격 4단계</b>만 씁니다.
+      앱마다 색과 크기를 새로 정하지 않고 이 화면에 모아 둔 값을 같이 씁니다.
+      공통 값을 고치면 연결된 앱이 한꺼번에 같이 바뀝니다.</p>
+    <div class="db-flow db-s1">
+      <span class="db-tag db-ok">기준 화면: 식품표시 「식품안전나라 조회」</span>
+      <span class="db-tag db-info">읽기 편한 크기: 본문 17px · 버튼 54px</span>
+    </div>
+  </section>
+
+  <!-- 1. 색 -->
+  <section class="db-stack db-s3">
+    <h2 class="db-head">1. 색 6개</h2>
+    <div class="sw-grid">
+      <div class="sw"><div class="chip" style="background:var(--db-brown);color:#fff">1</div>
+        <div class="meta"><div class="nm">브라운</div><div class="db-small db-num">#8B5A35</div><div class="db-text">브랜드 · 주 버튼 · 선택 · 제목 막대 · 링크</div></div></div>
+      <div class="sw"><div class="chip" style="background:var(--db-ink);color:#fff">2</div>
+        <div class="meta"><div class="nm">먹색</div><div class="db-small db-num">#2B1D14</div><div class="db-text">모든 글자 · 키보드 위치 표시</div></div></div>
+      <div class="sw"><div class="chip" style="background:var(--db-cream);color:var(--db-ink);border-bottom:1px solid var(--db-line)">3</div>
+        <div class="meta"><div class="nm">크림</div><div class="db-small db-num">#FAF6F0</div><div class="db-text">화면 바탕 (카드는 흰색)</div></div></div>
+      <div class="sw"><div class="chip" style="background:var(--db-green);color:#fff">4</div>
+        <div class="meta"><div class="nm">초록</div><div class="db-small db-num">#1E7A46</div><div class="db-text">완료 · 정상 · 추천</div></div></div>
+      <div class="sw"><div class="chip" style="background:var(--db-orange);color:#fff">5</div>
+        <div class="meta"><div class="nm">주황</div><div class="db-small db-num">#B25E09</div><div class="db-text">주의 · 확인 필요</div></div></div>
+      <div class="sw"><div class="chip" style="background:var(--db-red);color:#fff">6</div>
+        <div class="meta"><div class="nm">빨강</div><div class="db-small db-num">#B42318</div><div class="db-text">위험 · 오류 · 조치 필요에만</div></div></div>
+    </div>
+    <div class="db-card db-stack db-s1">
+      <p class="db-text"><b>옅은 색은 새 색이 아닙니다.</b> 테두리 · 보조 글자 · 줄 강조는 위 6색을 흰색과 섞어 만듭니다.</p>
+      <div class="db-flow db-s1">
+        <span class="db-tag">테두리 <span class="db-num">#E5DBD3</span></span>
+        <span class="db-tag" style="border-color:var(--db-line-strong)">입력칸 테두리 <span class="db-num">#A88368</span></span>
+        <span class="db-tag" style="color:var(--db-sub)">보조 글자 <span class="db-num">#665C56</span></span>
+        <span class="db-tag db-tint-sel" style="box-shadow:none">선택 줄 <span class="db-num">#F3EFEB</span></span>
+        <span class="db-tag db-tint-ok">완료 줄 <span class="db-num">#E9F2ED</span></span>
+        <span class="db-tag db-tint-warn">확인 줄 <span class="db-num">#F7EFE6</span></span>
+        <span class="db-tag db-tint-bad">위험 줄 <span class="db-num">#F8E9E8</span></span>
+      </div>
+      <p class="db-small">흰 바탕 글자 대비: 먹색 16.3 · 빨강 6.6 · 보조 글자 6.5 · 브라운 5.8 · 초록 5.4 · 주황 4.7 (4.5 이상이면 잘 읽힘). 주황 글자는 흰 바탕 위에서만 씁니다.</p>
+    </div>
+  </section>
+
+  <!-- 2. 글자 -->
+  <section class="db-stack db-s3">
+    <h2 class="db-head">2. 글자 크기 4단계</h2>
+    <div class="db-card">
+      <div class="type-row"><div><b>1. 큰 제목</b><br><span class="db-small db-num">25px · 굵기 800</span></div><div class="db-title">오늘 출고 보드</div></div>
+      <div class="type-row"><div><b>2. 소제목</b><br><span class="db-small db-num">20px · 굵기 800</span></div><div class="db-head db-plain">오전 배송 코스</div></div>
+      <div class="type-row"><div><b>3. 본문</b><br><span class="db-small db-num">17px · 굵기 500</span></div><div class="db-text">본문 · 표 · 입력칸 · 버튼 글자는 모두 이 크기입니다. 17px보다 작게 쓰지 않습니다.</div></div>
+      <div class="type-row"><div><b>4. 작은 글</b><br><span class="db-small db-num">15px · 굵기 600</span></div><div class="db-small">날짜 · 출처 · 도움말에만 씁니다. 업데이트 <span class="db-num">2026.12.26 08:30</span></div></div>
+    </div>
+    <p class="db-small">글꼴은 Pretendard 하나만 씁니다. 인터넷이 느리면 잠시 맑은 고딕으로 보였다가 바뀝니다.</p>
+  </section>
+
+  <!-- 3. 버튼 -->
+  <section class="db-stack db-s3">
+    <h2 class="db-head">3. 버튼 2종</h2>
+    <div class="db-card db-stack db-s3">
+      <div class="btn-grid">
+        <div class="lab"><b>1. 주 버튼</b><br><span class="db-small">화면에서 가장 중요한 일 1개</span></div>
+        <div class="cell"><span class="cap">기본</span><button class="db-btn">저장하기</button></div>
+        <div class="cell"><span class="cap">누를 때</span><button class="db-btn fake-hover">저장하기</button></div>
+        <div class="cell"><span class="cap">키보드 위치</span><button class="db-btn fake-focus">저장하기</button></div>
+        <div class="cell"><span class="cap">사용 불가</span><button class="db-btn" disabled>저장하기</button></div>
+        <div class="lab"><b>2. 보조 버튼</b><br><span class="db-small">취소 · 뒤로 · 더 보기 · 삭제</span></div>
+        <div class="cell"><span class="cap">기본</span><button class="db-btn-line">취소</button></div>
+        <div class="cell"><span class="cap">누를 때</span><button class="db-btn-line fake-hover">취소</button></div>
+        <div class="cell"><span class="cap">키보드 위치</span><button class="db-btn-line fake-focus">취소</button></div>
+        <div class="cell"><span class="cap">사용 불가</span><button class="db-btn-line" disabled>취소</button></div>
+      </div>
+      <p class="db-text">높이 <span class="db-num">54px</span> · 모서리 <span class="db-num">8px</span> · 글자 <span class="db-num">17px</span> 굵게. 한 화면에 주 버튼은 1개만 둡니다.
+        삭제처럼 되돌릴 수 없는 일은 보조 버튼으로 두고, 누르면 한 번 더 묻습니다.</p>
+    </div>
+    <div class="kiosk-demo db-kiosk db-stack">
+      <p class="db-head db-plain">키오스크 · 생산실(위생장갑) 화면</p>
+      <p class="db-text">같은 4단계를 크게 씁니다. 버튼 높이 <span class="db-num">120px</span>, 버튼 사이도 넓게.</p>
+      <div class="db-flow"><button class="db-btn" style="flex:1">기록 저장</button><button class="db-btn-line" style="flex:1">다시 입력</button></div>
+    </div>
+  </section>
+
+  <!-- 4. 간격 -->
+  <section class="db-stack db-s3">
+    <h2 class="db-head">4. 간격 4단계</h2>
+    <div class="db-card">
+      <div class="sp-row"><div class="db-text"><b>1. 좁게</b></div><div class="db-num db-small">8px</div><div class="sp-use db-flow db-s1"><div class="sp-bar" style="width:8px"></div><span class="db-small">글자와 아이콘, 라벨과 값 사이</span></div></div>
+      <div class="sp-row"><div class="db-text"><b>2. 보통</b></div><div class="db-num db-small">16px</div><div class="sp-use db-flow db-s1"><div class="sp-bar" style="width:16px"></div><span class="db-small">카드 안 줄 사이, 버튼과 버튼 사이</span></div></div>
+      <div class="sp-row"><div class="db-text"><b>3. 넓게</b></div><div class="db-num db-small">24px</div><div class="sp-use db-flow db-s1"><div class="sp-bar" style="width:24px"></div><span class="db-small">카드 안쪽 여백, 카드와 카드 사이</span></div></div>
+      <div class="sp-row"><div class="db-text"><b>4. 구역</b></div><div class="db-num db-small">32px</div><div class="sp-use db-flow db-s1"><div class="sp-bar" style="width:32px"></div><span class="db-small">큰 묶음 사이, PC 화면 가장자리</span></div></div>
+    </div>
+  </section>
+
+  <!-- 5. 적용 예시 -->
+  <section class="db-stack db-s3">
+    <h2 class="db-head">5. 적용 예시</h2>
+    <div class="two">
+      <div class="db-stack">
+        <p class="db-small">휴대폰 화면 예시 (예시 자료)</p>
+        <div class="phone">
+          <div class="db-top"><span style="font-weight:800;font-size:var(--db-fs-head)">출고 보드</span><span class="db-ver">v047 · 12.26 08:30</span></div>
+          <div class="db-stack" style="padding:var(--db-sp-2)">
+            <div class="db-card db-stack">
+              <div class="db-flow" style="justify-content:space-between"><span class="db-head db-plain">예시 거래처 A</span><span class="db-tag db-ok">출고 완료</span></div>
+              <p class="db-text">소금빵 <span class="db-num">24개</span> · 크루아상 <span class="db-num">12개</span></p>
+              <p class="db-small">출고 <span class="db-num">07:40</span> · 담당 예시</p>
+            </div>
+            <div class="db-card db-stack">
+              <div class="db-flow" style="justify-content:space-between"><span class="db-head db-plain">예시 거래처 B</span><span class="db-tag db-warn">확인 필요</span></div>
+              <p class="db-text">수량이 지난주와 다릅니다. 주문서를 확인해 주세요.</p>
+              <div class="db-flow"><button class="db-btn" style="flex:1">확인 완료</button><button class="db-btn-line" style="flex:1">주문서 보기</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="db-stack">
+        <p class="db-small">PC 표 · 입력 예시 (예시 자료)</p>
+        <div class="db-card" style="padding:0;overflow-x:auto">
+          <table class="db-table">
+            <thead><tr><th>원료</th><th class="db-n">재고</th><th>상태</th></tr></thead>
+            <tbody>
+              <tr><td>예시 밀가루</td><td class="db-n">120 kg</td><td><span class="db-tag db-ok">정상</span></td></tr>
+              <tr class="db-tint-sel"><td>예시 설탕 (선택한 줄)</td><td class="db-n">40 kg</td><td><span class="db-tag db-ok">정상</span></td></tr>
+              <tr class="db-tint-warn"><td>예시 버터</td><td class="db-n">8 kg</td><td><span class="db-tag db-warn">발주 필요</span></td></tr>
+              <tr class="db-tint-bad"><td>예시 생크림</td><td class="db-n">0 L</td><td><span class="db-tag db-bad">재고 없음</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="db-card db-stack">
+          <label class="db-label" for="ex1">수량</label>
+          <input id="ex1" class="db-input" placeholder="숫자로 입력하세요" inputmode="numeric">
+          <div class="db-flow"><label class="db-check"><input type="checkbox" checked> 오늘 날짜로 저장</label></div>
+          <div class="db-note db-ok"><b>저장 완료</b><span>예시 버터 8 kg을 저장했습니다.</span></div>
+          <div class="db-flow"><button class="db-btn">저장하기</button><button class="db-btn-line">취소</button><a class="db-link" href="#">지난 기록 보기</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 기준 화면과 달라지는 점 -->
+  <section class="db-stack db-s3">
+    <h2 class="db-head">6. 기준 화면과 달라지는 점</h2>
+    <div class="db-card db-stack">
+      <p class="db-text">색 6개 · 글자 4단계로 줄이면서 식품표시 기준 화면과 값이 달라지는 곳입니다. 식품표시 앱 자체는 지금 화면 그대로 둡니다.</p>
+      <div style="overflow-x:auto">
+      <table class="db-table diff">
+        <thead><tr><th>항목</th><th>식품표시 기준 화면</th><th>공통 v001</th><th>이유</th></tr></thead>
+        <tbody>
+          <tr><td>본문 굵기</td><td class="db-num">400</td><td class="db-num">500</td><td>여러 앱 · 휴대폰에서 더 진하게</td></tr>
+          <tr><td>표 글자</td><td class="db-num">16.5px · 600</td><td class="db-num">17px · 500</td><td>본문 단계(17px)로 합침</td></tr>
+          <tr><td>제목 앞 막대</td><td>주황</td><td>브라운</td><td>주황은 「주의」 뜻으로만</td></tr>
+          <tr><td>버전 표시 색</td><td class="db-num">#8C6A55</td><td class="db-num">#8B5A35</td><td>브라운 하나로 합침</td></tr>
+          <tr><td>선택 줄</td><td>연한 주황</td><td>연한 브라운 + 왼쪽 막대</td><td>주의 줄과 헷갈리지 않게</td></tr>
+          <tr><td>정보 상태</td><td>파랑</td><td>보조 글자색(회갈색)</td><td>색 6개 안에서</td></tr>
+          <tr><td>키보드 위치</td><td>브라우저 기본</td><td>먹색 테두리</td><td>잘 보이게</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 지킬 것 -->
+  <section class="db-stack db-s3">
+    <h2 class="db-head">7. 지킬 것</h2>
+    <div class="db-card">
+      <ol class="rules db-text" style="margin:0;padding-left:1.4em">
+        <li><span class="yes">한다</span> 버전과 업데이트 시각은 맨 위 오른쪽 <b>브라운 표시</b>에 둡니다. 열자마자 보이게.</li>
+        <li><span class="yes">한다</span> 상태는 색과 <b>글자 라벨</b>을 같이 씁니다. (흑백 인쇄 · 색약도 구분)</li>
+        <li><span class="yes">한다</span> 숫자 · 날짜 · 금액은 한 줄로 묶고, 표의 숫자는 오른쪽 정렬합니다.</li>
+        <li><span class="no">안 한다</span> 6색 밖의 새 색, 4단계 밖의 글자 크기, 다른 모양 버튼을 앱마다 만들지 않습니다.</li>
+        <li><span class="no">안 한다</span> 그라데이션 · 진한 그림자 · 장식 그림을 쓰지 않습니다. 빨강은 위험에만.</li>
+        <li><span class="no">안 한다</span> 연한 회색 글자를 쓰지 않습니다. 보조 글자도 <span class="db-num">#665C56</span> 이상 진하게.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 8. 개발용 -->
+  <section class="db-card">
+    <details>
+      <summary>8. 앱에 연결하는 법 (개발용)</summary>
+      <div class="db-stack" style="margin-top:var(--db-sp-2)">
+        <p class="db-text">앱의 &lt;head&gt;에 두 줄을 넣고, 전환을 마친 앱의 &lt;body&gt;에 class="db-app"을 줍니다. 키오스크 화면은 class="db-app db-kiosk".</p>
+<pre class="code">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"&gt;
+&lt;link rel="stylesheet" href="https://lee1812-oss.github.io/drawbread/ds/v1/drawbread-ds.css"&gt;
+&lt;body class="db-app"&gt;
+
+색      var(--db-brown) --db-ink --db-cream --db-green --db-orange --db-red
+글자    .db-title(25) .db-head(20) .db-text(17) .db-small(15)   .db-label .db-num .db-link
+버튼    .db-btn(주 버튼)  .db-btn-line(보조 버튼)   + .db-wide(가로 꽉)
+간격    var(--db-sp-1) 8 · --db-sp-2 16 · --db-sp-3 24 · --db-sp-4 32
+부품    .db-top .db-ver .db-card .db-tag(.db-ok .db-warn .db-bad .db-info) .db-note
+        .db-table(.db-n 숫자칸) .db-tint-ok/warn/bad/sel .db-input .db-check
+배치    .db-wrap .db-stack .db-flow (+ .db-s1 .db-s3 .db-s4)</pre>
+        <p class="db-small">기존 앱은 한꺼번에 바꾸지 않고, 상무님 승인 순서대로 한 묶음씩 바꿉니다. 원본: GitHub lee1812-oss/drawbread · ds 폴더</p>
+      </div>
+    </details>
+  </section>
+
+  <p class="db-small" style="text-align:center">빵을그리다 · 앱 공통 디자인 시스템 v001</p>
+</main>
+</body>
+</html>
