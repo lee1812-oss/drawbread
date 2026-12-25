@@ -1,0 +1,222 @@
+/* ==========================================================================
+   빵을그리다 앱 공통 디자인 시스템  v001 · 2026-12-26
+   색 6개 · 글자 크기 4단계 · 버튼 2종 · 간격 4단계
+
+   기준 화면: 식품표시 통합관리 「식품안전나라 조회」(v059 디자인, 2026-12-24 상무님 「지금 화면 그대로」)
+   원본: GitHub lee1812-oss/drawbread  ds/v1/drawbread-ds.css
+         (v1 안에서 고치면 연결된 앱이 같이 바뀜. 모양이 크게 바뀌는 판은 ds/v2/ 로 따로 만듦)
+
+   쓰는 법 (<head> 안):
+     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+     <link rel="stylesheet" href="https://lee1812-oss.github.io/drawbread/ds/v1/drawbread-ds.css">
+   새 앱(또는 전환을 마친 앱):  <body class="db-app">      키오스크·위생장갑 화면: <body class="db-app db-kiosk">
+   링크만 넣고 body 에 db-app 을 주지 않으면 기존 화면은 바뀌지 않는다 (모든 이름이 db- 로 시작).
+
+   지원: 크롬·삼성 인터넷·안드로이드 웹뷰 84 이상, 아이폰 iOS 14.5 이상 (flex gap 사용)
+   규칙: 여기 없는 색·글자 크기·버튼 모양을 앱마다 새로 만들지 않는다.
+         기본 값은 상무님 승인 없이 바꾸지 않는다.
+   ========================================================================== */
+
+:root {
+  color-scheme: only light;   /* 휴대폰 다크 모드가 크림·브라운을 뒤집지 않게 */
+
+  /* ---------- 색 6개 ---------- */
+  --db-brown:  #8B5A35;  /* 1. 브라운 : 브랜드 · 주 버튼 · 선택 표시 · 제목 막대 · 링크 */
+  --db-ink:    #2B1D14;  /* 2. 먹색   : 모든 글자 · 키보드 위치 표시 */
+  --db-cream:  #FAF6F0;  /* 3. 크림   : 화면 바탕 (카드는 흰색) */
+  --db-green:  #1E7A46;  /* 4. 초록   : 완료 · 정상 · 추천 */
+  --db-orange: #B25E09;  /* 5. 주황   : 주의 · 확인 필요 (글자는 흰 바탕 위에서만) */
+  --db-red:    #B42318;  /* 6. 빨강   : 위험 · 오류 · 조치 필요 (여기에만) */
+
+  /* 6색을 흰색·검정과 섞어 만든 옅은·진한 단계 (새 색이 아님) */
+  --db-white:        #FFFFFF;
+  --db-sub:          #665C56;  /* 먹색 72%    : 보조 글자 (흰 바탕 대비 6.5) */
+  --db-line:         #E5DBD3;  /* 브라운 22%  : 카드 테두리 · 표 구분선 */
+  --db-line-strong:  #A88368;  /* 브라운 75%  : 입력칸 테두리 (흰 바탕 대비 3.3) */
+  --db-brown-dark:   #724A2B;  /* 브라운+검정 : 주 버튼 누를 때 */
+  --db-brown-tint:   #F3EFEB;  /* 브라운 10%  : 선택 줄 · 보조 버튼 누를 때 */
+  --db-green-tint:   #E9F2ED;
+  --db-orange-tint:  #F7EFE6;
+  --db-red-tint:     #F8E9E8;
+
+  /* ---------- 글자 크기 4단계 (글꼴 Pretendard 하나) ---------- */
+  --db-font: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+  --db-fs-title: 25px;   /* 1. 큰 제목 · 굵기 800 · 화면 맨 위 제목 */
+  --db-fs-head:  20px;   /* 2. 소제목  · 굵기 800 · 묶음(카드) 제목 */
+  --db-fs-body:  17px;   /* 3. 본문    · 굵기 500 · 본문 · 표 · 입력칸 · 버튼 */
+  --db-fs-small: 15px;   /* 4. 작은 글 · 굵기 600 · 날짜 · 출처 · 도움말 (본문에는 쓰지 않음) */
+  --db-lh: 1.6;
+
+  /* ---------- 간격 4단계 ---------- */
+  --db-sp-1: 8px;    /* 1. 좁게 : 글자와 아이콘, 라벨과 값 */
+  --db-sp-2: 16px;   /* 2. 보통 : 카드 안 줄 사이, 버튼 사이 */
+  --db-sp-3: 24px;   /* 3. 넓게 : 카드 안쪽 여백, 카드와 카드 사이 */
+  --db-sp-4: 32px;   /* 4. 구역 : 큰 묶음 사이, PC 화면 가장자리 */
+
+  /* ---------- 고정 치수 ---------- */
+  --db-btn-h: 54px;          /* 버튼 높이 (54px 이상) */
+  --db-input-h: 54px;        /* 입력칸 높이 */
+  --db-tag-h: 32px;          /* 상태 라벨 · 버전 표시 높이 */
+  --db-btn-fs: var(--db-fs-body);
+  --db-cell-pad: 12px;       /* 표 칸 위아래 안쪽 (부품 안쪽 치수) */
+  --db-r-card: 10px;         /* 카드 모서리 */
+  --db-r-btn: 8px;           /* 버튼 · 입력칸 · 라벨 모서리 */
+  --db-content-w: 1060px;
+}
+
+/* 키오스크 · 생산실(위생장갑) 화면: 같은 4단계를 크게, 버튼은 장갑 낀 손가락 크기 */
+.db-kiosk {
+  --db-fs-title: 32px;
+  --db-fs-head:  26px;
+  --db-fs-body:  22px;
+  --db-fs-small: 19px;
+  --db-sp-1: 12px;
+  --db-sp-2: 24px;
+  --db-sp-3: 32px;
+  --db-sp-4: 48px;
+  --db-btn-h: 120px;
+  --db-input-h: 80px;
+  --db-tag-h: 44px;
+  --db-btn-fs: var(--db-fs-head);
+}
+
+/* ---------- 부품에만 box-sizing (기존 앱 링크만으로는 영향 없음) ---------- */
+[class^="db-"], [class*=" db-"] { box-sizing: border-box; }
+
+/* ---------- 새 앱 바탕 (body class="db-app") ---------- */
+.db-app {
+  margin: 0;
+  background: var(--db-cream);
+  color: var(--db-ink);
+  font-family: var(--db-font);
+  font-size: var(--db-fs-body);
+  font-weight: 500;
+  line-height: var(--db-lh);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-text-size-adjust: 100%;
+}
+.db-app *, .db-app *::before, .db-app *::after { box-sizing: border-box; }
+/* :where 로 힘을 약하게 (부품 버튼의 흰 글자·굵기를 덮지 않게) */
+.db-app :where(button, input, select, textarea) { font: inherit; color: inherit; }
+
+/* ---------- 글자 4단계 ---------- */
+.db-title { font-family: var(--db-font); font-size: var(--db-fs-title); font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; margin: 0; color: var(--db-ink); text-wrap: balance; }
+.db-head  { font-family: var(--db-font); font-size: var(--db-fs-head);  font-weight: 800; line-height: 1.35; margin: 0; color: var(--db-ink);
+            display: flex; align-items: center; gap: var(--db-sp-1); }
+.db-head::before { content: ""; width: 4px; height: 1.05em; border-radius: 2px; background: var(--db-brown); flex: none; }
+.db-head.db-plain::before { display: none; }
+.db-text  { font-size: var(--db-fs-body);  font-weight: 500; margin: 0; }
+.db-small { font-size: var(--db-fs-small); font-weight: 600; color: var(--db-sub); margin: 0; }
+.db-label { display: block; font-size: var(--db-fs-body); font-weight: 700; color: var(--db-ink); }
+.db-num   { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.db-link  { color: var(--db-brown); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- 버튼 2종 ---------- */
+.db-btn, .db-btn-line {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--db-sp-1);
+  min-height: var(--db-btn-h); padding: 8px var(--db-sp-3);
+  border-radius: var(--db-r-btn); border: 2px solid var(--db-brown);
+  font-family: var(--db-font); font-size: var(--db-btn-fs); font-weight: 700; line-height: 1.25;
+  text-align: center; text-decoration: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+  transition: background-color .12s, border-color .12s, color .12s;
+}
+.db-kiosk .db-btn, .db-kiosk .db-btn-line { font-weight: 800; }
+/* 1. 주 버튼: 화면에서 가장 중요한 일 1개 (저장 · 확인 · 보내기) */
+.db-btn { background: var(--db-brown); color: var(--db-white); }
+.db-btn:active { background: var(--db-brown-dark); border-color: var(--db-brown-dark); transform: translateY(1px); }
+/* 2. 보조 버튼: 나머지 일 (취소 · 뒤로 · 더 보기 · 삭제) */
+.db-btn-line { background: var(--db-white); color: var(--db-brown); }
+.db-btn-line:active { background: var(--db-brown-tint); transform: translateY(1px); }
+@media (hover: hover) {   /* 마우스가 있는 화면에서만 (터치 화면에 눌린 색이 남지 않게) */
+  .db-btn:hover { background: var(--db-brown-dark); border-color: var(--db-brown-dark); }
+  .db-btn-line:hover { background: var(--db-brown-tint); }
+}
+/* 공통 상태 */
+.db-btn:focus-visible, .db-btn-line:focus-visible, .db-link:focus-visible { outline: 3px solid var(--db-ink); outline-offset: 2px; }
+.db-btn:disabled, .db-btn-line:disabled, .db-btn[aria-disabled="true"], .db-btn-line[aria-disabled="true"] {
+  background: var(--db-line); border-color: var(--db-line); color: var(--db-sub);
+  cursor: not-allowed; pointer-events: none; transform: none; }
+.db-btn.db-wide, .db-btn-line.db-wide { display: flex; width: 100%; }
+
+/* ---------- 함께 쓰는 기본 부품 ---------- */
+/* 카드 */
+.db-card { background: var(--db-white); border: 1px solid var(--db-line); border-radius: var(--db-r-card); padding: var(--db-sp-3); }
+
+/* 상태 라벨: 색 + 글자 같이 (색만으로 구분하지 않음). 흰 바탕이라 주황 글자도 대비 4.7 */
+.db-tag { display: inline-flex; align-items: center; gap: 6px; min-height: var(--db-tag-h); padding: 0 12px;
+  border-radius: var(--db-r-btn); border: 1.5px solid var(--db-line); background: var(--db-white);
+  font-family: var(--db-font); font-size: var(--db-fs-small); font-weight: 700; color: var(--db-ink); white-space: nowrap; }
+.db-tag::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex: none; }
+.db-tag.db-ok   { color: var(--db-green);  border-color: var(--db-green); }
+.db-tag.db-warn { color: var(--db-orange); border-color: var(--db-orange); }
+.db-tag.db-bad  { color: var(--db-red);    border-color: var(--db-red); }
+.db-tag.db-info { color: var(--db-sub);    border-color: var(--db-line-strong); }
+
+/* 옅은 바탕 줄 (표 · 목록 강조용, 글자는 먹색) */
+.db-tint-ok   { background: var(--db-green-tint); }
+.db-tint-warn { background: var(--db-orange-tint); }
+.db-tint-bad  { background: var(--db-red-tint); }
+.db-tint-sel  { background: var(--db-brown-tint); font-weight: 700; box-shadow: inset 4px 0 0 var(--db-brown); }
+tr.db-tint-sel { box-shadow: none; }
+tr.db-tint-sel > td:first-child { box-shadow: inset 4px 0 0 var(--db-brown); }
+
+/* 안내 상자: 저장 완료 · 오류 · 자료 없음 (왼쪽 막대 + 글자 라벨) */
+.db-note { display: flex; gap: var(--db-sp-1); align-items: flex-start; padding: var(--db-sp-2);
+  border-radius: var(--db-r-btn); background: var(--db-brown-tint); box-shadow: inset 4px 0 0 var(--db-sub);
+  font-size: var(--db-fs-body); font-weight: 500; color: var(--db-ink); }
+.db-note > b:first-child { white-space: nowrap; }
+.db-note.db-ok   { background: var(--db-green-tint);  box-shadow: inset 4px 0 0 var(--db-green); }
+.db-note.db-warn { background: var(--db-orange-tint); box-shadow: inset 4px 0 0 var(--db-orange); }
+.db-note.db-bad  { background: var(--db-red-tint);    box-shadow: inset 4px 0 0 var(--db-red); }
+.db-note.db-ok > b:first-child { color: var(--db-green); }
+.db-note.db-bad > b:first-child { color: var(--db-red); }
+
+/* 맨 위 줄: 왼쪽 제목 · 오른쪽 버전 (버전은 열자마자 보이게) */
+.db-top { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between;
+  gap: var(--db-sp-1) var(--db-sp-2); flex-wrap: wrap; padding: var(--db-sp-2) var(--db-sp-3);
+  background: var(--db-white); border-bottom: 1px solid var(--db-line); }
+.db-ver { display: inline-flex; align-items: center; min-height: var(--db-tag-h); padding: 0 12px; border-radius: var(--db-r-btn);
+  background: var(--db-brown); color: var(--db-white); font-family: var(--db-font); font-size: var(--db-fs-small); font-weight: 700;
+  white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* 표 */
+.db-table { width: 100%; border-collapse: collapse; background: var(--db-white); font-size: var(--db-fs-body); }
+.db-table th { text-align: left; font-weight: 700; background: var(--db-cream); color: var(--db-ink);
+  padding: var(--db-cell-pad) var(--db-sp-2); border-bottom: 2px solid var(--db-line); white-space: nowrap; }
+.db-table td { padding: var(--db-cell-pad) var(--db-sp-2); border-bottom: 1px solid var(--db-line); }
+.db-table .db-n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 입력칸 */
+.db-input { display: block; width: 100%; min-height: var(--db-input-h); padding: 0 var(--db-sp-2);
+  border: 1.5px solid var(--db-line-strong); border-radius: var(--db-r-btn); background: var(--db-white); color: var(--db-ink);
+  font-family: var(--db-font); font-size: var(--db-fs-body); font-weight: 500; }
+.db-input::placeholder { color: var(--db-sub); opacity: 1; }
+.db-input:focus { outline: 3px solid var(--db-ink); outline-offset: 1px; border-color: var(--db-brown); }
+.db-input[aria-invalid="true"] { border: 2px solid var(--db-red); }
+.db-input:disabled, .db-input[readonly] { background: var(--db-cream); color: var(--db-sub); }
+textarea.db-input { padding: 14px var(--db-sp-2); min-height: 120px; line-height: var(--db-lh); }
+
+/* 체크 · 선택 (누르는 칸을 버튼 높이만큼) */
+.db-check { display: inline-flex; align-items: center; gap: var(--db-sp-1); min-height: var(--db-btn-h); cursor: pointer;
+  font-size: var(--db-fs-body); font-weight: 600; }
+.db-check input { width: 26px; height: 26px; margin: 0; accent-color: var(--db-brown); flex: none; }
+
+/* 간격 도우미 */
+.db-wrap  { max-width: var(--db-content-w); margin: 0 auto; padding: var(--db-sp-4) var(--db-sp-3); }
+.db-stack { display: flex; flex-direction: column; gap: var(--db-sp-2); }
+.db-stack.db-s1 { gap: var(--db-sp-1); } .db-stack.db-s3 { gap: var(--db-sp-3); } .db-stack.db-s4 { gap: var(--db-sp-4); }
+.db-flow  { display: flex; flex-wrap: wrap; align-items: center; gap: var(--db-sp-2); }
+.db-flow.db-s1 { gap: var(--db-sp-1); } .db-flow.db-s3 { gap: var(--db-sp-3); }
+
+@media (max-width: 560px) {
+  .db-wrap { padding: var(--db-sp-3) var(--db-sp-2); }
+  .db-card { padding: var(--db-sp-2); }
+  .db-top  { padding: 10px var(--db-sp-2); }
+  .db-top .db-title { font-size: var(--db-fs-head); }
+}
+@media print {
+  .db-app { background: #fff; }
+  .db-btn, .db-btn-line, .db-ver, .db-tag, .db-note, [class*="db-tint-"] { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
