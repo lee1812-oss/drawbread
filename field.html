@@ -9,7 +9,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="field-ver" content="v004">
+<meta name="field-ver" content="v005">
 <title>현장 상황판 · 빵을그리다</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -24,11 +24,12 @@ header .ver{font-size:14px;font-weight:800;color:#0D1C42;background:#FCF1D0;bord
 header .sp{flex:1}
 header .clock{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
 header button{font:inherit;font-size:15px;font-weight:800;color:#0D1C42;background:#fff;border:0;border-radius:8px;padding:5px 12px;cursor:pointer;min-height:34px}
-#cw{display:grid;gap:8px;padding:8px;height:calc(100vh - 46px);grid-template-columns:minmax(0,1fr) min(30vw,calc((100vh - 103px)*0.5625));grid-template-rows:minmax(0,1fr)}
-#cw .rt{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;min-height:0;min-width:0}
-#cw .top2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px;min-height:0;min-width:0}
-#cw .bot{display:grid;grid-template-columns:minmax(0,28fr) minmax(0,13.33fr) minmax(0,13.33fr);gap:8px;min-width:0}
-#cw .bot .cb{flex:none;aspect-ratio:4/3}#cw .bot .c-fz .cb{aspect-ratio:2.8/1}
+/* 배치(2027-01-01 이혜영 상무님): 왼쪽 배송 정보(전체 높이, 맨 아래까지 한눈에) · 가운데 생산실 TV 위 + 냉동고 웹캠 4개 아래 · 오른쪽 생산실 키오스크 위 + 사무실 포스기·건강일지 아래. 칸 폭·높이는 layout()이 화면 크기와 배송표 그림 비율로 계산 */
+#cw{display:grid;gap:8px;padding:8px;height:calc(100vh - 46px);grid-template-columns:var(--cwL,27%) minmax(0,1fr) var(--cwR,23%);grid-template-rows:minmax(0,1fr)}
+#cw .mid,#cw .rgt{display:grid;gap:8px;min-height:0;min-width:0}
+#cw .mid{grid-template-rows:minmax(0,1fr) var(--cwF,34%)}#cw .rgt{grid-template-rows:minmax(0,1fr) auto}
+#cw .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;min-width:0}
+#cw .two .cb{flex:none;aspect-ratio:4/3}#cw .two .ch{font-size:15px;padding:5px 5px 5px 8px;gap:5px;letter-spacing:-.3px}#cw .two .ch .st{font-size:13px;padding:2px 6px;overflow:hidden;text-overflow:ellipsis;min-width:0}#cw .two .ch button{padding:3px 7px}#cw .c-hl:not(.big) .ch .st{display:none}#cw .two .cb>.msg{font-size:14px;padding:6px}
 .cc{display:flex;flex-direction:column;min-height:0;min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .ch{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;font-size:17px;font-weight:800;color:var(--n1);background:#F3F4F6;border-bottom:1px solid var(--line);white-space:nowrap;height:41px;flex:none}
 .ch small{font-size:14px;font-weight:700;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
@@ -38,11 +39,12 @@ header button{font:inherit;font-size:15px;font-weight:800;color:#0D1C42;backgrou
 .ch button:hover{background:#EEF2FF}
 .cb{position:relative;flex:1;min-height:0;background:#111827;overflow:hidden}
 .cb.lt{background:#F3F4F6}.c-tv .cb{background:#05080F}
-.cb.dl{background:#fff;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
-.cb.dl>img{position:static;display:block;width:100%;height:auto}
-.cb.dl>.msg{position:sticky;bottom:0;color:var(--n1);background:#FEF3C7}
-.cc.big .cb.dl>img{max-width:1150px;margin:0 auto}
+.cb.dl{background:#fff;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain}
+.cb.dl>.dlreq{flex:none}.cb.dl>img{position:static;display:block;flex:1 1 0;min-height:0;width:100%;height:auto;object-fit:contain;object-position:50% 0}
+.cb.dl>.msg{position:static;flex:none;color:var(--n1);background:#FEF3C7}
+.cc.big .cb.dl{display:block;overflow-y:auto}.cc.big .cb.dl>img{height:auto;max-width:1150px;margin:0 auto}
 .cb>iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:#F3F4F6;transform-origin:0 0}
+.cb>img:not([src]){display:none!important}
 .cb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .cb>.msg{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;font-size:15px;font-weight:700;color:#fff;background:rgba(17,24,39,.8);text-align:center}
 .cb>.msg:empty{display:none}
@@ -52,7 +54,7 @@ header button{font:inherit;font-size:15px;font-weight:800;color:#0D1C42;backgrou
 #lock div{max-width:760px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px 32px;font-size:20px;line-height:1.7;color:#111827}
 #lock b{color:#991B1B}
 @media (max-width:1299px){html,body{overflow:auto}#cw{height:auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"tv tv" "fz fz" "dl ki" "po hl"}
- #cw .rt,#cw .top2,#cw .bot{display:contents}.c-tv{grid-area:tv}.c-fz{grid-area:fz}.c-dl{grid-area:dl}.c-ki{grid-area:ki}.c-pos{grid-area:po}.c-hl{grid-area:hl}
+ #cw .mid,#cw .rgt,#cw .two{display:contents}.c-tv{grid-area:tv}.c-fz{grid-area:fz}.c-dl{grid-area:dl}.c-ki{grid-area:ki}.c-pos{grid-area:po}.c-hl{grid-area:hl}
  .c-tv .cb{flex:none;aspect-ratio:16/9}.c-ki .cb{flex:none;aspect-ratio:9/16}header .sub{display:none}}
 .dlreq{display:none;padding:7px 12px;font-size:16px;font-weight:700;line-height:1.5;color:#7C2D12;background:#FFF7ED;border-bottom:1px solid #FDBA74;word-break:keep-all}
 </style>
@@ -60,16 +62,18 @@ header button{font:inherit;font-size:15px;font-weight:800;color:#0D1C42;backgrou
 <script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head>
 <body>
-<header><h1>현장 상황판</h1><span class="sub">현장 모니터 컨트롤 타워 · 빵을그리다</span><span class="ver" id="ver">v004 · 2027.01.01 07:31</span><span class="sp"></span><span class="clock" id="clock"></span><button type="button" id="reload" title="화면을 새로 불러옵니다">↻ 새로고침</button></header>
-<div id="cw"><div class="rt"><div class="top2">
-<section class="cc c-dl"><div class="ch">배송 정보 <small id="dlInfo">서재우 부장 배송표 · 슬랙에서 바로 받는 중</small><span class="st" id="stDl">연결 중</span><button type="button" data-dlprint title="배송표를 A4 한 장으로 출력">출력</button><button type="button" data-big>크게</button></div><div class="cb dl"><div class="dlreq" id="dlReq"></div><img id="imgDl" alt="서재우 부장 배송표"><div class="msg" id="msgDl">배송 정보를 불러오는 중이에요</div></div></section>
+<header><h1>현장 상황판</h1><span class="sub">현장 모니터 컨트롤 타워 · 빵을그리다</span><span class="ver" id="ver">v005 · 2027.01.01 08:06</span><span class="sp"></span><span class="clock" id="clock"></span><button type="button" id="reload" title="화면을 새로 불러옵니다">↻ 새로고침</button></header>
+<div id="cw"><section class="cc c-dl"><div class="ch">배송 정보 <small id="dlInfo">서재우 부장 배송표 · 슬랙에서 바로 받는 중</small><span class="st" id="stDl">연결 중</span><button type="button" data-dlprint title="배송표를 A4 한 장으로 출력">출력</button><button type="button" data-big>크게</button></div><div class="cb dl"><div class="dlreq" id="dlReq"></div><img id="imgDl" alt="서재우 부장 배송표"><div class="msg" id="msgDl">배송 정보를 불러오는 중이에요</div></div></section>
+<div class="mid">
 <section class="cc c-tv"><div class="ch">생산실 TV 모니터 <small>생산실 HACCP 관제판 · TV와 같은 화면</small><button type="button" data-big>크게</button></div><div class="cb lt"><iframe id="tvF" title="생산실 TV 모니터(관제판)" allow="autoplay; fullscreen" tabindex="-1"></iframe></div></section>
-</div><div class="bot">
 <section class="cc c-fz"><div class="ch">냉동고 웹캠 <small>냉동창고 1·2·A · 냉장창고 1</small><button type="button" data-big>크게</button></div><div class="cb lt"><iframe id="fzF" title="냉동고 웹캠" allow="autoplay; fullscreen" allowfullscreen></iframe></div></section>
+</div>
+<div class="rgt">
+<section class="cc c-ki"><div class="ch">생산실 키오스크 <small>세로 터치 화면</small><span class="st" id="stKi">연결 중</span><button type="button" data-big>크게</button></div><div class="cb"><img id="imgKi" alt="생산실 키오스크 화면"><div class="msg" id="msgKi">화면을 받아 오는 중이에요</div></div></section>
+<div class="two">
 <section class="cc c-pos"><div class="ch">사무실 포스기<span style="flex:1"></span><span class="st" id="stPos">연결 중</span><button type="button" data-big>크게</button></div><div class="cb"><img id="imgPos" alt="사무실 포스기 화면"><div class="msg" id="msgPos">화면을 받아 오는 중이에요</div></div></section>
 <section class="cc c-hl"><div class="ch">건강일지 체크 현황<span style="flex:1"></span><span class="st live">보기 전용</span><button type="button" data-big>크게</button></div><div class="cb lt"><iframe id="hlF" title="건강일지 메인화면 보기 전용" sandbox="allow-scripts" referrerpolicy="no-referrer" allow="camera 'none'; microphone 'none'; autoplay 'none'" tabindex="-1" inert></iframe><div class="msg" id="msgHl"></div></div></section>
 </div></div>
-<section class="cc c-ki"><div class="ch">생산실 키오스크 <small>세로 터치 화면</small><span class="st" id="stKi">연결 중</span><button type="button" data-big>크게</button></div><div class="cb"><img id="imgKi" alt="생산실 키오스크 화면"><div class="msg" id="msgKi">화면을 받아 오는 중이에요</div></div></section>
 </div>
 <div id="lock"><div id="lockMsg"></div></div>
 <script>
@@ -78,7 +82,7 @@ var LS_KEY='dash_key_v1',LS_KEY_BAK='dash_key_bak';
 var SCR_API='https://script.google.com/macros/s/AKfycby9gg2nvnirIbBheaFs7sa6Mqdkj6qhFz4OIfl7j6fiJDBY6IldV4NeACtv_Dhm44jbRw/exec';
 /* 건강일지 보기 열쇠: 업무 대시보드와 같은 암호문(관리자 열쇠로만 풀림) */
 var HL_ENC={"v":1,"kdf":"PBKDF2-SHA256-100000","salt":"r2TXPD1Vzj8dh0urxMWbww==","iv":"8sHe+OKficdbA97D","ct":"qkLEXHMZPqTvB5NF3xlFWUsEMTtoC053CX/bcL/msEy1GnOmqEBjMbY="};
-var TV_SRC='/wonryo/prodboard/?v=004&tv=1&in=dash',FZ_SRC='/drawbread/freezer/live.html?v=035&ro=1&embed=1';
+var TV_SRC='/wonryo/prodboard/?v=004&tv=1&in=dash',FZ_SRC='/drawbread/freezer/live.html?v=061&ro=1&embed=1';
 function $(i){return document.getElementById(i)}
 function p2(n){return String(n).padStart(2,'0')}
 function hm(ms){var d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds());}
@@ -97,8 +101,15 @@ $('reload').addEventListener('click',function(){location.reload();});
 /* 칸 크기 맞춤 */
 function fit(f,W,H){var b=f&&f.parentElement;if(!b)return;var w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;var z=Math.min(w/W,h/H);f.style.width=W+'px';f.style.height=H+'px';f.style.transform='scale('+z+')';f.style.left=Math.max(0,(w-W*z)/2)+'px';f.style.top=Math.max(0,(h-H*z)/2)+'px';}
 function fitFZ(f){var b=f&&f.parentElement;if(!b)return;var w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;var Wv=Math.max(980,372*w/h),z=w/Wv;f.style.width=Wv+'px';f.style.height=Math.ceil(h/z)+'px';f.style.transform='scale('+z+')';}
-function fitAll(){fitFZ($('fzF'));fit($('tvF'),1920,1080);fit($('hlF'),1024,768);}
-addEventListener('resize',fitAll);if(window.ResizeObserver){var ro=new ResizeObserver(fitAll);document.querySelectorAll('.cb').forEach(function(b){ro.observe(b)});}
+/* 칸 크기 계산: 배송표가 세로로 다 들어가는 폭(그림 비율) → 키오스크(9:16)+아래 두 칸(4:3)이 딱 맞는 폭 → 나머지는 생산실 TV(16:9)와 냉동고 웹캠 */
+function layout(){var c=$('cw');if(!c)return;if(innerWidth<1300){['--cwL','--cwR','--cwF'].forEach(function(k){c.style.removeProperty(k)});return;}
+ var cs=getComputedStyle(c),W=c.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if(!(W>0&&H>0))return;
+ var im=$('imgDl'),a=im&&im.naturalWidth?im.naturalHeight/im.naturalWidth:1.92;a=Math.max(1.55,Math.min(2.2,a));var hd=43,g=8;
+ var L=Math.min(W*.36,(H-hd)/a+2),R=Math.min(W*.3,Math.max(300,(H-2*hd-g+3)/2.153)),M=W-2*g-L-R,av=H-g-2*hd,mx=av/(.5625+.29);
+ if(M>mx){var ex=M-mx;L=Math.min(W*.36,L+ex*.3);R=Math.min(W*.3,R+ex*.3);M=W-2*g-L-R;}
+ var F=Math.max(av-M*.5625,M*.29,150)+hd;c.style.setProperty('--cwL',Math.round(L)+'px');c.style.setProperty('--cwR',Math.round(R)+'px');c.style.setProperty('--cwF',Math.round(Math.min(F,H*.5))+'px');}
+function fitAll(){layout();fitFZ($('fzF'));fit($('tvF'),1920,1080);fit($('hlF'),1024,768);}
+$('imgDl').addEventListener('load',fitAll);addEventListener('resize',fitAll);if(window.ResizeObserver){var ro=new ResizeObserver(fitAll);document.querySelectorAll('.cb').forEach(function(b){ro.observe(b)});}
 /* 크게 */
 function big(sec){var cur=document.querySelector('.cc.big');if(cur){cur.classList.remove('big');var b0=cur.querySelector('[data-big]');if(b0)b0.textContent='크게';}
  if(sec&&sec!==cur){sec.classList.add('big');var b1=sec.querySelector('[data-big]');if(b1)b1.textContent='작게 ✕';}setTimeout(fitAll,30);}
