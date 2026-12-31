@@ -9,7 +9,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="field-ver" content="v001">
+<meta name="field-ver" content="v003">
 <title>현장 상황판 · 빵을그리다</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -54,13 +54,15 @@ header button{font:inherit;font-size:15px;font-weight:800;color:#0D1C42;backgrou
 @media (max-width:1299px){html,body{overflow:auto}#cw{height:auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"tv tv" "fz fz" "dl ki" "po hl"}
  #cw .rt,#cw .top2,#cw .bot{display:contents}.c-tv{grid-area:tv}.c-fz{grid-area:fz}.c-dl{grid-area:dl}.c-ki{grid-area:ki}.c-pos{grid-area:po}.c-hl{grid-area:hl}
  .c-tv .cb{flex:none;aspect-ratio:16/9}.c-ki .cb{flex:none;aspect-ratio:9/16}header .sub{display:none}}
+.dlreq{display:none;padding:7px 12px;font-size:16px;font-weight:700;line-height:1.5;color:#7C2D12;background:#FFF7ED;border-bottom:1px solid #FDBA74;word-break:keep-all}
 </style>
+<script src="https://lee1812-oss.github.io/drawbread/dlv_live.js?v=001"></script>
 <script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head>
 <body>
-<header><h1>현장 상황판</h1><span class="sub">현장 모니터 컨트롤 타워 · 빵을그리다</span><span class="ver" id="ver">v002 · 2026.12.31 17:05</span><span class="sp"></span><span class="clock" id="clock"></span><button type="button" id="reload" title="화면을 새로 불러옵니다">↻ 새로고침</button></header>
+<header><h1>현장 상황판</h1><span class="sub">현장 모니터 컨트롤 타워 · 빵을그리다</span><span class="ver" id="ver">v003 · 2027.01.01 07:25</span><span class="sp"></span><span class="clock" id="clock"></span><button type="button" id="reload" title="화면을 새로 불러옵니다">↻ 새로고침</button></header>
 <div id="cw"><div class="rt"><div class="top2">
-<section class="cc c-dl"><div class="ch">배송 정보 <small id="dlInfo">서재우 부장 배송표 (업무 대시보드와 같은 그림)</small><button type="button" data-dlprint title="배송표를 A4 한 장으로 출력">출력</button><button type="button" data-big>크게</button></div><div class="cb dl"><img id="imgDl" alt="서재우 부장 배송표"><div class="msg" id="msgDl">배송 정보를 불러오는 중이에요</div></div></section>
+<section class="cc c-dl"><div class="ch">배송 정보 <small id="dlInfo">서재우 부장 배송표 · 슬랙에서 바로 받는 중</small><span class="st" id="stDl">연결 중</span><button type="button" data-dlprint title="배송표를 A4 한 장으로 출력">출력</button><button type="button" data-big>크게</button></div><div class="cb dl"><div class="dlreq" id="dlReq"></div><img id="imgDl" alt="서재우 부장 배송표"><div class="msg" id="msgDl">배송 정보를 불러오는 중이에요</div></div></section>
 <section class="cc c-tv"><div class="ch">생산실 TV 모니터 <small>생산실 HACCP 관제판 · TV와 같은 화면</small><button type="button" data-big>크게</button></div><div class="cb lt"><iframe id="tvF" title="생산실 TV 모니터(관제판)" allow="autoplay; fullscreen" tabindex="-1"></iframe></div></section>
 </div><div class="bot">
 <section class="cc c-fz"><div class="ch">냉동고 웹캠 <small>냉동창고 1·2·A · 냉장창고 1</small><button type="button" data-big>크게</button></div><div class="cb lt"><iframe id="fzF" title="냉동고 웹캠" allow="autoplay; fullscreen" allowfullscreen></iframe></div></section>
@@ -118,7 +120,7 @@ function pull(){if(!S.rt||document.hidden||S.busy)return;S.busy=true;
 /* 배송 정보: 업무 대시보드 자료(dash.enc.json)의 서재우 부장 배송표 */
 var DL={cache:{},cur:''};
 function dlRows(){var s=D&&D.deliverySchedule;if(!s)return [];var r=(s.entries||[]).slice();if(s.weekStart&&s.weekEnd&&!r.some(function(e){return e.scheduleDate===s.scheduleDate}))r.push({scheduleDate:s.scheduleDate,weekStart:s.weekStart,weekEnd:s.weekEnd,revision:s.updated});return r;}
-async function dlShow(){var im=$('imgDl'),ms=$('msgDl'),info=$('dlInfo');var s=D&&D.deliverySchedule;var rows=dlRows();if(!s||!rows.length){ms.textContent='배송표가 아직 없어요.';return;}
+async function dlShow(){if(window.DLV&&DLV.S.items.length)return;/* 슬랙 연결이 되면 그쪽이 먼저. 아래는 연결 안 될 때만 */var im=$('imgDl'),ms=$('msgDl'),info=$('dlInfo');var s=D&&D.deliverySchedule;var rows=dlRows();if(!s||!rows.length){ms.textContent='배송표가 아직 없어요.';return;}
  var t=today();var e=rows.find(function(x){return x.weekStart<=t&&t<=x.weekEnd});if(!e)e=rows.slice().sort(function(a,b){return String(b.weekEnd).localeCompare(String(a.weekEnd))})[0];
  var img='';try{if(s.scheduleDate===e.scheduleDate&&validImg(s.image))img=s.image;else if(e.file&&/^delivery_20\d{6}\.enc\.json$/.test(e.file)){var c=DL.cache[e.file];if(c&&c.rev===e.revision)img=c.img;else{var r=await fetch(e.file+'?t='+encodeURIComponent(e.revision||Date.now()),{cache:'no-store'});if(!r.ok)throw 0;var doc=await decrypt(await r.json(),K);if(validImg(doc.image)){img=doc.image;DL.cache[e.file]={rev:e.revision,img:img};}}}}catch(_){}
  if(img){if(im.getAttribute('src')!==img)im.src=img;ms.textContent='';info.textContent='서재우 부장 배송표 · '+String(e.weekStart||'').slice(5).replace('-','/')+' ~ '+String(e.weekEnd||'').slice(5).replace('-','/');}
@@ -144,7 +146,9 @@ async function start(){
  var tv=$('tvF');tv.addEventListener('load',function(){tvSend();setTimeout(tvSend,1500);});tv.src=TV_SRC;
  /* 건강일지 */
  try{var hj=await decrypt(HL_ENC,K);if(hj&&hj.key){var hu='https://lee1812-oss.github.io/health/app.html?m=tablet&k='+encodeURIComponent(hj.key);$('hlF').src=hu;setInterval(function(){if(!document.hidden)$('hlF').src=hu;},5*60e3);}}catch(_){$('msgHl').textContent='건강일지 연결을 확인해 주세요';}
- /* 배송 정보 + 자료 10분마다 새로 */
+ /* v003 2027-01-01: 배송 정보는 슬랙 「3-2_배송_서재우」에서 20초마다 바로(중계 서버 drawbread-delivery). 카톡 수집 아님 */
+ if(window.DLV&&S.rt)DLV.start({rt:S.rt,onChange:DLV.view({img:$('imgDl'),info:$('dlInfo'),msg:$('msgDl'),st:$('stDl'),req:$('dlReq')})});
+ /* 배송 정보(예비) + 자료 10분마다 새로 */
  dlShow();setInterval(async function(){if(document.hidden)return;try{await loadData();tvSend();}catch(_){}dlShow();},10*60e3);
  setTimeout(fitAll,50);
 }
