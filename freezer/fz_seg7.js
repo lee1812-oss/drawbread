@@ -232,6 +232,7 @@
     var clar = cells.reduce(function (a, c) { return a + c.clar; }, 0) / cells.length;
     var score = clar - unexp * 1.5 - f.bad * 0.25 - cells.filter(function (c) { return c.near; }).length * 0.15 - leftMiss * 0.4;
     if (f.num === null) score -= 0.3;
+    if (o.n === 3 && o.dp && G.FzSeg7 && G.FzSeg7.barOnly && !/^-?\d\d\.\d$/.test(f.text)) score -= 0.2; /* v006: 냉동창고 A는 「-18.6」처럼 두 자리+소수 꼴이 기본 */
     // 숫자 자리가 하나도 없으면 실격
     if (!/\d/.test(f.text)) score -= 0.5;
     return { text: f.text, num: f.num, score: score, clar: clar, cells: cells };
@@ -251,7 +252,7 @@
     var best = null;
     rots.forEach(function (rot) {
       var img = crop(src, cfg.roi, rot, 72);
-      var chs = tune ? [tune.ch] : (cfg.ch && cfg.ch !== 'auto' ? [cfg.ch] : uniq([guessChannel(img), 'max', 'dark']));
+      var chs = tune ? [tune.ch] : (cfg.ch && cfg.ch !== 'auto' ? String(cfg.ch).split(',') : uniq([guessChannel(img), 'max', 'dark']));
       chs.forEach(function (ch) {
         var P = prep(img, ch); if (P.frac < 0.01 || P.frac > 0.7) return;
         var vb = vBounds(P);

@@ -238,7 +238,7 @@ function cfg(){return{roi:S.roi,n:S.n,dp:S.dp,ch:cfgCh(),tune:S.tune||null};}
    켜는 기기: 냉동창고 A(fztymcdmd0). 다른 기기는 주소 ?adp=1 또는 Fz.set('adp',true). 끄기: Fz.set('adp',false) */
 var ADP={on:!TAPO&&!Fz.demo&&(Fz.get('adp',null)===true||/[?&]adp=1/.test(location.search)||(S.dev==='fztymcdmd0'&&Fz.get('adp',null)!==false)),cv:null,at:0,cs:{},br:0,tx:'',live:null,liveAt:0,liveBusy:false};
 function SRC(){return ADP.on&&ADP.cv&&Date.now()-ADP.at<30000?ADP.cv:$('v');}
-function cfgCh(){return ADP.on?'ledr':'auto';}
+function cfgCh(){return ADP.on?'red,ledr':'auto';}
 function adpStack(k,n,w){return new Promise(function(ok){var v=$('v'),W=vw(),H=vh();if(w){H=Math.round(H*w/W);W=w;}var c=ADP.cs[k]||(ADP.cs[k]=document.createElement('canvas'));if(c.width!==W||c.height!==H){c.width=W;c.height=H;}var g=c.getContext('2d'),i=0,t0=Date.now();
   function add(){try{g.globalCompositeOperation=i?'lighten':'source-over';g.drawImage(v,0,0,W,H);}catch(e){}i++;if(i>=n||Date.now()-t0>2600){g.globalCompositeOperation='source-over';if(k==='m'){ADP.cv=c;ADP.at=Date.now();}ok(c);}else next();}
   function next(){var f=false;function go(){if(f)return;f=true;add();}if(v.requestVideoFrameCallback)try{v.requestVideoFrameCallback(go);}catch(e){}setTimeout(go,v.requestVideoFrameCallback?150:60);}
