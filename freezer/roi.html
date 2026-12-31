@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>냉동고 숫자 칸 정하기</title>
+<meta name="theme-color" content="#0D1C42">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<!-- 2026-12-31 v056 조조: 이혜영 상무님 요청 「숫자를 컴퓨터에서 구역을 정하도록 해줘. 카메라에서는 그대로 전체를 찍고, PC나 휴대폰에서 판넬의 숫자 영역을 지정해서 읽을 수 있게」.
+     공폰(cam.html v056~)이 서버에 올린 판넬 전체 사진 위에 네모를 그리고 → 시험 읽기(공폰과 같은 7획 판독 엔진 fz_seg7.js) → 「공폰에 보내기」.
+     열쇠는 주소에 넣지 않고 이 기기에만 저장(냉동고 앱·지킴이를 쓰던 기기는 이미 들어 있음). 전체 사진은 서버 캐시에 30분만 있고 드라이브·시트에 남지 않음. -->
+<style>
+:root{--navy:#0D1C42;--navy2:#22396F;--gold:#BF913C;--cream:#FCF1D0;--line:#D7DAE0;--ink:#16181D;--sub:#454B57;--bg:#F3F4F6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,'Malgun Gothic',system-ui,sans-serif;font-size:18px;word-break:keep-all;overflow-wrap:break-word;line-height:1.5}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px}
+@media (max-width:480px){header h1{font-size:18px!important}}
+header h1{margin:0;font-size:21px;color:var(--navy);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ver{margin-left:auto;font-size:15px;font-weight:800;color:var(--navy);background:#F0F1F5;border:1px solid var(--line);border-radius:999px;padding:4px 12px;white-space:nowrap}
+main{max-width:1240px;margin:0 auto;padding:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+h2{font-size:21px;margin:0 0 8px;color:var(--navy)}
+h3{font-size:18px;margin:14px 0 6px;color:var(--navy)}
+p{margin:6px 0}
+.muted{color:var(--sub);font-size:17px}
+.btn{min-height:56px;padding:0 18px;border-radius:12px;border:2px solid var(--navy);background:#fff;color:var(--navy);font:700 18px Pretendard,sans-serif;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.main{background:var(--navy);color:#fff}
+.btn.on{background:var(--cream);border-color:var(--gold);color:#3b2a08}
+.btn.wide{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hide{display:none!important}
+input.in{width:100%;min-height:56px;font-size:20px;padding:0 14px;border:2px solid var(--line);border-radius:12px;font-family:inherit}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-left:6px solid var(--navy2);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.card .nm{font-size:21px;font-weight:800;color:var(--navy)}
+.card .st{font-size:17px}
+.tag{display:inline-block;font-weight:800;font-size:15px;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.t-ok{background:#E7F4EC;color:#17663A}.t-wait{background:#FFF1DC;color:#8A4B00}.t-old{background:#FDECEC;color:#B3261E}.t-off{background:#ECEDF0;color:#3F4450}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:14px;align-items:start}
+@media (min-width:901px){.grid>div:first-child{position:sticky;top:64px}}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.stage{position:relative;background:#111;border-radius:12px;overflow:hidden;min-height:180px;display:flex;align-items:center;justify-content:center}
+.stage canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+#stMsg{color:#E8EAF0;font-size:18px;padding:30px 16px;text-align:center}
+#zoom{display:block;width:100%;height:auto;background:#111;border-radius:12px}
+.nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.nudge .btn{padding:0 6px;font-size:17px;min-height:54px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:17px}
+.kv span{color:var(--sub)}.kv b{font-weight:700}
+.big{font-size:54px;font-weight:800;line-height:1.05;white-space:nowrap;color:var(--navy)}
+.bar{border-left:5px solid var(--gold);background:#FEF8E8;border-radius:10px;padding:10px 14px;font-size:17px}
+.warn{border-left:5px solid #C62828;background:#FDECEC;border-radius:10px;padding:10px 14px;font-size:17px;color:#7A1414}
+.steps{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.steps li{font-size:17px;padding:8px 12px;border-radius:10px;background:#F0F1F5;color:var(--sub)}
+.steps li.done{background:#E7F4EC;color:#17663A;font-weight:700}
+.steps li.now{background:#FFF1DC;color:#8A4B00;font-weight:700}
+img.bin{height:48px;image-rendering:pixelated;background:#000;border-radius:6px;vertical-align:middle}
+.nw{white-space:nowrap}
+</style></head>
+<body>
+<header><h1 id="home" title="누르면 새로 열기">❄ 냉동고 숫자 칸 정하기</h1><span id="ver">v056 · 12.31 13:03</span></header>
+<main>
+<!-- 0 열쇠 -->
+<section id="vKey" class="panel hide"><h2>처음 한 번만: 냉동고 지킴이 열쇠</h2>
+  <p class="muted">공폰·냉동고 앱 설치 때 넣은 회사 열쇠예요. 이 기기에만 저장되고 주소에는 들어가지 않아요. 모르면 이혜영 상무님께 받아 주세요.</p>
+  <input class="in" id="kIn" type="password" autocomplete="off" placeholder="열쇠"><div style="height:10px"></div><button class="btn main wide" id="kGo">열기</button><p id="kMsg" class="muted"></p></section>
+<!-- 1 기기 고르기 -->
+<section id="vList" class="hide">
+  <div class="panel"><h2>어느 공폰의 숫자 칸을 정할까요?</h2>
+    <p class="muted">공폰은 판넬 전체를 찍기만 하고, 숫자 칸은 여기서 정해요. 공폰 화면에서 「PC·휴대폰에서 정하기로 하고 기다리기」를 누른 공폰은 「칸 정하기 기다림」으로 보여요.</p></div>
+  <div class="cards" id="cards"></div>
+  <p class="muted" id="listMsg"></p>
+</section>
+<!-- 2 칸 정하기 -->
+<section id="vDev" class="hide">
+  <div class="panel" style="padding:12px 16px"><div class="row" style="justify-content:space-between"><div><b id="dName" style="font-size:22px;color:var(--navy)"></b> <span id="dTag" class="tag"></span></div><button class="btn" id="backGo">← 다른 공폰 고르기</button></div>
+    <p class="muted" id="dImg" style="margin-top:6px">공폰에 판넬 전체 사진을 부탁했어요…</p><div id="dWarn" class="warn hide"></div></div>
+  <div class="grid">
+    <div>
+      <div class="panel" style="padding:12px"><div class="stage" id="stage"><div id="stMsg">공폰이 전체 사진을 보내는 중이에요<br>(보통 1분 안, 지키는 중인 공폰은 최대 2분)</div><canvas id="cv" class="hide"></canvas></div>
+        <p class="muted" style="margin-top:8px">마우스나 손가락으로 <b>온도 숫자 둘레</b>를 끌어 노란 네모를 그려요. ℃ 표시는 빼고, 마이너스(-) 자리는 넣어요. 네모 안을 끌면 옮겨지고, 모서리를 끌면 크기가 바뀌어요. <span style="color:#0b6bcb;font-weight:700">파란 점선</span> = 지금 공폰이 쓰는 칸.</p></div>
+    </div>
+    <div>
+      <div class="panel"><h2>확대 보기 · 미세 조정</h2><canvas id="zoom" width="640" height="300"></canvas>
+        <div class="nudge" style="margin-top:10px"><button class="btn" data-m="l">◀ 왼쪽</button><button class="btn" data-m="r">오른쪽 ▶</button><button class="btn" data-m="u">▲ 위</button><button class="btn" data-m="d">▼ 아래</button>
+          <button class="btn" data-m="w+">가로 넓게</button><button class="btn" data-m="w-">가로 좁게</button><button class="btn" data-m="h+">세로 크게</button><button class="btn" data-m="h-">세로 작게</button></div></div>
+      <div class="panel"><h2>숫자 칸 수</h2><div class="row" id="nRow"></div>
+        <p class="muted">냉동 「-18.5」 = <b>4칸</b>(마이너스·1·8·5) · 냉장 「2.3」 = <b>3칸</b>(앞 빈 자리·2·3) · 「-18」 = 3칸</p>
+        <h3>소수점</h3><div class="row" id="dpRow"></div></div>
+      <div class="panel"><div class="row"><button class="btn wide" id="tryGo">① 시험 읽기</button></div>
+        <div id="tryOut" class="hide" style="margin-top:10px"><div class="row"><span class="big" id="tryVal">--</span><span class="tag" id="tryConf"></span></div><p class="muted"><img class="bin" id="tryBin" alt="흑백 숫자 모양"> ← 읽은 숫자 모양</p><p id="tryTip" class="muted"></p></div>
+        <div style="height:10px"></div><button class="btn main wide" id="sendGo">② 공폰에 보내기</button>
+        <ul class="steps hide" id="sendSteps"><li id="s1">보냄</li><li id="s2">공폰이 받음</li><li id="s3">공폰이 새 칸으로 읽은 값</li></ul>
+        <div id="sendRes" class="hide" style="margin-top:6px"><div class="big" id="resVal">--</div><p class="muted" id="resSub"></p></div>
+        <div style="height:10px"></div><button class="btn wide" id="endGo">다 됐어요 · 전체 사진 그만 받기</button>
+        <p class="muted" style="margin-top:8px">전체 사진에는 지나가는 직원이 찍힐 수 있어서, 칸을 받으면 공폰이 바로 다시 「숫자 칸만」 찍어요. 서버의 전체 사진은 30분 뒤 지워져요.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+<script src="fz_common.js"></script>
+<script src="fz_seg7.js"></script>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id);};
+var APPV=56,ME=(function(){try{return localStorage.getItem('fz.viewerName')||'';}catch(e){return '';}})()||'숫자 칸 정하기 화면';
+$('home').onclick=function(){location.reload();};
+function show(v){['vKey','vList','vDev'].forEach(function(x){$(x).classList.toggle('hide',x!==v);});window.scrollTo(0,0);}
+function hm(t){return t?new Date(t).toTimeString().slice(0,8):'-';}
+function ago(t){if(!t)return '';var s=Math.max(0,Math.round((Date.now()-t)/1000));return s<60?s+'초 전':Math.floor(s/60)+'분 전';}
+function vnum(a){var m=String(a||'').match(/v(\d+)/);return m?Number(m[1]):0;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+// ── 열쇠
+$('kGo').onclick=function(){var k=$('kIn').value.trim();if(k.length<8){$('kMsg').textContent='열쇠가 너무 짧아요';return;}$('kMsg').textContent='확인 중…';
+  Fz.api({a:'rlist',key:k}).then(function(r){if(r&&r.ok){Fz.set('key',k);$('kIn').value='';loadList();}else $('kMsg').textContent='열쇠가 맞지 않아요';}).catch(function(){$('kMsg').textContent='인터넷 연결을 확인해 주세요';});};
+// ── 기기 목록
+var LIST={},cur=null;
+function loadList(){show('vList');$('listMsg').textContent='불러오는 중…';
+  Fz.api({a:'rlist'}).then(function(r){if(!r||!r.ok){if(r&&r.err==='key'){Fz.set('key','');show('vKey');return;}$('listMsg').textContent='서버 응답이 없어요. 잠시 뒤 다시 눌러 주세요.';return;}
+    if(!r.rmt){$('listMsg').textContent='서버가 아직 옛 판이에요(원격 칸 정하기 없음).';return;}
+    var now=r.now||Date.now(),M={};(r.devs||[]).forEach(function(d){if(/옛|안 씀/.test(d.name||''))return;M[d.id]={id:d.id,name:d.name,v:d.v,st:d.st,app:d.app,seen:d.seen||0};});
+    Object.keys(r.rmt||{}).forEach(function(k){var x=r.rmt[k],m=M[k]||(M[k]={id:k,name:x.name,app:x.app,seen:0});m.rm=x;if(x.seen>(m.seen||0)){m.seen=x.seen;m.app=x.app||m.app;}if(!m.name)m.name=x.name;});
+    LIST=M;var a=Object.keys(M).map(function(k){return M[k];}).filter(function(m){return now-(m.seen||0)<3*86400000;}).sort(function(x,y){var wx=x.rm&&x.rm.wait&&now-x.rm.seen<120000?0:1,wy=y.rm&&y.rm.wait&&now-y.rm.seen<120000?0:1;return wx-wy||String(x.name).localeCompare(String(y.name),'ko');});
+    $('cards').innerHTML=a.map(function(m){var t=tagOf(m,now);return '<div class="card"><div class="nm">'+esc(m.name||m.id)+'</div><div class="st"><span class="tag '+t.c+'">'+t.t+'</span> '+(m.v!=null&&m.st!=='끊김'?'<span class="nw">'+m.v+'℃</span> · ':'')+'<span class="nw">공폰 '+esc(m.app||'-')+'</span> · <span class="nw">'+ago(m.seen)+'</span></div><button class="btn main wide" data-id="'+esc(m.id)+'">칸 정하기 →</button></div>';}).join('')||'<div class="panel">공폰이 없어요.</div>';
+    [].forEach.call($('cards').querySelectorAll('button[data-id]'),function(b){b.onclick=function(){openDev(b.dataset.id);};});
+    $('listMsg').textContent='목록 '+hm(now)+' 기준 · 3일 넘게 소식 없는 공폰은 빼고 보여요.';
+  }).catch(function(){$('listMsg').textContent='인터넷 연결을 확인해 주세요.';});}
+function tagOf(m,now){if(now-(m.seen||0)>15*60000)return{c:'t-off',t:'끊김'};if(vnum(m.app)<APPV)return{c:'t-old',t:'옛 판 '+(m.app||'')};if(m.rm&&m.rm.wait&&now-m.rm.seen<120000)return{c:'t-wait',t:'칸 정하기 기다림'};return{c:'t-ok',t:'지키는 중'};}
+// ── 칸 정하기
+var IMG=null,IW=0,IH=0,META=null,R=null,N=4,DP=1,poll=null,wantT=null,sent=null,lastSince=0,firstOpenAt=0,WANTING=false;
+function openDev(id){cur=LIST[id]||{id:id,name:id};show('vDev');$('dName').textContent=cur.name||id;var t=tagOf(cur,Date.now());$('dTag').className='tag '+t.c;$('dTag').textContent=t.t;
+  IMG=null;R=null;sent=null;lastSince=0;firstOpenAt=Date.now();$('cv').classList.add('hide');$('stMsg').classList.remove('hide');$('tryOut').classList.add('hide');$('sendSteps').classList.add('hide');$('sendRes').classList.add('hide');
+  N=/냉장/.test(cur.name||'')?3:4;DP=1;var c=cur.rm&&cur.rm.cur;if(c&&c.n){N=c.n;DP=c.dp;}optRows();
+  var w=$('dWarn');if(vnum(cur.app)<APPV){w.classList.remove('hide');w.innerHTML='이 공폰은 아직 옛 판('+esc(cur.app||'-')+')이라 PC에서 정한 칸을 못 받아요.<br>공폰에서 지킴이 화면을 한 번 새로 열면(화면 아래로 당기기 또는 껐다 켜기) 새 판이 돼요.';}else w.classList.add('hide');
+  wantOn();clearInterval(poll);poll=setInterval(fetchFull,4000);fetchFull();}
+function wantOn(){if(!cur)return;WANTING=true;Fz.api({a:'want',dev:cur.id,on:1,min:10,by:ME}).catch(function(){});clearInterval(wantT);wantT=setInterval(function(){if(WANTING&&document.visibilityState==='visible'&&cur&&!$('vDev').classList.contains('hide'))Fz.api({a:'want',dev:cur.id,on:1,min:10,by:ME}).catch(function(){});},240000);}
+function wantOff(beacon){if(!cur)return;WANTING=false;clearInterval(wantT);var b={a:'want',dev:cur.id,on:0,by:ME,key:Fz.get('key','')};if(Fz.demo)return;try{if(beacon){fetch(Fz.API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b),keepalive:true});return;}}catch(e){}Fz.api(b).catch(function(){});}
+$('backGo').onclick=function(){clearInterval(poll);wantOff();cur=null;loadList();};
+$('endGo').onclick=function(){clearInterval(poll);wantOff();cur=null;loadList();};
+window.addEventListener('pagehide',function(){if(cur)wantOff(true);});
+document.addEventListener('visibilitychange',function(){if(WANTING&&document.visibilityState==='visible'&&cur&&!$('vDev').classList.contains('hide'))wantOn();});
+function fetchFull(){if(!cur)return;var id=cur.id;Fz.api({a:'getfull',dev:id,since:lastSince}).then(function(r){if(!cur||cur.id!==id||!r||!r.ok)return;
+  if(r.img){var im=new Image();im.onload=function(){var first=!IMG;IMG=im;IW=im.naturalWidth;IH=im.naturalHeight;META=r.meta;lastSince=r.meta&&r.meta.t||0;$('stMsg').classList.add('hide');$('cv').classList.remove('hide');
+      if(first&&!R){var c=r.rmt&&r.rmt.cur;if(c&&c.nw)R={x:c.nx,y:c.ny,w:c.nw,h:c.nh};}draw();};im.src=r.img;}
+  var m=r.meta;$('dImg').innerHTML=m&&m.t?('판넬 전체 사진 <b class="nw">'+hm(m.t)+'</b> 받음 <span class="nw">('+ago(m.t)+')</span> · '+(WANTING?'칸을 정하는 동안 공폰이 12초마다 새로 보내요.':'공폰이 칸을 받아 전체 사진은 멈췄어요. 다시 고치려면 사진 위에 새로 그려 주세요.')):('공폰에 판넬 전체 사진을 부탁했어요… <span class="nw">'+Math.round((Date.now()-firstOpenAt)/1000)+'초째</span>'+(Date.now()-firstOpenAt>130000?' · 2분이 넘으면 공폰이 켜져 있는지, 지킴이 화면이 열려 있는지 봐 주세요.':''));
+  if(r.rmt){cur.rm=Object.assign(cur.rm||{},r.rmt);if(r.rmt.app)cur.app=r.rmt.app;if(r.rmt.seen>(cur.seen||0))cur.seen=r.rmt.seen;}if(r.dev){cur.dev=r.dev;if(r.dev.seen>(cur.seen||0)){cur.seen=r.dev.seen;if(r.dev.app)cur.app=r.dev.app;}}var tg=tagOf(cur,r.now||Date.now());$('dTag').className='tag '+tg.c;$('dTag').textContent=tg.t;if(vnum(cur.app)>=APPV)$('dWarn').classList.add('hide');
+  stepUi(r);}).catch(function(){});}
+function stepUi(r){if(!sent)return;var rm=r.rmt||{},rr=rm.rroi||{},mine=rr.id===sent.id;$('sendSteps').classList.remove('hide');
+  $('s1').className='done';$('s1').textContent='보냄 '+hm(sent.at);
+  if(mine&&rr.ack){$('s2').className='done';$('s2').textContent='공폰이 받음 '+hm(rr.ack)+' · 전체 사진은 멈춤';if(WANTING){WANTING=false;clearInterval(wantT);}}else{$('s2').className='now';$('s2').textContent='공폰이 받기를 기다리는 중 (보통 30초 안)';}
+  var rd=mine?rm.rd:null;if(rd){$('s3').className='done';$('s3').textContent='공폰이 새 칸으로 읽은 값 '+hm(rd.t)+(rd.k?' · '+rd.k+'번째':'');$('sendRes').classList.remove('hide');
+    $('resVal').textContent=rd.v===null||rd.v===undefined?'못 읽음':(rd.text||rd.v)+'℃';$('resVal').style.color=(rd.v===null||rd.v===undefined)?'#C62828':'#0D1C42';
+    $('resSub').innerHTML='믿음도 <b>'+(rd.conf||0)+'%</b> · '+esc(rd.by||'')+((rd.v===null||rd.v===undefined)?'<br>네모를 숫자에 더 딱 맞게 고치고 다시 보내 주세요.':((rd.conf||0)<55?'<br>믿음도가 낮아요. 판넬 숫자와 같은지 눈으로 확인해 주세요.':'<br>판넬 숫자와 같으면 「다 됐어요」를 눌러 주세요.'));}
+  else if(mine&&rr.ack){$('s3').className='now';$('s3').textContent='공폰이 새 칸으로 읽는 중…';}else{$('s3').className='';$('s3').textContent='공폰이 새 칸으로 읽은 값';}}
+// 그리기
+var cv=$('cv'),cx=cv.getContext('2d'),drag=null;
+function px(){return R?{x:R.x*IW,y:R.y*IH,w:R.w*IW,h:R.h*IH}:null;}
+function draw(){if(!IMG)return;cv.width=IW;cv.height=IH;cx.drawImage(IMG,0,0);var lw=Math.max(2,IW/320);
+  var c=cur&&cur.rm&&cur.rm.cur;if(c&&c.nw){cx.save();cx.strokeStyle='#4da3ff';cx.lineWidth=lw;cx.setLineDash([lw*4,lw*3]);cx.strokeRect(c.nx*IW,c.ny*IH,c.nw*IW,c.nh*IH);cx.restore();}
+  var p=px();if(p){cx.save();cx.fillStyle='rgba(0,0,0,.42)';cx.fillRect(0,0,IW,p.y);cx.fillRect(0,p.y+p.h,IW,IH-p.y-p.h);cx.fillRect(0,p.y,p.x,p.h);cx.fillRect(p.x+p.w,p.y,IW-p.x-p.w,p.h);
+    cx.strokeStyle='#FFD400';cx.lineWidth=lw*1.4;cx.strokeRect(p.x,p.y,p.w,p.h);cx.setLineDash([lw*3,lw*3]);for(var i=1;i<N;i++){cx.beginPath();cx.moveTo(p.x+p.w*i/N,p.y);cx.lineTo(p.x+p.w*i/N,p.y+p.h);cx.stroke();}cx.setLineDash([]);
+    var hs=Math.max(8,IW/90);cx.fillStyle='#FFD400';[[p.x,p.y],[p.x+p.w,p.y],[p.x,p.y+p.h],[p.x+p.w,p.y+p.h]].forEach(function(q){cx.fillRect(q[0]-hs/2,q[1]-hs/2,hs,hs);});cx.restore();}
+  drawZoom();}
+function drawZoom(){var z=$('zoom'),g=z.getContext('2d'),p=px();g.fillStyle='#111';g.fillRect(0,0,z.width,z.height);if(!IMG)return;
+  if(!p){g.fillStyle='#E8EAF0';g.font='600 22px Pretendard,sans-serif';g.textAlign='center';g.fillText('사진 위에 네모를 그리면 여기서 크게 보여요',z.width/2,z.height/2);return;}
+  var mx=Math.max(p.w*.35,IW*.02),my=Math.max(p.h*.6,IH*.03),sx=Math.max(0,p.x-mx),sy=Math.max(0,p.y-my),sw=Math.min(IW-sx,p.w+mx*2),sh=Math.min(IH-sy,p.h+my*2);
+  z.height=Math.round(z.width*Math.min(.8,Math.max(.3,sh/sw)));var k=Math.min(z.width/sw,z.height/sh),ox=(z.width-sw*k)/2,oy=(z.height-sh*k)/2;
+  g.imageSmoothingEnabled=true;g.fillStyle='#111';g.fillRect(0,0,z.width,z.height);g.drawImage(IMG,sx,sy,sw,sh,ox,oy,sw*k,sh*k);
+  g.strokeStyle='#FFD400';g.lineWidth=3;g.strokeRect(ox+(p.x-sx)*k,oy+(p.y-sy)*k,p.w*k,p.h*k);g.setLineDash([8,6]);for(var i=1;i<N;i++){var X=ox+(p.x-sx+p.w*i/N)*k;g.beginPath();g.moveTo(X,oy+(p.y-sy)*k);g.lineTo(X,oy+(p.y-sy+p.h)*k);g.stroke();}g.setLineDash([]);}
+function toI(e){var b=cv.getBoundingClientRect();return{x:Math.max(0,Math.min(IW,(e.clientX-b.left)/b.width*IW)),y:Math.max(0,Math.min(IH,(e.clientY-b.top)/b.height*IH))};}
+function setPx(x,y,w,h){if(w<4||h<4)return;x=Math.max(0,Math.min(IW-w,x));y=Math.max(0,Math.min(IH-h,y));R={x:x/IW,y:y/IH,w:Math.min(w,IW)/IW,h:Math.min(h,IH)/IH};}
+cv.addEventListener('pointerdown',function(e){if(!IMG)return;e.preventDefault();if(!WANTING)wantOn();cv.setPointerCapture(e.pointerId);var q=toI(e),p=px(),hs=Math.max(14,IW/45);
+  if(p){var cs=[[p.x,p.y,'tl'],[p.x+p.w,p.y,'tr'],[p.x,p.y+p.h,'bl'],[p.x+p.w,p.y+p.h,'br']];for(var i=0;i<4;i++){if(Math.abs(q.x-cs[i][0])<hs&&Math.abs(q.y-cs[i][1])<hs){drag={m:cs[i][2],p:p,q:q};return;}}
+    if(q.x>p.x&&q.x<p.x+p.w&&q.y>p.y&&q.y<p.y+p.h){drag={m:'mv',p:p,q:q};return;}}
+  drag={m:'new',q:q};});
+cv.addEventListener('pointermove',function(e){if(!drag)return;var q=toI(e),p=drag.p,dx=q.x-drag.q.x,dy=q.y-drag.q.y;
+  if(drag.m==='new'){var x=Math.min(drag.q.x,q.x),y=Math.min(drag.q.y,q.y),w=Math.abs(q.x-drag.q.x),h=Math.abs(q.y-drag.q.y);if(w>3&&h>3)R={x:x/IW,y:y/IH,w:w/IW,h:h/IH};}
+  else if(drag.m==='mv')setPx(p.x+dx,p.y+dy,p.w,p.h);
+  else{var x1=p.x,y1=p.y,x2=p.x+p.w,y2=p.y+p.h;if(/l/.test(drag.m))x1=Math.min(x2-6,p.x+dx);if(/r/.test(drag.m))x2=Math.max(x1+6,p.x+p.w+dx);if(/t/.test(drag.m))y1=Math.min(y2-6,p.y+dy);if(/b/.test(drag.m))y2=Math.max(y1+6,p.y+p.h+dy);R={x:Math.max(0,x1)/IW,y:Math.max(0,y1)/IH,w:(Math.min(IW,x2)-Math.max(0,x1))/IW,h:(Math.min(IH,y2)-Math.max(0,y1))/IH};}
+  draw();});
+['pointerup','pointercancel'].forEach(function(t){cv.addEventListener(t,function(){if(drag){drag=null;$('tryOut').classList.add('hide');}});});
+[].forEach.call(document.querySelectorAll('.nudge .btn'),function(b){b.onclick=function(){var p=px();if(!p){alert('먼저 사진 위에 네모를 그려 주세요');return;}var s=Math.max(1,IW*.004),m=b.dataset.m;
+  if(m==='l')setPx(p.x-s,p.y,p.w,p.h);if(m==='r')setPx(p.x+s,p.y,p.w,p.h);if(m==='u')setPx(p.x,p.y-s,p.w,p.h);if(m==='d')setPx(p.x,p.y+s,p.w,p.h);
+  if(m==='w+')setPx(p.x-s,p.y,p.w+2*s,p.h);if(m==='w-')setPx(p.x+s,p.y,p.w-2*s,p.h);if(m==='h+')setPx(p.x,p.y-s,p.w,p.h+2*s);if(m==='h-')setPx(p.x,p.y+s,p.w,p.h-2*s);draw();};});
+function optRows(){$('nRow').innerHTML=[2,3,4,5].map(function(v){return '<button class="btn'+(N===v?' on':'')+'" data-v="'+v+'">'+v+'칸</button>';}).join('');
+  $('dpRow').innerHTML=[[1,'한 자리 (-18.5)'],[0,'없음 (-18)']].map(function(o){return '<button class="btn'+(DP===o[0]?' on':'')+'" data-v="'+o[0]+'">'+o[1]+'</button>';}).join('');
+  [].forEach.call($('nRow').children,function(b){b.onclick=function(){N=+b.dataset.v;optRows();draw();$('tryOut').classList.add('hide');};});
+  [].forEach.call($('dpRow').children,function(b){b.onclick=function(){DP=+b.dataset.v;optRows();$('tryOut').classList.add('hide');};});}
+// 시험 읽기(공폰과 같은 판독 엔진)
+$('tryGo').onclick=function(){var p=px();if(!IMG){alert('아직 사진이 없어요');return;}if(!p||p.w<12||p.h<8){alert('먼저 숫자 둘레에 네모를 그려 주세요');return;}
+  var c=document.createElement('canvas');c.width=IW;c.height=IH;c.getContext('2d').drawImage(IMG,0,0);var roi={x:Math.round(p.x),y:Math.round(p.y),w:Math.round(p.w),h:Math.round(p.h)},cf={roi:roi,n:N,dp:DP,ch:'auto',rots:[-2.5,0,2.5]},r=null;
+  try{r=FzSeg7.read(c,cf);}catch(e){r=null;}var t=$('tryOut');t.classList.remove('hide');
+  if(!r||r.num===null||r.num===undefined){$('tryVal').textContent='못 읽음';$('tryVal').style.color='#C62828';tag($('tryConf'),0);$('tryTip').textContent='네모를 숫자에 더 딱 맞게(위아래 여백 조금) 그리고, 칸 수가 맞는지 봐 주세요.';}
+  else{$('tryVal').textContent=r.text+'℃';$('tryVal').style.color='#0D1C42';tag($('tryConf'),r.conf||0);$('tryTip').textContent=(r.conf||0)>=75?'판넬 숫자와 같으면 「공폰에 보내기」를 눌러 주세요.':'믿음도가 낮아요. 네모·칸 수를 조금 고쳐 보거나, 그대로 보내고 공폰이 읽은 값을 확인해 주세요.';}
+  try{$('tryBin').src=FzSeg7.binCanvas(c,cf).toDataURL();}catch(e){$('tryBin').removeAttribute('src');}};
+function tag(el,c){el.textContent='믿음도 '+c+'%';el.style.background=c>=75?'#E7F4EC':c>=55?'#FFF1DC':'#FDECEC';el.style.color=c>=75?'#17663A':c>=55?'#8A4B00':'#B3261E';}
+// 공폰에 보내기
+$('sendGo').onclick=function(){var p=px();if(!cur)return;if(!p||p.w<12||p.h<8){alert('먼저 숫자 둘레에 네모를 그려 주세요');return;}
+  if(vnum(cur.app)<APPV&&!confirm('이 공폰은 옛 판이라 못 받을 수 있어요. 그래도 보낼까요?\n(공폰 화면을 새로 열면 새 판이 돼요)'))return;
+  var b=$('sendGo');b.disabled=true;b.textContent='보내는 중…';
+  Fz.api({a:'roiset',dev:cur.id,nx:R.x,ny:R.y,nw:R.w,nh:R.h,n:N,dp:DP,by:ME}).then(function(r){b.disabled=false;b.textContent='② 공폰에 다시 보내기';
+    if(!r||!r.ok){alert('보내지 못했어요 ('+(r&&r.err||'서버')+')');return;}sent={id:r.id,at:Date.now()};$('sendRes').classList.add('hide');stepUi({rmt:{rroi:{id:r.id,ack:0}}});fetchFull();
+  }).catch(function(){b.disabled=false;b.textContent='② 공폰에 보내기';alert('인터넷 연결을 확인해 주세요');});};
+// 시작
+if(!Fz.demo&&!Fz.get('key',''))show('vKey');else loadList();
+})();
+</script>
+</body></html>

@@ -1,7 +1,7 @@
 /* 빵을그리다 냉동고 지킴이 — 공통(서버 주소, 열쇠 보관, 시험용 가짜 자료) v001 */
 (function (G) {
   'use strict';
-  var FZ_VER = 'v052';
+  var FZ_VER = 'v056';
   // 서버(Apps Script 웹 앱) 주소. 열쇠가 없으면 아무것도 못 읽고 못 쓴다.
   var FZ_API = 'https://script.google.com/macros/s/AKfycbx1HPzq2ET-snCvGVhN3yU3K-Xi9FEQVUFCe9D9PjVICYGt4n-fh3pGRW1oxlxOalFO/exec';
   var SLOT = ((location.search.match(/[?&]cam=(\d)/) || [])[1]) || '1';
@@ -43,6 +43,7 @@
       { t: fmtT(now - 20 * 3600000), name: '급속냉동고 1', kind: 'over_ok', text: '✅ 급속냉동고 1 -19.5℃ / 기준 아래로 회복', tg: '보냄' },
       { t: fmtT(now - 21 * 3600000), name: '급속냉동고 1', kind: 'over', text: '🚨 급속냉동고 1 -16.8℃ / 기준 -18℃ 넘음 10분 (제상 시간)', tg: '보냄' }] };
     if (b.a === 'thumb') return { ok: true, img: G.FZ_DEMO_IMG || '' };
+    if (b.a === 'pull' || b.a === 'want') return { ok: true, now: now, want: 0, rroi: null }; /* v056 원격 칸 지정(시험 화면) */
     if (b.a === 'post') return { ok: true, st: (b.v !== null && b.v > -18) ? '높음' : '정상', cfg: { limit: -18, minutes: 10, interval: 1 }, cmd: '' };
     return { ok: true };
   }

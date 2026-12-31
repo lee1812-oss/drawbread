@@ -46,7 +46,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
 </style><script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head>
 <body>
-<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v055 · 12.31 11:34</span><span class="step" id="stepTag">설치</span></header>
+<header><h1>❄ 냉동고 지킴이 · 공폰</h1><span id="verTag" style="margin-left:auto;font-size:13px;font-weight:700;color:#5b4a3a;white-space:nowrap">v056 · 12.31 13:03</span><span class="step" id="stepTag">설치</span></header>
 <div id="camPick" style="display:none;align-items:center;gap:10px;padding:8px 14px;background:#FFF7E6;border-bottom:1px solid #E8D9C0;font-size:17px;font-weight:700;color:#3B2716"><span style="white-space:nowrap">이 창의 카메라</span><select id="camSel" style="flex:1;min-height:48px;font-size:17px;border-radius:10px;border:2px solid #C9B7A2;padding:0 10px"></select><span id="camSlot" style="white-space:nowrap;color:#6b4226"></span></div>
 <main>
 <!-- 0 회사 열쇠 -->
@@ -58,7 +58,8 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
   <p class="muted">💡 공폰은 충전기에 꽂아 두세요. 갤럭시는 「설정 → 배터리 → 배터리 보호(85%)」를 켜면 오래 꽂아 둬도 배터리가 덜 상해요.</p></section>
 <!-- 2 숫자 칸 지정 -->
 <section id="s2" class="hide">
-  <div class="panel"><h2>온도 숫자만 네모로 그려 주세요</h2><p class="muted">손가락으로 숫자(마이너스 부호 포함) 둘레를 끌어서 네모를 그려요. ℃ 표시는 빼고 숫자만.</p>
+  <div class="panel" style="border:2px solid #0D1C42"><h2>💻 PC·휴대폰에서 숫자 칸 정하기 (추천)</h2><p class="muted">이 공폰은 판넬 전체를 찍어 보내기만 하고, 숫자 칸은 큰 화면(PC·다른 휴대폰)에서 정해요.</p><button class="btn main wide" id="rmGo" style="background:#0D1C42;border-color:#0D1C42">PC·휴대폰에서 정하기로 하고 기다리기</button></div>
+  <div class="panel"><h2>또는 이 공폰에서 직접: 온도 숫자만 네모로 그려 주세요</h2><p class="muted">손가락으로 숫자(마이너스 부호 포함) 둘레를 끌어서 네모를 그려요. ℃ 표시는 빼고 숫자만.</p>
     <div class="cam" id="camBox"><video id="v" playsinline muted autoplay></video><canvas id="ov"></canvas></div>
     <div class="row" id="zoomRow" style="margin-top:10px"></div>
     <button class="btn wide" id="autoGo" style="margin-top:10px">자동으로 숫자 칸 찾기</button><p id="autoMsg" class="muted">같은 모양 온도판이면 「현재온도」 숫자를 스스로 찾아요. 현재온도·설정온도 두 숫자가 화면에 다 보여야 해요.</p></div>
@@ -71,6 +72,15 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
       <input class="in" id="truth" inputmode="decimal" placeholder="-18.5"><button class="btn wide" id="tuneGo">맞추기</button><p id="tuneMsg" class="muted"></p>
       <button class="btn main wide" id="startGo">이대로 지키기 시작</button></div></div>
 </section>
+<!-- 4 원격 칸 지정 기다림 (v056) -->
+<section id="s4" class="hide">
+  <div class="panel" style="border:2px solid #0D1C42"><h2>PC·휴대폰에서 숫자 칸을 정해 주세요</h2>
+    <p>이 공폰은 판넬 전체 사진을 보내기만 해요. 아래 주소를 PC나 다른 휴대폰에서 열고 「<b id="rmName2"></b>」을 고른 뒤 네모를 그려 「공폰에 보내기」를 누르면, 이 공폰이 저절로 지키기를 시작해요.</p>
+    <p style="font-size:20px;font-weight:800;color:#0D1C42;word-break:break-all;background:#F0F1F5;border-radius:10px;padding:10px 12px">lee1812-oss.github.io/drawbread/freezer/roi.html</p>
+    <div class="kv"><span>이 공폰 이름</span><b id="rmName">-</b><span>전체 사진</span><b id="rmImg" style="white-space:normal">아직</b><span>서버</span><b id="rmSrv" style="white-space:normal">-</b></div></div>
+  <div class="panel"><div class="cam"><video id="v3" playsinline muted autoplay></video></div><p class="muted">판넬 숫자가 화면에 다 들어오게 공폰을 놓아 주세요. 전체 사진은 칸 정하기가 끝나면 더 보내지 않고, 서버에도 30분 뒤 지워져요(직원이 찍히지 않게).</p></div>
+  <button class="btn wide" id="rmSelf">이 공폰에서 직접 그리기</button>
+</section>
 <!-- 3 지키는 중 -->
 <section id="s3" class="hide">
   <div class="panel"><div class="row" style="justify-content:space-between"><b id="rName" style="font-size:22px"></b><span class="chip" id="rChip">시작</span></div>
@@ -79,7 +89,7 @@ img.bin{height:56px;border:1px solid #ccc;border-radius:6px;background:#fff}
   <div class="panel"><div class="cam"><video id="v2" playsinline muted autoplay></video><canvas id="ov2"></canvas></div><p class="muted">노란 네모 안 숫자만 읽고, 사진도 숫자 칸만 저장해요(직원이 찍히지 않게).</p></div>
   <button class="btn main wide" id="bigGo" style="margin:0 0 12px">🌡 복도용 큰 온도 화면 켜기</button>
   <div class="row"><button class="btn" id="dimGo">🌙 화면 어둡게</button><button class="btn" id="redo">숫자 칸 다시 지정</button><button class="btn" id="autoGo2">숫자 칸 자동 맞추기</button><button class="btn" id="photoMode"></button><button class="btn" id="posGo">지금 카메라 위치 기억</button></div>
-  <p class="muted">이 화면을 켜 둔 채로 두세요. 다른 앱으로 가면 읽기가 멈춰요. 보는 화면: <a href="./">냉동고 지킴이 보기</a> · <a href="live.html">실시간 보기</a></p>
+  <p class="muted">이 화면을 켜 둔 채로 두세요. 다른 앱으로 가면 읽기가 멈춰요. 보는 화면: <a href="./">냉동고 지킴이 보기</a> · <a href="live.html">실시간 보기</a> · <a href="roi.html">숫자 칸 정하기(PC·휴대폰)</a></p>
 </section>
 </main>
 <div id="big" class="hide" role="status"><div id="bigIn"><div id="bigNm"></div><div id="bigV"></div><div id="bigSt"></div><div id="bigSub"></div><div id="bigClk"></div></div><div id="bigTip" class="hide">2초 동안 누르고 있으면 설정 화면이 나와요</div><div id="bigHold"></div></div>
@@ -131,13 +141,13 @@ function multiCam(){var o=ownGet(),n=0;for(var k in o)n++;return n>=2;}
 
 function freeSlot(){var o=ownGet(),own={};for(var k in o)own[o[k]]=1;for(var n=3;n<=9;n++){var s=String(n);if(!slotUsed(s)&&!own[s])return s;}return null;}
 var miss=0,autoAt=0,autoFail=0,autoBusy=false,stream=null,track=null,timer=null,wake=null,last=(function(){var o=Fz.get('lastOk',null);return o&&Date.now()-o.t<120*60000?o.v:null;})()/* v010: 새로 열어도 직전 정상값을 기억. v014: 120분까지 기억(「-」 붙이기는 signWin이 30분 또는 제상 뒤 120분으로 따로 제한) */,overSince=0,alarmAck=0,batt=null,q=Fz.get('q',[]);
-function step(n){['s0','s1','s2','s3'].forEach(function(x,i){$(x).classList.toggle('hide',i!==n);});$('stepTag').textContent=['설치 1/3','설치 2/3','설치 3/3','지키는 중'][n];window.scrollTo(0,0);}
+function step(n){['s0','s1','s2','s3','s4'].forEach(function(x,i){$(x).classList.toggle('hide',i!==n);});$('stepTag').textContent=['설치 1/3','설치 2/3','설치 3/3','지키는 중','칸 정하기 기다림'][n];window.scrollTo(0,0);}
 // 0. 열쇠
 $('keyGo').onclick=function(){var k=$('key').value.trim();if(k.length<8){$('keyMsg').textContent='열쇠가 너무 짧아요';return;}put('key',k);$('keyMsg').textContent='확인 중…';
   Fz.api({a:'list'}).then(function(r){if(!r.ok){put('key','');$('keyMsg').textContent='열쇠가 맞지 않아요';return;}step(1);}).catch(function(){$('keyMsg').textContent='와이파이 연결을 확인해 주세요';});};
 // 1. 이름 + 카메라
 $('nm').value=S.name||'';
-$('nmGo').onclick=function(){var n=$('nm').value.trim()||'냉동고';put('name',n);camOn().then(function(){step(2);drawOv();}).catch(function(e){alert('카메라를 켜지 못했어요. 카메라 허용을 눌러 주세요.\n('+e.name+')');});};
+$('nmGo').onclick=function(){var n=$('nm').value.trim()||'냉동고';put('name',n);camOn().then(function(){if(/[?&]remote=1/.test(location.search)){rmWait();return;}step(2);drawOv();}).catch(function(e){alert('카메라를 켜지 못했어요. 카메라 허용을 눌러 주세요.\n('+e.name+')');});};
 /* v033 2026-12-14 조조: 카메라(USB)가 잠깐 끊겼다 다시 붙으면 예전엔 화면이 검게 멈춘 채 「못 읽음」만 쌓였음(12/14 09:03~ 냉동고 1).
    이제 끊김·검은 화면·영상 멈춤을 알아채면 카메라를 스스로 다시 켬. 해상도 요청은 그대로(숫자 칸 좌표 유지). */
 var camRe={n:0,at:0,why:'',busy:false,dark:0,mute:0,lastTry:0};
@@ -381,14 +391,14 @@ var rw=rawWithLamps(r.text),dfr=r.num===null&&Fz.isDef&&Fz.isDef(rw);
     var st=r.num===null?(dfr?'제상':'못읽음'):(r.num>S.limit?'높음':(typeof S.lo==='number'&&r.num<S.lo?'낮음':'정상'));setChip(st);if(r.num!==null||dfr)window.__fzRd=Date.now();/* v052: 마지막 정상 판독 시각(창 제목 #HHMM) → 복도 PC 감시가 1시간 넘게 못 읽으면 PC 재시작 */$('rVal').style.color=(st==='높음'||st==='낮음')?'#c62828':'#1f1f1f';
     if(st==='높음'||st==='낮음'){if(!overSince)overSince=Date.now();}else overSince=0;
     var body={a:'post',by:window.__fzBy||'',dev:S.dev,name:S.name,v:r.num,raw:mvRaw(rw),conf:r.conf||0,thumb:thumb(PC&&PC.F),pv:PC?PC.pv:null,pt:PC?PC.pt:null,camr:camRe.n,batt:batt?Math.round(batt.level*100):null,chg:batt?batt.charging:null,ver:Fz.VER,t:Date.now()};
-    return send(body);
+    return send(body).then(function(){try{rmAfter(r);}catch(x){}});
   }).catch(function(e){$('rSrv').textContent='오류 '+(e&&e.message||'');}).then(function(){localAlarm();schedule();if(miss>=3)autoFix('3번 연속 못 읽음').then(autoDone);});}
 function send(body){return Fz.api(body).then(function(res){
     if(!res.ok){$('rSrv').textContent=res.err==='key'?'열쇠 오류':'저장 실패';return;}
     $('rSrv').textContent='저장됨 '+new Date().toTimeString().slice(0,5);window.__fzOk=Date.now();try{window.__fzTT&&window.__fzTT();}catch(x){}
     if(res.cfg){Fz.set('cfgAt',Date.now());put('limit',res.cfg.limit);put('lo',(typeof res.cfg.lo==='number'?res.cfg.lo:null));put('minutes',res.cfg.minutes);put('interval',res.cfg.interval);if(res.cfg.name)put('name',res.cfg.name);$('rLim').textContent=limTxt();$('rName').textContent=S.name;}
     if(res.alarm)serverAlarm=true;else serverAlarm=false;
-    if(res.cmd==='now')setTimeout(tick,1500);if(res.cmd==='auto')autoFix('원격 요청',true).then(autoDone);if(res.cmd==='reload')setTimeout(function(){location.reload();},500);
+    if(res.cmd==='now')setTimeout(tick,1500);if(res.cmd==='auto')autoFix('원격 요청',true).then(autoDone);if(res.cmd==='reload')setTimeout(function(){location.reload();},500);try{rmRes(res);}catch(x){}/* v056 원격 칸 지정 */
     flush();
   }).catch(function(){ // 와이파이 끊김: 사진 빼고 모아 뒀다가 다시 보냄
     body.thumb='';q.push(body);if(q.length>300)q=q.slice(-300);Fz.set('q',q);$('rSrv').textContent='연결 안 됨 · 모아 둔 기록 '+q.length+'건';});}
@@ -440,10 +450,10 @@ function photoLabel(){$('photoMode').textContent={roi:'📷 사진: 숫자 칸�
 $('photoMode').onclick=function(){var o=['roi','full','none'];put('photo',o[(o.indexOf(S.photo)+1)%3]);if(S.photo==='full'&&!confirm('전체 화면 사진에는 지나가는 직원이 찍힐 수 있어요. 바꿀까요?'))put('photo','roi');/* v047 2026-12-16 조조: 12/15 17:32 시험 중 이 단추가 「저장 안 함」으로 넘어가 냉동창고 2 사진이 14시간 멈춤 → 「전체 화면」 취소는 「숫자 칸만」으로, 「저장 안 함」은 한 번 더 묻기 */if(S.photo==='none'&&!confirm('사진을 저장하지 않으면 대시보드·보고에 사진이 안 나와요. 정말 끌까요?'))put('photo','roi');photoLabel();};
 $('dimGo').onclick=function(){$('dim').classList.remove('hide');};$('dim').onclick=function(){$('dim').classList.add('hide');};
 $('redo').onclick=function(){clearTimeout(timer);timer=null;step(2);drawOv();};
-function runStart(){if(!S.roi){alert('숫자 칸을 먼저 그려 주세요');return;}put('running',true);step(3);$('rName').textContent=S.name;$('rLim').textContent=limTxt();photoLabel();drawOv();wakeOn();battOn();tick();if(BIG.want())bigShow(true);}
+function runStart(){if(!S.roi){alert('숫자 칸을 먼저 그려 주세요');return;}put('running',true);if(S.remote)put('remote',false);step(3);$('rName').textContent=S.name;$('rLim').textContent=limTxt();photoLabel();drawOv();wakeOn();battOn();tick();if(BIG.want())bigShow(true);}
 // 시작 지점
 if(!Fz.demo&&!S.key)step(0);else if(!S.name)step(1);
-else{if(S.running&&S.roi&&BIG.want())bigShow(true);/* v055: 다시 켜졌을 때도 큰 화면부터 */(function boot(n){camOn().then(function(){drawOv();if(S.running&&S.roi)runStart();else step(2);}).catch(function(){step(1);/* v034: 지키던 중 새로 열렸는데 카메라가 바로 안 켜지면(앞 화면이 카메라를 늦게 놓음 등) 손대지 않아도 다시 시도 */if(S.running&&S.roi&&n<60)setTimeout(function(){boot(n+1);},n<6?10000:60000);});})(0);}
+else{if(S.running&&S.roi&&BIG.want())bigShow(true);/* v055: 다시 켜졌을 때도 큰 화면부터 */(function boot(n){camOn().then(function(){drawOv();if(S.running&&S.roi)runStart();else if(S.remote)rmWait();else step(2);}).catch(function(){step(1);/* v034: 지키던 중 새로 열렸는데 카메라가 바로 안 켜지면(앞 화면이 카메라를 늦게 놓음 등) 손대지 않아도 다시 시도 */if(S.running&&S.roi&&n<60)setTimeout(function(){boot(n+1);},n<6?10000:60000);});})(0);}
 /* 2026-12-08 v003: 실시간 위치 잡기 화면(wonryo/live.html)에서 휴대폰으로 지정한 숫자 칸을 바로 받음 */
 window.addEventListener('storage',function(e){if(e.key!=='fz.live.roi'||!e.newValue)return;try{var o=JSON.parse(e.newValue),W=vw(),H=vh();if(!W||!H||!(o.nw>0))return;put('roi',{x:Math.round(o.nx*W),y:Math.round(o.ny*H),w:Math.round(o.nw*W),h:Math.round(o.nh*H)});put('tune',null);drawOv();setTimeout(function(){posRemember('실시간 보기에서 칸 저장');},600);if(S.running)setTimeout(tick,800);}catch(x){}});
 /* 2026-12-09 v005 조조: 숫자 칸 자동 찾기(fz_auto.js). 카메라 위치가 바뀌어 3번 연속 못 읽으면(4분에 한 번까지) 같은 모양 컨트롤 박스에서 「현재온도」 칸을 스스로 다시 찾음.
@@ -487,7 +497,7 @@ function liveRead(){var now=Date.now();if(!LIVE_READ||now-LR.at<LRgap)return LR;
       c.on('open',function(){watchers++;V[cid]={c:c,m:c.metadata||{},at:Date.now(),seen:Date.now(),hb:false};mark();info(c);loop();rt=setInterval(function(){info(c);},3000);});
       c.on('data',function(d){if(!d||typeof d!=='object')return;if(d.t==='hi'){if(V[cid]){V[cid].seen=Date.now();V[cid].hb=true;}return;}
         if(d.t==='q'){q.w=Math.max(240,Math.min(1280,Number(d.w)||480));q.ms=Math.max(250,Math.min(5000,Number(d.ms)||1500));loop();}
-        if(d.t==='roi'&&isFinite(d.nx)&&d.nw>0){var W=vw(),H=vh();if(!W||!H)return;put('roi',{x:Math.round(d.nx*W),y:Math.round(d.ny*H),w:Math.round(d.nw*W),h:Math.round(d.nh*H)});put('tune',null);setTimeout(function(){posRemember('실시간 보기에서 칸 저장');},800);drawOv();miss=0;try{c.send({t:'saved',at:Date.now()});}catch(x){}info(c);if(S.running){clearTimeout(timer);setTimeout(tick,1500);}}
+        if(d.t==='roi'&&isFinite(d.nx)&&d.nw>0){var W=vw(),H=vh();if(!W||!H)return;put('roi',{x:Math.round(d.nx*W),y:Math.round(d.ny*H),w:Math.round(d.nw*W),h:Math.round(d.nh*H)});put('tune',null);if(d.n>=2&&d.n<=5)put('n',Math.round(d.n));if(d.dp===0||d.dp===1)put('dp',d.dp);/* v056 */if(S.remote&&!S.running){runStart();return;}setTimeout(function(){posRemember('실시간 보기에서 칸 저장');},800);drawOv();miss=0;try{c.send({t:'saved',at:Date.now()});}catch(x){}info(c);if(S.running){clearTimeout(timer);setTimeout(tick,1500);}}
         if(d.t==='auto'){try{c.send({t:'busy',text:'숫자 칸 찾는 중'});}catch(x){}autoFix('실시간 화면 요청',true).then(function(a){autoDone(a||{ok:false,why:'카메라가 아직 안 켜짐'});try{c.send({t:'autodone',ok:!!(a&&a.ok)});}catch(x){}info(c);});}
       });
       c.on('close',function(){delete V[cid];clearInterval(tm);clearInterval(rt);watchers=Math.max(0,watchers-1);mark();});c.on('error',function(){});
@@ -497,7 +507,35 @@ function liveRead(){var now=Date.now();if(!LIVE_READ||now-LR.at<LRgap)return LR;
   }
   setTimeout(open,4000);setInterval(mark,10000);/* v053: 꺼진 화면 정리 — 신호(20초마다 hi)를 보내던 화면이 60초 넘게 조용하면 연결을 닫아 「보는 사람」 숫자에서 뺌 */setInterval(function(){var n=Date.now();Object.keys(V).forEach(function(k){var v=V[k];if(v&&v.hb&&n-v.seen>60000){try{v.c.close();}catch(x){}}});},15000);
 })();
-window.FzCam={tick:tick,S:S,autoFix:autoFix,big:BIG,bigRead:bigRead,bigDraw:bigDraw,bigState:bigState};
+/* v056 2026-12-31 조조: 이혜영 상무님 요청 「카메라에서는 그대로 전체를 찍고, PC나 휴대폰에서 판넬의 숫자 영역을 지정해서 읽을 수 있게」.
+   공폰은 판넬 전체 사진(축소, 95KB 아래)을 서버(pull)로 보내고, 지정 화면(roi.html)이 정한 칸(비율 좌표·칸 수·소수점)을 받아 바로 적용·저장하고 지키기를 시작한다.
+   전체 사진은 ① 칸 정하기 기다림(설치 중) ② 지정 화면이 열려 있을 때(서버 want, 최대 15분)만 보낸다. 칸을 받으면 바로 멈춤 → 평소 사진은 그대로 「숫자 칸만」.
+   서버 연락: 기다림 30초마다(사진 1분마다), 지정 화면 열림 6초마다(사진 12초마다), 평소(지키는 중)는 추가 연락 없음(1분 기록 응답에 want·rroi가 같이 옴). */
+var RM={t:null,img:0,imgOk:0,want:0,done:Fz.get('rmDone',''),left:0,rid:'',busy:false,msg:''};
+function rmHM(t){return new Date(t).toTimeString().slice(0,8);}
+function rmCur(){var W=vw(),H=vh();return (S.roi&&$('v').videoWidth)?{nx:S.roi.x/W,ny:S.roi.y/H,nw:S.roi.w/W,nh:S.roi.h/H,n:S.n,dp:S.dp}:null;}
+function rmShot(){var V=$('v');if(!V.videoWidth)return null;var W=V.videoWidth,H=V.videoHeight,T=[[1280,.7],[1280,.55],[1024,.55],[960,.5],[800,.5],[640,.45]],c=document.createElement('canvas'),x=c.getContext('2d');
+  for(var i=0;i<T.length;i++){var w=Math.min(W,T[i][0]);c.width=w;c.height=Math.round(w*H/W);x.drawImage(V,0,0,c.width,c.height);var u=c.toDataURL('image/jpeg',T[i][1]);if(u.length<95000)return{img:u,w:c.width,h:c.height};}return null;}
+function rmOn(){return (S.remote&&!S.running)||RM.want>Date.now();}
+function rmPull(extra){if(RM.busy&&!extra)return Promise.resolve();if(!S.dev||!S.name||(!S.key&&!Fz.demo))return Promise.resolve();
+  var b={a:'pull',dev:S.dev,name:S.name,ver:Fz.VER,wait:!!(S.remote&&!S.running),run:!!S.running,cur:rmCur()};if(extra)for(var k in extra)b[k]=extra[k];
+  if(rmOn()&&Date.now()-RM.img>=(RM.want>Date.now()?12000:60000)){var s=rmShot();if(s){b.img=s.img;b.w=s.w;b.h=s.h;RM.img=Date.now();}}
+  RM.busy=true;return Fz.api(b).then(function(res){RM.busy=false;if(!res||!res.ok){rmUi(res&&res.err==='key'?'열쇠 오류':'서버 응답 오류');return;}if(b.img)RM.imgOk=Date.now();rmUi('연결됨 '+rmHM(Date.now()));rmRes(res);}).catch(function(){RM.busy=false;rmUi('연결 안 됨 · 곧 다시 시도');});}
+function rmRes(res){if(!res||!res.ok)return;if(typeof res.want==='number'){var was=RM.want>Date.now();RM.want=res.want;if(!was&&RM.want>Date.now())setTimeout(rmLoop,500);}if(res.rroi&&res.rroi.id&&res.rroi.id!==RM.done)rmApply(res.rroi);}
+function rmApply(r){if(!$('v').videoWidth||!(r.nw>0)||!(r.nh>0))return;var W=vw(),H=vh();RM.done=r.id;Fz.set('rmDone',r.id);
+  put('roi',{x:Math.round(r.nx*W),y:Math.round(r.ny*H),w:Math.max(8,Math.round(r.nw*W)),h:Math.max(8,Math.round(r.nh*H))});if(r.n>=2&&r.n<=5)put('n',r.n);put('dp',r.dp?1:0);put('tune',null);put('remote',false);miss=0;
+  try{opts('nRow',[2,3,4,5],'n',function(v){return v+'칸';});opts('dpRow',[0,1],'dp',function(v){return v?'한 자리 (-18.5)':'없음 (-18)';});}catch(e){}
+  drawOv();RM.rid=r.id;RM.left=3;RM.want=0;rmPull({rack:r.id});setTimeout(function(){try{posRemember('PC·휴대폰에서 칸 지정');}catch(e){}},900);
+  if($('autoMsg'))$('autoMsg').textContent='PC·휴대폰에서 정한 숫자 칸을 받았어요 '+rmHM(Date.now());
+  if(!S.running)runStart();else{step(3);drawOv();clearTimeout(timer);setTimeout(tick,1500);}}
+function rmAfter(r){if(RM.left>0&&RM.rid&&r){RM.left--;rmPull({rid:RM.rid,rd:{v:r.num,text:r.num===null?'':r.text,conf:r.conf||0,by:window.__fzBy||''}});}}
+function rmUi(m){if(m)RM.msg=m;var on=RM.want>Date.now();if($('rmSrv'))$('rmSrv').textContent=RM.msg||'-';if($('rmImg'))$('rmImg').textContent=RM.imgOk?(rmHM(RM.imgOk)+' 보냄'+(on?' · 지정 화면 열림(12초마다)':' · 1분마다')):'아직';if($('rmName'))$('rmName').textContent=S.name||'';if($('rmName2'))$('rmName2').textContent=S.name||'';}
+function rmLoop(){clearTimeout(RM.t);if(rmOn())rmPull().then(function(){RM.t=setTimeout(rmLoop,RM.want>Date.now()?6000:30000);});else RM.t=setTimeout(rmLoop,30000);}
+function rmWait(){if(S.running&&S.roi){Fz.api({a:'want',dev:S.dev,on:1,min:15,by:'공폰 화면'}).then(rmRes).catch(function(){});}else put('remote',true);step(4);try{var v3=$('v3');if(v3.srcObject!==stream){v3.srcObject=stream;v3.play().catch(function(){});}}catch(e){}wakeOn();RM.img=0;rmUi('연결 중…');setTimeout(rmLoop,800);}
+$('rmGo').onclick=function(){if(!$('v').videoWidth){alert('카메라가 아직 안 켜졌어요. 잠시 뒤 다시 눌러 주세요.');return;}rmWait();};
+$('rmSelf').onclick=function(){put('remote',false);step(2);drawOv();};
+setTimeout(rmLoop,6000);setInterval(rmUi,5000);
+window.FzCam={tick:tick,S:S,autoFix:autoFix,rm:RM,rmPull:rmPull,rmWait:rmWait,big:BIG,bigRead:bigRead,bigDraw:bigDraw,bigState:bigState};
 /* v042 2026-12-15 조조: 공장 복도 PC 지킴이 창 자동 다시 열기(fz_watch.ps1)가 창마다 구분하도록 제목에 창 번호 표시 [fzN] */
 /* v045 2026-12-16 조조: 제목 끝에 마지막 서버 저장 시각 @HHMM(저장 전 @----). 키오스크·복도 PC 감시 스크립트가 12분 넘게 그대로면 창을 다시 연다 */
 try{window.__fzT0=window.__fzT0||Date.now();var _tt=function(){var k=window.__fzOk?new Date(window.__fzOk).toTimeString().slice(0,5).replace(':',''):'----';var q=new Date(window.__fzRd||window.__fzT0).toTimeString().slice(0,5).replace(':','');document.title='냉동고 지킴이 · 창 '+Fz.SLOT+(S.name?' · '+S.name:'')+' [fz'+Fz.SLOT+'] @'+k+' #'+q};window.__fzTT=_tt;_tt();setInterval(_tt,60000);}catch(e){}
