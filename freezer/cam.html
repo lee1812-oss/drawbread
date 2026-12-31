@@ -188,10 +188,11 @@ function camLost(why){if(camRe.busy)return;camRe.busy=true;camRe.why=why;camRe.l
 function camCheck(){if(camRe.busy)return false;var v=$('v');
   if(!stream||!track||track.readyState!=='live'){camLost('카메라 연결 끊김');return false;}
   camRe.mute=track.muted?camRe.mute+1:0;
-  var dark=false;try{if(v.videoWidth){var c=document.createElement('canvas');c.width=64;c.height=36;var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,64,36);var d=x.getImageData(0,0,64,36).data,mx=0;for(var i=0;i<d.length;i+=4){var y=d[i]+d[i+1]+d[i+2];if(y>mx)mx=y;}dark=mx<30;}else dark=true;}catch(e){}
+  var dark=false;try{if(v.videoWidth){var c=document.createElement('canvas');c.width=64;c.height=36;var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,64,36);var d=x.getImageData(0,0,64,36).data,mx=0,hs=0;for(var i=0;i<d.length;i+=4){hs=(hs*31+d[i]*7+d[i+1]*3+d[i+2])|0;var y=d[i]+d[i+1]+d[i+2];if(y>mx)mx=y;}dark=mx<30;if(Date.now()-(camRe.hsAt||0)>15000){camRe.same=(!TAPO&&!Fz.demo&&!dark&&hs===camRe.hs)?(camRe.same||0)+1:0;camRe.hs=hs;camRe.hsAt=Date.now();}}else dark=true;}catch(e){}
   camRe.dark=dark?camRe.dark+1:0;
   var slow=Date.now()-camRe.lastTry>3*60000;
   if(camRe.mute>=2&&slow){camLost('영상이 멈춤');return false;}
+  if(camRe.same>=3&&slow){camRe.same=0;camLost('같은 화면이 계속됨');return false;}/* v061 2026-12-31 조조: 카메라가 멈춘 채 옛 사진을 새 시각으로 계속 보내던 것(냉동창고 A 22:29~22:32) — 똑같은 화면이 4번 이어지면 다시 켬 */
   if(camRe.dark>=2&&slow){camLost('화면이 검게 나옴');return false;}
   return true;}
 try{$('camSel').addEventListener('change',camPickGo);}catch(e){}setTimeout(camList,800);
@@ -229,6 +230,7 @@ function drawOv(){[['ov','v'],['ov2','v2']].forEach(function(p){var c=$(p[0]);c.
 function opts(row,list,key,lab){$(row).innerHTML=list.map(function(v){return '<button class="btn'+(S[key]===v?' on':'')+'" data-v="'+v+'">'+lab(v)+'</button>';}).join('');
   [].forEach.call($(row).children,function(b){b.onclick=function(){put(key,+b.dataset.v);put('tune',null);opts(row,list,key,lab);drawOv();};});}
 opts('nRow',[2,3,4,5],'n',function(v){return v+'칸';});opts('dpRow',[0,1],'dp',function(v){return v?'한 자리 (-18.5)':'없음 (-18)';});
+try{FzSeg7.barOnly=(S.dev==='fztymcdmd0');}catch(e){}/* v061 2026-12-31 조조: 냉동창고 A만 — 밤 불빛이 「-」 아래에 비쳐 부호를 놓치던 것(fz_seg7 minusBar) */
 function cfg(){return{roi:S.roi,n:S.n,dp:S.dp,ch:'auto',tune:S.tune||null};}
 $('tryGo').onclick=function(){if(!S.roi||S.roi.w<20){alert('먼저 숫자 둘레에 네모를 그려 주세요');return;}readOnce().then(function(r){$('tryOut').classList.remove('hide');$('tryVal').textContent=r.num===null?'못 읽음':r.text;showConf($('tryConf'),r.conf);
   try{$('tryBin').src=FzSeg7.binCanvas($('v'),cfg()).toDataURL();}catch(e){}});};
@@ -544,7 +546,7 @@ function rmExtra(r,go){RM.tm='';try{if(r.expo!==undefined&&r.expo!==''&&r.expo!=
     RM.tm=(RM.tm?RM.tm+' · ':'')+(okv?'맞춤 '+okv+' 성공':'맞춤 실패(읽힘 '+(got||'-')+')');go();},2500);}
 function rmAfter(r){if(RM.left>0&&RM.rid&&r){RM.left--;rmPull({rid:RM.rid,rd:{v:r.num,text:r.num===null?'':r.text,conf:r.conf||0,by:(RM.tm?RM.tm+' · ':'')+(window.__fzBy||'')}});}}
 function rmUi(m){if(m)RM.msg=m;var on=RM.want>Date.now();if($('rmSrv'))$('rmSrv').textContent=RM.msg||'-';if($('rmImg'))$('rmImg').textContent=RM.imgOk?(rmHM(RM.imgOk)+' 보냄'+(on?' · 지정 화면 열림(12초마다)':' · 1분마다')):'아직';if($('rmName'))$('rmName').textContent=S.name||'';if($('rmName2'))$('rmName2').textContent=S.name||'';}
-function rmLoop(){clearTimeout(RM.t);if(rmOn())rmPull().then(function(){RM.t=setTimeout(rmLoop,RM.want>Date.now()?6000:30000);});else RM.t=setTimeout(rmLoop,30000);}
+function rmLoop(){clearTimeout(RM.t);if(S.remote&&!S.running){try{camCheck();}catch(e){}}/* v061: 칸 기다리는 동안에도 카메라 살핌 */if(rmOn())rmPull().then(function(){RM.t=setTimeout(rmLoop,RM.want>Date.now()?6000:30000);});else RM.t=setTimeout(rmLoop,30000);}
 function rmWait(){if(S.running&&S.roi){Fz.api({a:'want',dev:S.dev,on:1,min:15,by:'공폰 화면'}).then(rmRes).catch(function(){});}else put('remote',true);step(4);try{var v3=$('v3');if(v3.srcObject!==stream){v3.srcObject=stream;v3.play().catch(function(){});}}catch(e){}wakeOn();RM.img=0;rmUi('연결 중…');setTimeout(rmLoop,800);}
 $('rmGo').onclick=function(){if(!$('v').videoWidth){alert('카메라가 아직 안 켜졌어요. 잠시 뒤 다시 눌러 주세요.');return;}rmWait();};
 $('rmSelf').onclick=function(){put('remote',false);step(2);drawOv();};

@@ -179,7 +179,23 @@
     }
     if (n < 3) return false;
     var h = y2 - y1 + 1, w = x2 - x1 + 1, mid = ((y1 + y2) / 2 - vb.top) / Hd;
-    return h <= Hd * 0.3 && w >= h * 0.9 && mid > 0.25 && mid < 0.75 && n <= w * h * 1.01;
+    if (h <= Hd * 0.3 && w >= h * 0.9 && mid > 0.25 && mid < 0.75 && n <= w * h * 1.01) return true;
+    return !!(G.FzSeg7 && G.FzSeg7.barOnly) && minusBar(P, vb, s, xLim, pitch);
+  }
+  /* v005 2026-12-31 조조: 밤에 「-」 바로 아래로 불빛이 비치면(냉동창고 A) 빛과 「-」가 한 덩어리로 계산돼 부호를 놓침 → 이어진 덩어리마다 따로 보고 납작한 가로 막대가 꼭 하나 있으면 「-」로 인정. 영하 냉동고(barOnly)에서만 */
+  function minusBar(P, vb, s, xLim, pitch) {
+    var W = P.W, H = P.H, Hd = vb.bot - vb.top + 1, yc = (vb.top + vb.bot) / 2, seen = new Uint8Array(W * H), hit = 0, y, x;
+    for (y = vb.top; y <= vb.bot; y++) for (x = 0; x < W; x++) {
+      var i0 = y * W + x; if (!P.bin[i0] || seen[i0]) continue;
+      var st = [i0], n = 0, x1 = 1e9, x2 = -1, y1 = 1e9, y2 = -1; seen[i0] = 1;
+      while (st.length) { var i = st.pop(), cx = i % W, cy = (i - cx) / W; n++; if (cx < x1) x1 = cx; if (cx > x2) x2 = cx; if (cy < y1) y1 = cy; if (cy > y2) y2 = cy;
+        if (cx > 0 && P.bin[i - 1] && !seen[i - 1]) { seen[i - 1] = 1; st.push(i - 1); } if (cx < W - 1 && P.bin[i + 1] && !seen[i + 1]) { seen[i + 1] = 1; st.push(i + 1); }
+        if (cy > 0 && P.bin[i - W] && !seen[i - W]) { seen[i - W] = 1; st.push(i - W); } if (cy < H - 1 && P.bin[i + W] && !seen[i + W]) { seen[i + W] = 1; st.push(i + W); } }
+      var h = y2 - y1 + 1, w = x2 - x1 + 1, my = (y1 + y2) / 2, mid = (my - vb.top) / Hd, xr = x2 - (yc - my) * s, xl = x1 - (yc - my) * s;
+      if (xr >= xLim || xl < xLim - pitch * 1.6) continue;
+      if (h >= Hd * 0.08 && h <= Hd * 0.3 && w >= h * 1.1 && w <= pitch * 0.7 && mid > 0.33 && mid < 0.62 && n >= w * h * 0.55) hit++;
+    }
+    return hit === 1;
   }
 
   // v003: 켜진 획으로 설명되지 않는 빛의 비율(8을 3으로 읽는 것처럼 획을 빠뜨린 해석을 걸러냄)
