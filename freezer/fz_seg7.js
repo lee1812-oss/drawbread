@@ -54,6 +54,7 @@
     for (i = 0; i < n; i++) {
       r = d[i * 4]; g = d[i * 4 + 1]; b = d[i * 4 + 2];
       if (ch === 'red') o[i] = Math.max(0, r - Math.max(g, b) * 0.85);         // 흰 반사는 빠짐
+      else if (ch === 'ledr') o[i] = Math.max(0, r - Math.min(g, b) - 20) * 0.6 + Math.max(0, r - 170) * 1.2; /* v006 2027-01-01: 붉은 LED의 흰 심까지 채워 읽음(짧은 노출 여러 장 겹친 사진용) */
       else if (ch === 'green') o[i] = Math.max(0, g - Math.max(r, b) * 0.85);
       else if (ch === 'dark') o[i] = 255 - (0.3 * r + 0.59 * g + 0.11 * b);   // LCD 어두운 숫자
       else o[i] = Math.max(r, g, b);                                         // 일반 LED
@@ -274,7 +275,7 @@
     var want = String(truth).trim().replace(/\s/g, ''), best = null, anyBest = null;
     [-4, -2, 0, 2, 4].forEach(function (rot) {
       var img = crop(src, cfg.roi, rot, 72);
-      ['red', 'green', 'max', 'dark'].forEach(function (ch) {
+      (G.FzSeg7 && G.FzSeg7.barOnly ? ['ledr', 'red', 'max'] : ['red', 'green', 'max', 'dark']).forEach(function (ch) {
         var P = prep(img, ch); if (P.frac < 0.01 || P.frac > 0.7) return;
         var vb = vBounds(P);
         [-0.1, -0.05, 0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3].forEach(function (s) {

@@ -231,25 +231,54 @@ function opts(row,list,key,lab){$(row).innerHTML=list.map(function(v){return '<b
   [].forEach.call($(row).children,function(b){b.onclick=function(){put(key,+b.dataset.v);put('tune',null);opts(row,list,key,lab);drawOv();};});}
 opts('nRow',[2,3,4,5],'n',function(v){return v+'칸';});opts('dpRow',[0,1],'dp',function(v){return v?'한 자리 (-18.5)':'없음 (-18)';});
 try{FzSeg7.barOnly=(S.dev==='fztymcdmd0');}catch(e){}/* v061 2026-12-31 조조: 냉동창고 A만 — 밤 불빛이 「-」 아래에 비쳐 부호를 놓치던 것(fz_seg7 minusBar) */
-function cfg(){return{roi:S.roi,n:S.n,dp:S.dp,ch:'auto',tune:S.tune||null};}
+function cfg(){return{roi:S.roi,n:S.n,dp:S.dp,ch:cfgCh(),tune:S.tune||null};}
+/* v062 2027-01-01 조조 (이혜영 상무님 「판넬의 반사 값을 읽지 못하는 것 같다, 읽을 방법을 찾아 반영」): 냉동창고 A 판넬 반사 대책.
+   원인: 밤에 맞춰 밝기 7로 고정 → 아침 빛 + 덮개 반사로 사진이 하얗게 날아감(07:32~). 어둡게(짧게) 찍으면 반사는 사라지지만 판넬 LED가 칸마다 번갈아 켜져 한 장에는 숫자 일부만 찍힘.
+   대책: ① 숫자 칸 배경 밝기를 1분마다 재서 밝기를 스스로 조절 ② 약 1초 동안 여러 장을 「밝은 쪽」으로 겹쳐 숫자 전체를 만든 뒤 읽음 ③ 그래도 못 읽으면 밝기를 위아래로 바꿔 다시 읽음.
+   켜는 기기: 냉동창고 A(fztymcdmd0). 다른 기기는 주소 ?adp=1 또는 Fz.set('adp',true). 끄기: Fz.set('adp',false) */
+var ADP={on:!TAPO&&!Fz.demo&&(Fz.get('adp',null)===true||/[?&]adp=1/.test(location.search)||(S.dev==='fztymcdmd0'&&Fz.get('adp',null)!==false)),cv:null,at:0,cs:{},br:0,tx:'',live:null,liveAt:0,liveBusy:false};
+function SRC(){return ADP.on&&ADP.cv&&Date.now()-ADP.at<30000?ADP.cv:$('v');}
+function cfgCh(){return ADP.on?'ledr':'auto';}
+function adpStack(k,n,w){return new Promise(function(ok){var v=$('v'),W=vw(),H=vh();if(w){H=Math.round(H*w/W);W=w;}var c=ADP.cs[k]||(ADP.cs[k]=document.createElement('canvas'));if(c.width!==W||c.height!==H){c.width=W;c.height=H;}var g=c.getContext('2d'),i=0,t0=Date.now();
+  function add(){try{g.globalCompositeOperation=i?'lighten':'source-over';g.drawImage(v,0,0,W,H);}catch(e){}i++;if(i>=n||Date.now()-t0>2600){g.globalCompositeOperation='source-over';if(k==='m'){ADP.cv=c;ADP.at=Date.now();}ok(c);}else next();}
+  function next(){var f=false;function go(){if(f)return;f=true;add();}if(v.requestVideoFrameCallback)try{v.requestVideoFrameCallback(go);}catch(e){}setTimeout(go,v.requestVideoFrameCallback?150:60);}
+  add();});}
+function adpHas(){try{var c=track&&track.getCapabilities?track.getCapabilities():{},h=c.exposureTime?'t':(c.exposureCompensation?'c':(c.brightness?'b':''));return h?{c:c,h:h}:null;}catch(e){return null;}}
+function adpLv(){return typeof S.expo==='number'?S.expo:4.5;}
+function adpSet(lv){lv=Math.max(0.5,Math.min(7.5,Math.round(lv*2)/2));var a=adpHas();put('expo',lv);if(a)applyExpo(a.c,a.h,lv);return new Promise(function(ok){setTimeout(ok,700);});}
+/* 숫자 칸 안의 배경(가운데값)·하얗게 날아간 비율·LED 세기 */
+function adpMeter(src){var im=FzSeg7.crop(src,S.roi,0,40),d=im.data,a=[],w=0,r=0,n=d.length/4;for(var i=0;i<d.length;i+=4){var y=Math.max(d[i],d[i+1],d[i+2]);a.push(y);if(Math.min(d[i],d[i+1],d[i+2])>225)w++;if(d[i]>r)r=d[i];}a.sort(function(p,q){return p-q;});return{bg:a[n>>1],white:w/n,led:r};}
+function adpTune(){if(!ADP.on||!S.roi||!$('v').videoWidth)return Promise.resolve();
+  if(typeof S.expo!=='number')put('expo',4.5);
+  return (function step(i){return adpStack('t',12,null).then(function(c){var one=adpMeter($('v')),st=adpMeter(c),lv=adpLv(),to=lv;ADP.tx='밝기'+lv+' 배경'+one.bg;
+    if(one.bg>200||one.white>0.25)to=lv-1.5;else if(one.bg>150||one.white>0.08)to=lv-1;else if(one.bg>120)to=lv-0.5;else if(st.led<200&&one.bg<90)to=lv+(st.led<90?1.5:st.led<140?1:0.5);
+    to=Math.max(0.5,Math.min(7.5,to));if(to===lv||i>=6||!adpHas())return;return adpSet(to).then(function(){return step(i+1);});});})(0).catch(function(){});}
+/* 못 읽으면 밝기를 바꿔 가며 다시 읽기(2분에 한 번, 제상 중은 빼고) */
+function adpRetry(r){if(!ADP.on||!S.roi||(r&&r.num!==null&&!badFz(r))||Date.now()-ADP.br<120000||!adpHas())return Promise.resolve(r);
+  if(String(lampCode()||'').charAt(1)==='1')return Promise.resolve(r);ADP.br=Date.now();var base=adpLv(),seq=[base,base-1,base+1,base-2,base+2],best=null;
+  return seq.reduce(function(p,lv){return p.then(function(){if(best&&best.conf>=65)return;if(lv<0.5||lv>7.5)return;return adpSet(lv).then(function(){return adpStack('m',45,null);}).then(function(c){var q=null;try{q=FzSeg7.read(c,cfg());}catch(e){}if(q&&q.num!==null&&(S.limit<=-5?okNeg(q.text):true)&&plausible(q.num)&&(!best||q.conf>best.conf))best={text:q.text,num:q.num,conf:q.conf||0,lv:lv};});});},Promise.resolve()).then(function(){
+    if(!best||best.conf<50)return adpSet(base).then(function(){return r;});
+    return adpSet(best.lv).then(function(){return adpStack('m',45,null);}).then(function(c){var q=null;try{q=FzSeg7.read(c,cfg());}catch(e){}ADP.tx='밝기'+best.lv+' 바꿔 읽음';
+      if(q&&q.num!==null&&Math.abs(q.num-best.num)<=0.5)return{text:q.text,num:q.num,conf:Math.max(60,q.conf||0),by:'adp',again:true};return r;});});}
+
 $('tryGo').onclick=function(){if(!S.roi||S.roi.w<20){alert('먼저 숫자 둘레에 네모를 그려 주세요');return;}readOnce().then(function(r){$('tryOut').classList.remove('hide');$('tryVal').textContent=r.num===null?'못 읽음':r.text;showConf($('tryConf'),r.conf);
-  try{$('tryBin').src=FzSeg7.binCanvas($('v'),cfg()).toDataURL();}catch(e){}});};
+  try{$('tryBin').src=FzSeg7.binCanvas(SRC(),cfg()).toDataURL();}catch(e){}});};
 function showConf(el,c){el.textContent='믿음도 '+c+'%';el.style.background=c>=75?'#e8f5ec':c>=55?'#fff4e5':'#fdecec';el.style.color=c>=75?'#1a7f37':c>=55?'#b45309':'#c62828';}
 $('tuneGo').onclick=function(){var t=$('truth').value.trim();if(!/^-?\d+(\.\d)?$/.test(t)){$('tuneMsg').textContent='숫자로 적어 주세요 (예: -18.5)';return;}
   $('tuneMsg').textContent='맞추는 중… (몇 초)';/* v026 2026-12-13 조조: 온도가 몇 초 사이 0.1~0.5℃ 바뀌어(압축기 도는 중) 적은 값과 화면 값이 달라 맞추기가 실패하던 것 → 적은 값 ±0.5℃ 안에서 차례로 맞춰 봄 */
   var b0=Number(t),dp1=/\./.test(t),cands=[t];[0.1,0.2,0.3,0.4,0.5].forEach(function(d){[b0-d,b0+d].forEach(function(x){cands.push(dp1?x.toFixed(1):String(Math.round(x)));});});cands=cands.filter(function(x,i,a){return a.indexOf(x)===i;});var first=null;
   (function step1(i){if(i>=cands.length){var r=first||{};$('tuneMsg').innerHTML='<b style="color:#c62828">맞추지 못했어요</b> (읽힌 값 「'+(r.got||'-')+'」). 네모를 숫자에 딱 맞게 다시 그리거나 칸 수를 확인해 주세요.';return;}
-    setTimeout(function(){var tt=cands[i],r=FzSeg7.tune($('v'),{roi:S.roi,n:S.n,dp:S.dp},tt);if(!first)first=r;
+    setTimeout(function(){var tt=cands[i],r=FzSeg7.tune(SRC(),{roi:S.roi,n:S.n,dp:S.dp},tt);if(!first)first=r;
       if(r.ok){put('tune',r.tune);$('tuneMsg').innerHTML='<b style="color:#1a7f37">맞췄어요!</b> 이제 「'+tt+'」로 읽혀요.'+(tt!==t?' (적은 값 '+t+'에서 그새 바뀜)':'');$('tryVal').textContent=tt;showConf($('tryConf'),r.conf);return;}
       step1(i+1);},30);})(0);};
 $('startGo').onclick=function(){runStart();};
 // 3. 지키기
 function readFrames(k){var out=[];return new Promise(function(ok){(function one(i){if(i>=k){ok(out);return;}try{out.push(FzSeg7.read($('v'),cfg()));}catch(e){out.push(null);}setTimeout(function(){one(i+1);},400);})(0);});}
-function readFramesC(k,cf){var out=[];return new Promise(function(ok){(function one(i){if(i>=k){ok(out);return;}try{out.push(FzSeg7.read($('v'),cf));}catch(e){out.push(null);}setTimeout(function(){one(i+1);},400);})(0);});}
+function readFramesC(k,cf){var out=[];if(ADP.on)return (function one(i){if(i>=k)return Promise.resolve(out);return adpStack('m',36,null).then(function(c){try{out.push(FzSeg7.read(c,cf));}catch(e){out.push(null);}return new Promise(function(ok){setTimeout(ok,60);});}).then(function(){return one(i+1);});})(0);return new Promise(function(ok){(function one(i){if(i>=k){ok(out);return;}try{out.push(FzSeg7.read($('v'),cf));}catch(e){out.push(null);}setTimeout(function(){one(i+1);},400);})(0);});}
 /* v004 조조: 4자리 설정이면 「부호 + 3자리」(n=3, 맞춤값 없이)로도 읽어 믿음도 높은 쪽을 씀. 공장 복도 컨트롤러에서 3자리 읽기가 훨씬 정확(12/08 실측) */
 function readBest(k){var cs=[cfg()];if((S.n||4)>=4)cs.push(Object.assign({},cfg(),{n:3,tune:null}));var res=[];return cs.reduce(function(p,cf){return p.then(function(){return readFramesC(k,cf).then(function(rs){res.push(FzSeg7.vote(rs));});});},Promise.resolve()).then(function(){try{var d=document.getElementById('rdbg');if(!d){d=document.createElement('div');d.id='rdbg';d.style.cssText='position:fixed;left:6px;bottom:34px;z-index:99;background:#e8f1ff;color:#333;font:13px sans-serif;padding:3px 8px;border:1px solid #9bb7e0;border-radius:6px';document.body.appendChild(d);}d.textContent='읽은 글자 '+res.map(function(x,i){return (i?'3칸 ':'맞춤 ')+(x&&x.text||'-')+' '+Math.round(x&&x.conf||0)+'%';}).join(' · ');}catch(e){}/* 두 방식(4자리·3자리)이 같은 숫자를 읽으면 믿음도를 올려 인정(12/08 실측: 맞게 읽고도 믿음도 48%로 버려지던 문제) */if(res.length>1&&res[0].num!==null&&res[1].num!==null&&res[0].num===res[1].num){var a0=res[0].conf>=res[1].conf?res[0]:res[1];a0.conf=Math.max(a0.conf||0,60);a0.agree=true;return a0;}res.sort(function(a,b){return ((b.num!==null)-(a.num!==null))||((b.conf||0)-(a.conf||0));});return res[0];});}
 function readOnce0(){return readBest(3).then(function(v){
-  if(v.num===null||v.conf<55){return FzSeg7.tesseract($('v'),cfg()).then(function(t){/* v004: 보조 읽기는 직전 값과 3℃ 안일 때만 믿음(설치 중 +13℃·60℃ 같은 오독 방지) */var tOk=t&&t.num!==null&&last!==null&&Math.abs(t.num-last)<=3;if(tOk&&(v.num===null||t.text===v.text))return t;if(v.conf>=55)return v;/* v010 조조 12/09 20:1x: 믿음도가 낮아도(30% 이상) 15분 안에 인정한 직전 값과 1.5℃ 안이면 인정(-18.0·-17.6을 낮은 믿음도로 버리던 문제). 「-」를 놓친 양수는 부호를 붙여 비교 */var c=v.num,fz=S.limit<=-5;if(c!==null&&fz&&c>=5&&last!==null&&last<=-5)c=-c;if(c!==null&&(v.conf||0)>=30&&last!==null&&Date.now()-lastT<15*60000&&Math.abs(c-last)<=1.5)return {text:(c<0&&!/^-/.test(v.text)?'-':'')+v.text,num:c,conf:v.conf,near:true};return {text:v.text,num:null,conf:v.conf};});}return v;});}
+  if(v.num===null||v.conf<55){return FzSeg7.tesseract(SRC(),cfg()).then(function(t){/* v004: 보조 읽기는 직전 값과 3℃ 안일 때만 믿음(설치 중 +13℃·60℃ 같은 오독 방지) */var tOk=t&&t.num!==null&&last!==null&&Math.abs(t.num-last)<=3;if(tOk&&(v.num===null||t.text===v.text))return t;if(v.conf>=55)return v;/* v010 조조 12/09 20:1x: 믿음도가 낮아도(30% 이상) 15분 안에 인정한 직전 값과 1.5℃ 안이면 인정(-18.0·-17.6을 낮은 믿음도로 버리던 문제). 「-」를 놓친 양수는 부호를 붙여 비교 */var c=v.num,fz=S.limit<=-5;if(c!==null&&fz&&c>=5&&last!==null&&last<=-5)c=-c;if(c!==null&&(v.conf||0)>=30&&last!==null&&Date.now()-lastT<15*60000&&Math.abs(c-last)<=1.5)return {text:(c<0&&!/^-/.test(v.text)?'-':'')+v.text,num:c,conf:v.conf,near:true};return {text:v.text,num:null,conf:v.conf};});}return v;});}
 /* v004 조조: 냉동고 온도는 1분에 크게 못 바뀜 — 직전 값과 많이 다르면(3℃ 또는 지난 시간 × 0.5℃ 넘게) 같은 값이 3번 연속 나와야 인정. 「7→1」 같은 오독으로 거짓 알림이 가는 것을 막음 */
 var lastT=(last!==null?(Fz.get('lastOk',null)||{}).t||0:0),pend=[];
 /* v014 조조 12/11 06:3x: 제상(약 25분)이 끝난 뒤 「-」를 놓친 값(17.1 등)이 30분 창을 넘겨 계속 「못 읽음」(12/11 05:46~06:2x). 마지막 정상값 뒤에 제상이 있었으면 그 공백은 정상 운전이므로 「-」 붙이기 창을 마지막 정상값부터 120분까지로 늘림. 제상 시각은 이 기기에 저장하고, 새로 열릴 때는 서버 기록에서 마지막 「제상」 시각을 가져옴 */
@@ -269,7 +298,7 @@ function okNeg(s){var re=S.dp===0?/^-\d{1,2}$/:/^-\d{1,2}\.\d$/;if(!re.test(s||'
    가벼운 넓게 읽기(기울기 5가지 · 4칸/3칸)로 바꾸고 5분에 한 번만 한다. 또 직전 정상값(12시간 안)과 4℃ 넘게 다르면 버린다
    (12/13 05:11 실제 -18.2를 -8.6으로 4번 인정한 일). 직전값이 없으면 기준+6℃ 이하만 인정. 넓게 읽기로만 읽히면 낡은 맞춤 설정(tune)을 지운다. */
 var scanAt=0;
-function scanOnce(){try{var F=grabFrame(),best=null;[S.n||4,3].forEach(function(n){var r;try{r=FzSeg7.read(F,{roi:S.roi,n:n,dp:S.dp,ch:'auto',rots:[-5,-2.5,0,2.5,5]});}catch(e){r=null;}if(r&&okNeg(r.text)&&(!best||(r.conf||0)>(best.conf||0)))best=r;});return best;}catch(e){return null;}}
+function scanOnce(){try{var F=grabFrame(),best=null;[S.n||4,3].forEach(function(n){var r;try{r=FzSeg7.read(F,{roi:S.roi,n:n,dp:S.dp,ch:cfgCh(),rots:[-5,-2.5,0,2.5,5]});}catch(e){r=null;}if(r&&okNeg(r.text)&&(!best||(r.conf||0)>(best.conf||0)))best=r;});return best;}catch(e){return null;}}
 function plausible(v){var o=null;try{o=Fz.get('lastOk',null);}catch(e){}if(o&&typeof o.v==='number'&&o.v<=S.limit+6&&Date.now()-o.t<60*60000)return Math.abs(v-o.v)<=4;return v<=S.limit+6;} /* v017: 직전값은 60분 안·기준+6℃ 이하일 때만 대조(오독 -8.6이 직전값으로 남아 정상값을 막지 않게) */
 function scanAccept(r){if(!S.roi||!(S.limit<=-5)||Date.now()-scanAt<5*60000)return Promise.resolve(r);scanAt=Date.now();
   return new Promise(function(ok){setTimeout(ok,50);}).then(function(){var a=scanOnce();if(!a||!plausible(Number(a.text)))return r;
@@ -294,13 +323,13 @@ function followCore(getData,W,H,r){r={x:Math.round(r.x),y:Math.round(r.y),w:Math
   var fb=best;for(var fy=-Math.round(r.h*0.5);fy<=Math.round(r.h*0.5);fy+=st)for(var fx=-Math.round(r.w*0.15);fx<=Math.round(r.w*0.15);fx+=st){var n3=cnt(best.x+fx,best.y+fy);if(n3>fb.n*1.02)fb={x:best.x+fx,y:best.y+fy,n:n3};}best=fb;
   if(best.n<r.w*r.h*0.04||cur>=best.n*0.6||(!usedL&&best.n<cur*1.15))return {none:true,cur:cur,best:{x:best.x+x0,y:best.y+y0,n:best.n}};if(Math.abs(best.x-cx)<2&&Math.abs(best.y-cy)<2)return null;
   return {x:best.x+x0,y:best.y+y0,w:r.w,h:r.h,n:best.n,cur:cur};}
-function followRoi(){try{if(!S.roi)return null;var v=$('v'),W=vw(),H=vh(),c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d',{willReadFrequently:true});g.drawImage(v,0,0,W,H);
+function followRoi(){try{if(!S.roi)return null;var v=SRC(),W=vw(),H=vh(),c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d',{willReadFrequently:true});g.drawImage(v,0,0,W,H);
   var o=followCore(function(x,y,w,h){return g.getImageData(x,y,w,h).data;},W,H,S.roi);window._fdi=o?(o.none?('빨강 지금 '+o.cur+' 최고 '+o.best.n+' @'+o.best.x+','+o.best.y):''):'그대로/없음 칸'+S.roi.w+'x'+S.roi.h+' 화면'+W+'x'+H;return o&&o.x!=null?{x:o.x,y:o.y,w:S.roi.w,h:S.roi.h}:null;}catch(e){return null;}}
 var followAt=0;
 function fdbg(s){try{var d=document.getElementById('fdbg');if(!d){d=document.createElement('div');d.id='fdbg';d.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;background:#fff8d6;color:#333;font:13px sans-serif;padding:3px 8px;border:1px solid #d9c26a;border-radius:6px;max-width:70vw';document.body.appendChild(d);}var t=new Date();d.textContent='칸 따라가기 '+t.getHours()+':'+('0'+t.getMinutes()).slice(-2)+' · '+s;}catch(e){}}
 function followRead(r){if(!timer||Date.now()-followAt<150000)return Promise.resolve(r);followAt=Date.now();var nr=followRoi();fdbg(nr?('새 칸 '+nr.x+','+nr.y+' (지금 '+S.roi.x+','+S.roi.y+')'):('찾지 못함 '+(window._fdi||'')));if(!nr)return Promise.resolve(r);
   return new Promise(function(ok){setTimeout(ok,30);}).then(function(){var F=null;try{F=grabFrame();}catch(e){return r;}var best=null,seen='',dxs=[-0.15,-0.06,0.03],dys=[-0.12,0,0.12];
-    dys.forEach(function(fy){dxs.forEach(function(fx){var roi={x:Math.round(nr.x+fx*nr.w),y:Math.round(nr.y+fy*nr.h),w:nr.w,h:nr.h};var tries=[];if(S.tune){var cf=cfg();cf.roi=roi;tries.push(cf);}tries.push({roi:roi,n:S.n||4,dp:S.dp,ch:'auto',rots:[0]});tries.forEach(function(o){var q=null;try{q=FzSeg7.read(F,o);}catch(e){q=null;}if(q)q.tuned=!!o.tune;if(q&&q.text&&seen.length<70)seen+=q.text+(o.tune?'m':'')+'/';
+    dys.forEach(function(fy){dxs.forEach(function(fx){var roi={x:Math.round(nr.x+fx*nr.w),y:Math.round(nr.y+fy*nr.h),w:nr.w,h:nr.h};var tries=[];if(S.tune){var cf=cfg();cf.roi=roi;tries.push(cf);}tries.push({roi:roi,n:S.n||4,dp:S.dp,ch:cfgCh(),rots:[0]});tries.forEach(function(o){var q=null;try{q=FzSeg7.read(F,o);}catch(e){q=null;}if(q)q.tuned=!!o.tune;if(q&&q.text&&seen.length<70)seen+=q.text+(o.tune?'m':'')+'/';
       if(q&&okNeg(q.text)&&plausible(Number(q.text))&&(!best||(q.conf||0)>(best.q.conf||0)))best={q:q,roi:roi};});});});
     fdbg('새 칸 '+nr.x+','+nr.y+' 읽기 '+(best?(best.q.tuned?'(맞춤) ':'')+best.q.text+' '+Math.round(best.q.conf||0)+'%':'실패 '+seen));if(!best||(best.q.conf||0)<35)return r;put('roi',best.roi);if(S.tune&&!best.q.tuned)put('tune',null);try{drawOv();}catch(e){}
     return {text:best.q.text,num:Number(best.q.text),conf:best.q.conf,by:'follow'};});}
@@ -312,7 +341,7 @@ function guard(r){if(r.num===null)return r;var fz=S.limit<=-5;if(fz&&r.num>=5&&l
   /* v045 2026-12-16 조조(조조 친구 카이 검수 반영): 제상 끝난 뒤 60분 안, 온도가 꾸준히 내려가는 회복 구간은 「급변」으로 버리지 않음. 3번 연속 내려가고 한 번에 6℃ 이하로만 내려가며 0℃ 이하·-40℃ 이상일 때만(오독 점프 차단) */
   if(fz&&defAt&&Date.now()-defAt<60*60000&&pend.length>=3&&r.num<=0&&r.num>=-40){var dn=true;for(var pi=1;pi<pend.length;pi++){var st=pend[pi-1]-pend[pi];if(!(st>0&&st<=6))dn=false;}if(dn){pend=[];lastT=Date.now();r.by='recover';return r;}}return {text:r.text+'?',num:null,conf:r.conf,jump:true};}
 function measure(){
-  return readOnce().then(guard).then(function(r){
+  return adpTune().then(readOnce).then(adpRetry).then(guard).then(function(r){
     if(r.num!==null&&last!==null&&Math.abs(r.num-last)>=4){ // 갑자기 크게 바뀌면 5초 뒤 한 번 더
       return new Promise(function(ok){setTimeout(ok,5000);}).then(readOnce).then(function(r2){
         if(r2.num!==null&&Math.abs(r2.num-r.num)<=1){r2.again=true;return r2;}return{text:r.text+'/'+(r2.text||'?'),num:null,conf:0,jump:true};});}
@@ -320,7 +349,7 @@ function measure(){
 /* 2026-12-10 v013 조조: 사진과 판독값을 같은 장면으로 맞춤(상무님 지적 12/10 07:23 판독 -18.8 · 사진 -18.6).
    여러 장면으로 읽은 뒤, 보낼 사진 장면 하나를 원본 크기로 잡아 그 장면을 다시 읽는다.
    같으면 그대로, 사진 장면 판독이 믿을 만하고 0.5℃ 이내면 사진 장면 값을 쓰고, 판독이 약한 데 서로 다르면 「못 읽음」으로 보낸다. 사진은 항상 그 장면으로 만든다. */
-function grabFrame(){var v=$('v'),c=document.createElement('canvas');c.width=vw();c.height=vh();c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c;}
+function grabFrame(){var v=SRC(),c=document.createElement('canvas');c.width=vw();c.height=vh();c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c;}
 function photoCheck(r){var F=null,p=null,at=Date.now();try{F=grabFrame();}catch(e){return {r:r,F:null,pv:null,pt:at};}
   if(r.num===null||!S.roi)return {r:r,F:F,pv:null,pt:at};
   try{var cs=[cfg()];if((S.n||4)>=4)cs.push(Object.assign({},cfg(),{n:3,tune:null}));
@@ -351,7 +380,7 @@ function fzLamps(src,roi,L){L=L||{dy:-0.67,xs:[0.31,0.78,1.22,1.71],r:0.05};var 
     var df=bl==null?null:tl-bl;m.push([Math.round(tl),bl,df==null?null:Math.round(df)]);
     code+=(bl==null||bl>215)?'?':(df>=50&&tl>=150)?'1':(df<=25)?'0':'?';}
   return {code:code,m:m};}
-function lampCode(){try{if(S.lamps===false)return '';var r=fzLamps($('v'),S.roi,S.lamps||null);return r.code;}catch(e){return '????';}}
+function lampCode(){try{if(S.lamps===false)return '';var r=fzLamps(SRC(),S.roi,S.lamps||null);return r.code;}catch(e){return '????';}}
 function rawWithLamps(t){var lc=lampCode();t=String(t||'');if(!lc)return t;if(t.length>7)t=t.slice(0,7);return t+'~'+lc;}
 /* v029 2026-12-13 조조: 카메라 위치 감시 (이혜영 상무님 요청 「카메라 위치값을 기억하고 움직이면 알림」)
    지금 위치의 판넬 빨간 숫자(LED) 모양을 작은 지도로 기억 → 1분마다 같은 지도를 만들어 얼마나 밀렸는지 비교.
@@ -382,11 +411,11 @@ function tick(){
   clearTimeout(timer);$('rNext').textContent='읽는 중…';try{camCheck();}catch(e){}
   var PC=null;
   measure().then(photoCheck).then(function(o){PC=o;var r=o.r;
-    try{posCheck(o.F);}catch(e){}
+    try{if(ADP.on&&!Fz.get('adpAnchor',0)&&r&&r.num!==null&&!badFz(r)){if(posRemember('v062 새 읽기'))Fz.set('adpAnchor',Date.now());}else posCheck(o.F);}catch(e){}
     if(r&&r.num!==null&&badFz(r)&&(String(lampCode()||'').charAt(1)==='1'||(defAt&&Date.now()-defAt<6*60000))){/* v044: 제상 램프가 꺼진 직후(6분)에도 판넬에 dF가 남아 -2로 읽힘(20:21) → 같이 제상으로 */r={text:'dF',num:null,conf:r.conf||0,by:'defguard'};} /* v043 2026-12-15 조조: 제상 램프가 켜진 채 판넬 「dF」를 「-2」로 잘못 읽어 냉동창고 1이 -2℃ 「높음」으로 기록됨 → 제상 램프 켜짐 + 냉동고에 안 맞는 값이면 숫자 대신 제상으로 처리 */
 var rw=rawWithLamps(r.text),dfr=r.num===null&&Fz.isDef&&Fz.isDef(rw);
     /* v046 2026-12-16 조조(조조 친구 카이 제안): 어떤 규칙으로 받은 값인지 「판독 근거」를 실시간 보기·서버로 같이 보냄 */
-    window.__fzBy=dfr?'제상 중 · 자동 제외':r.num===null?'못 읽음':(r.by==='recover'?'제상 뒤 회복 추세':r.by==='hist'||r.by==='photo-hist'?'직전 정상값과 대조':r.by==='tesseract'?'보조 읽기':r.by==='follow'||r.by==='scan'?'숫자 칸 다시 찾아 읽음':(r.again||r.agree)?'두 번 읽어 일치':r.by==='photo'?'사진 장면과 일치':'한 번 읽음'); /* 2026-12-09 v006: 제상 중(dF)은 못 읽음으로 세지 않고 칸 자동 찾기도 하지 않음 */
+    window.__fzBy=dfr?'제상 중 · 자동 제외':r.num===null?'못 읽음':(r.by==='recover'?'제상 뒤 회복 추세':r.by==='hist'||r.by==='photo-hist'?'직전 정상값과 대조':r.by==='adp'?'밝기를 바꿔 다시 읽음':r.by==='tesseract'?'보조 읽기':r.by==='follow'||r.by==='scan'?'숫자 칸 다시 찾아 읽음':(r.again||r.agree)?'두 번 읽어 일치':r.by==='photo'?'사진 장면과 일치':'한 번 읽음'); /* 2026-12-09 v006: 제상 중(dF)은 못 읽음으로 세지 않고 칸 자동 찾기도 하지 않음 */
     try{bigRead(r.num,dfr);}catch(e){}
     if(r.num!==null){last=r.num;try{Fz.set('lastOk',{v:r.num,t:Date.now()});}catch(e){}}miss=(r.num===null&&!dfr?miss+1:0);if(dfr){defAt=Date.now();try{Fz.set('defAt',defAt);}catch(e){}}
     $('rVal').innerHTML=(r.num===null?(dfr?'제상 중':'못 읽음'):r.text+'<small>℃</small>');$('rConf').textContent=(r.conf||0)+'%'+(r.again?' (두 번 확인)':'')+(r.by==='tesseract'?' (보조 읽기)':'');
@@ -400,7 +429,7 @@ function send(body){return Fz.api(body).then(function(res){
     $('rSrv').textContent='저장됨 '+new Date().toTimeString().slice(0,5);window.__fzOk=Date.now();try{window.__fzTT&&window.__fzTT();}catch(x){}
     if(res.cfg){Fz.set('cfgAt',Date.now());put('limit',res.cfg.limit);put('lo',(typeof res.cfg.lo==='number'?res.cfg.lo:null));put('minutes',res.cfg.minutes);put('interval',res.cfg.interval);if(res.cfg.name)put('name',res.cfg.name);$('rLim').textContent=limTxt();$('rName').textContent=S.name;}
     if(res.alarm)serverAlarm=true;else serverAlarm=false;
-    if(res.cmd==='now')setTimeout(tick,1500);if(res.cmd==='auto')autoFix('원격 요청',true).then(autoDone);if(res.cmd==='reload')setTimeout(function(){location.reload();},500);try{rmRes(res);}catch(x){}/* v056 원격 칸 지정 */
+    if(res.cmd==='now')setTimeout(tick,1500);if(res.cmd==='auto')autoFix('원격 요청',true).then(autoDone);if(res.cmd==='adpon'||res.cmd==='adpoff'){Fz.set('adp',res.cmd==='adpon');setTimeout(function(){location.reload();},500);}if(res.cmd==='reload')setTimeout(function(){location.reload();},500);try{rmRes(res);}catch(x){}/* v056 원격 칸 지정 */
     flush();
   }).catch(function(){ // 와이파이 끊김: 사진 빼고 모아 뒀다가 다시 보냄
     body.thumb='';q.push(body);if(q.length>300)q=q.slice(-300);Fz.set('q',q);$('rSrv').textContent='연결 안 됨 · 모아 둔 기록 '+q.length+'건';});}
@@ -461,7 +490,7 @@ window.addEventListener('storage',function(e){if(e.key!=='fz.live.roi'||!e.newVa
 /* 2026-12-09 v005 조조: 숫자 칸 자동 찾기(fz_auto.js). 카메라 위치가 바뀌어 3번 연속 못 읽으면(4분에 한 번까지) 같은 모양 컨트롤 박스에서 「현재온도」 칸을 스스로 다시 찾음.
    현재온도·설정온도 두 숫자가 함께 읽힐 때만 왼쪽(현재온도)으로 바꿈 — 하나만 보이면 설정온도를 현재온도로 착각할 수 있어 그대로 둠. 서버 명령 auto(바로 찾기)·reload(새로 열기)도 받음 */
 function autoFix(why,force){if(autoBusy||!window.FzAuto||!$('v').videoWidth)return Promise.resolve(null);if(!force&&Date.now()-autoAt<Math.min(3600000,240000*Math.pow(2,autoFail)))return Promise.resolve(null);/* v034 2026-12-14 조조: 못 찾으면 4→8→16→32→60분으로 간격을 늘림. 느린 키오스크에서 4분마다 자동 찾기가 돌며 화면이 「응답 없는 페이지」로 멈춘 일(12/14 14:44~14:54 냉동고 1) 방지 */autoBusy=true;autoAt=Date.now();
-  return new Promise(function(ok){setTimeout(function(){var r;try{r=FzAuto.find($('v'),{n:S.n,dp:S.dp});}catch(e){r={ok:false,why:String(e&&e.message||e)};}
+  return new Promise(function(ok){setTimeout(function(){var r;try{r=FzAuto.find(SRC(),{n:S.n,dp:S.dp});}catch(e){r={ok:false,why:String(e&&e.message||e)};}
     autoBusy=false;var lg=Fz.get('autoLog',[]);lg.push({t:Date.now(),why:why,ok:!!r.ok,val:r.text||'',msg:r.why||''});Fz.set('autoLog',lg.slice(-30));
     if(r.ok){autoFail=0;put('roi',r.roi);put('tune',null);drawOv();miss=0;}else if(!force)autoFail++;ok(r);},60);});}
 function autoDone(a){if(!a)return;var m=a.ok?('숫자 칸 자동으로 맞춤 · '+a.text+'℃ (설정 '+a.other+')'):('자동 맞춤 못 함 · '+a.why);if($('rSrv'))$('rSrv').textContent=m;$('autoMsg').textContent=m;if(a.ok&&S.running)setTimeout(tick,1500);}
@@ -494,7 +523,7 @@ function liveRead(){var now=Date.now();if(!LIVE_READ||now-LR.at<LRgap)return LR;
     try{peer=new Peer('drawbread-fzcam-'+S.dev+['','-2','-3'][pidx],{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});}catch(e){setTimeout(open,30000);return;}
     peer.on('open',function(){retry=0;mark();});
     peer.on('connection',function(c){var cid=c.connectionId||(c.peer+'_'+Date.now()),q={w:480,ms:1500},cv=document.createElement('canvas'),cx=cv.getContext('2d'),tm=null,rt=null;
-      function frame(){if(!c.open)return;var dc=c.dataChannel;if(dc&&dc.bufferedAmount>250000)return;if(c.bufferSize>0)return;/* v029b: 보는 쪽이 느리면 쌓지 않음(메모리 보호) */var V=$('v'),w=V.videoWidth,h=V.videoHeight;if(!w)return;var L=liveRead();cv.width=q.w;cv.height=Math.round(q.w*h/w);cx.drawImage(V,0,0,cv.width,cv.height);try{c.send(cv.toDataURL('image/jpeg',0.6));if(LIVE_READ)c.send({t:'lv',v:L.v,text:L.text,conf:L.conf,at:L.at,gap:L.gap});}catch(x){}}
+      function frame(){if(!c.open)return;var dc=c.dataChannel;if(dc&&dc.bufferedAmount>250000)return;if(c.bufferSize>0)return;/* v029b: 보는 쪽이 느리면 쌓지 않음(메모리 보호) */var V=$('v'),w=V.videoWidth,h=V.videoHeight;if(!w)return;if(ADP.on){if(ADP.liveBusy)return;var snd=function(c2){if(!c.open)return;cv.width=c2.width;cv.height=c2.height;cx.drawImage(c2,0,0);try{c.send(cv.toDataURL('image/jpeg',0.6));}catch(x){}};if(ADP.cs.l&&ADP.lw>=q.w&&Date.now()-ADP.liveAt<Math.max(1200,q.ms*.8)){snd(ADP.cs.l);return;}ADP.liveBusy=true;ADP.lw=q.w;adpStack('l',24,q.w).then(function(c2){ADP.liveBusy=false;ADP.liveAt=Date.now();snd(c2);});return;}var L=liveRead();cv.width=q.w;cv.height=Math.round(q.w*h/w);cx.drawImage(V,0,0,cv.width,cv.height);try{c.send(cv.toDataURL('image/jpeg',0.6));if(LIVE_READ)c.send({t:'lv',v:L.v,text:L.text,conf:L.conf,at:L.at,gap:L.gap});}catch(x){}}
       function loop(){clearInterval(tm);tm=setInterval(frame,q.ms);}
       c.on('open',function(){watchers++;V[cid]={c:c,m:c.metadata||{},at:Date.now(),seen:Date.now(),hb:false};mark();info(c);loop();rt=setInterval(function(){info(c);},3000);});
       c.on('data',function(d){if(!d||typeof d!=='object')return;if(d.t==='hi'){if(V[cid]){V[cid].seen=Date.now();V[cid].hb=true;}return;}
@@ -503,7 +532,7 @@ function liveRead(){var now=Date.now();if(!LIVE_READ||now-LR.at<LRgap)return LR;
         /* v057 2026-12-31 조조: 실시간 보기(PC·휴대폰)에서 ① 판넬 숫자를 적어 「맞추기」 ② 카메라 밝기(빛 번짐 줄이기)를 원격으로. 현장에 안 가도 됨(상무님 「추운데 또 나가기 싫거든」) */
         if(d.t==='tune'){var tv=String(d.v||'').trim();if(!/^-?\d+(\.\d)?$/.test(tv)||!S.roi||!$('v').videoWidth){try{c.send({t:'tuned',ok:false,got:'카메라·칸 없음'});}catch(x){}return;}try{c.send({t:'busy',text:'「'+tv+'」로 맞추는 중'});}catch(x){}
           setTimeout(function(){var b0=Number(tv),dp1=/\./.test(tv),cs=[tv];[0.1,0.2].forEach(function(k){[b0-k,b0+k].forEach(function(x){cs.push(dp1?x.toFixed(1):String(Math.round(x)));});});var okv=null,got='';
-            for(var i=0;i<cs.length&&!okv;i++){var r=null;try{r=FzSeg7.tune($('v'),{roi:S.roi,n:S.n,dp:S.dp},cs[i]);}catch(x){r={ok:false};}if(i===0)got=(r&&r.got)||'';if(r&&r.ok){put('tune',r.tune);okv=cs[i];}}
+            for(var i=0;i<cs.length&&!okv;i++){var r=null;try{r=FzSeg7.tune(SRC(),{roi:S.roi,n:S.n,dp:S.dp},cs[i]);}catch(x){r={ok:false};}if(i===0)got=(r&&r.got)||'';if(r&&r.ok){put('tune',r.tune);okv=cs[i];}}
             if(okv){last=Number(okv);try{Fz.set('lastOk',{v:last,t:Date.now()});}catch(x){}miss=0;setTimeout(function(){try{posRemember('실시간 보기에서 맞추기');}catch(x){}},800);if(S.running){clearTimeout(timer);setTimeout(tick,1500);}}
             try{c.send({t:'tuned',ok:!!okv,v:okv||'',got:got});}catch(x){}info(c);},80);}
         if(d.t==='expo'){var el=(d.lv===null||d.lv===undefined)?null:Math.max(0,Math.min(10,Math.round(Number(d.lv))));put('expo',el);var eok=false;try{var cp=track&&track.getCapabilities?track.getCapabilities():{},hs=cp.exposureTime?'t':(cp.exposureCompensation?'c':(cp.brightness?'b':''));if(hs){applyExpo(cp,hs,el);eok=true;}}catch(x){}try{c.send({t:'expodone',ok:eok,lv:el});}catch(x){}info(c);}
@@ -523,7 +552,7 @@ function liveRead(){var now=Date.now();if(!LIVE_READ||now-LR.at<LRgap)return LR;
 var RM={t:null,img:0,imgOk:0,want:0,done:Fz.get('rmDone',''),left:0,rid:'',busy:false,msg:''};
 function rmHM(t){return new Date(t).toTimeString().slice(0,8);}
 function rmCur(){var W=vw(),H=vh();return (S.roi&&$('v').videoWidth)?{nx:S.roi.x/W,ny:S.roi.y/H,nw:S.roi.w/W,nh:S.roi.h/H,n:S.n,dp:S.dp}:null;}
-function rmShot(){var V=$('v');if(!V.videoWidth)return null;var W=V.videoWidth,H=V.videoHeight,T=[[1280,.7],[1280,.55],[1024,.55],[960,.5],[800,.5],[640,.45]],c=document.createElement('canvas'),x=c.getContext('2d');
+function rmShot(){var V=$('v');if(!V.videoWidth)return null;var W=V.videoWidth,H=V.videoHeight;if(ADP.on&&ADP.cs.r&&Date.now()-(ADP.rAt||0)<20000)V=ADP.cs.r;var T=[[1280,.7],[1280,.55],[1024,.55],[960,.5],[800,.5],[640,.45]],c=document.createElement('canvas'),x=c.getContext('2d');
   for(var i=0;i<T.length;i++){var w=Math.min(W,T[i][0]);c.width=w;c.height=Math.round(w*H/W);x.drawImage(V,0,0,c.width,c.height);var u=c.toDataURL('image/jpeg',T[i][1]);if(u.length<95000)return{img:u,w:c.width,h:c.height};}return null;}
 function rmOn(){return (S.remote&&!S.running)||RM.want>Date.now();}
 function rmPull(extra){if(RM.busy&&!extra)return Promise.resolve();if(!S.dev||!S.name||(!S.key&&!Fz.demo))return Promise.resolve();
@@ -539,14 +568,14 @@ function rmApply(r){if(!$('v').videoWidth||!(r.nw>0)||!(r.nh>0))return;var W=vw(
   var go=function(){if(!S.running)runStart();else{step(3);drawOv();clearTimeout(timer);setTimeout(tick,1500);}};rmExtra(r,go);}
 /* v058 2026-12-31 조조: 칸 정하기 화면(roi.html)에서 보낸 ① 카메라 밝기 ② 판넬 숫자(맞추기)를 공폰이 받아 적용. 공폰은 실시간 연결(P2P)이 안 되는 곳이 많아 서버로 받음 */
 function rmExtra(r,go){RM.tm='';try{if(r.expo!==undefined&&r.expo!==''&&r.expo!==null){var el=r.expo==='auto'?null:Math.max(0,Math.min(10,Math.round(Number(r.expo))));put('expo',el);var cp=track&&track.getCapabilities?track.getCapabilities():{},hs=cp.exposureTime?'t':(cp.exposureCompensation?'c':(cp.brightness?'b':''));if(hs)applyExpo(cp,hs,el);RM.tm=hs?('밝기 '+(el===null?'자동':el)):'밝기 조절 안 됨';}}catch(x){}
-  var tv=String(r.truth||'');if(!/^-?\d{1,2}(\.\d)?$/.test(tv)){go();return;}
+  var tv=String(r.truth||'');if(!/^-?\d{1,2}(\.\d)?$/.test(tv)){go();return;}if(ADP.on)adpStack('m',36,null);
   setTimeout(function(){var b0=Number(tv),dp1=/\./.test(tv),cs=[tv];[0.1,0.2].forEach(function(k){[b0-k,b0+k].forEach(function(x){cs.push(dp1?x.toFixed(1):String(Math.round(x)));});});var okv=null,got='';
-    for(var i=0;i<cs.length&&!okv;i++){var q=null;try{q=FzSeg7.tune($('v'),{roi:S.roi,n:S.n,dp:S.dp},cs[i]);}catch(x){q={ok:false};}if(i===0)got=(q&&q.got)||'';if(q&&q.ok){put('tune',q.tune);okv=cs[i];}}
+    for(var i=0;i<cs.length&&!okv;i++){var q=null;try{q=FzSeg7.tune(SRC(),{roi:S.roi,n:S.n,dp:S.dp},cs[i]);}catch(x){q={ok:false};}if(i===0)got=(q&&q.got)||'';if(q&&q.ok){put('tune',q.tune);okv=cs[i];}}
     if(okv){last=Number(okv);lastT=Date.now();try{Fz.set('lastOk',{v:last,t:Date.now()});}catch(x){}}
     RM.tm=(RM.tm?RM.tm+' · ':'')+(okv?'맞춤 '+okv+' 성공':'맞춤 실패(읽힘 '+(got||'-')+')');go();},2500);}
-function rmAfter(r){if(RM.left>0&&RM.rid&&r){RM.left--;rmPull({rid:RM.rid,rd:{v:r.num,text:r.num===null?'':r.text,conf:r.conf||0,by:(RM.tm?RM.tm+' · ':'')+(window.__fzBy||'')}});}}
+function rmAfter(r){if(RM.left>0&&RM.rid&&r){RM.left--;rmPull({rid:RM.rid,rd:{v:r.num,text:r.num===null?'':r.text,conf:r.conf||0,by:(ADP.on&&ADP.tx?ADP.tx+' · ':RM.tm?RM.tm+' · ':'')+(window.__fzBy||'')}});}}
 function rmUi(m){if(m)RM.msg=m;var on=RM.want>Date.now();if($('rmSrv'))$('rmSrv').textContent=RM.msg||'-';if($('rmImg'))$('rmImg').textContent=RM.imgOk?(rmHM(RM.imgOk)+' 보냄'+(on?' · 지정 화면 열림(12초마다)':' · 1분마다')):'아직';if($('rmName'))$('rmName').textContent=S.name||'';if($('rmName2'))$('rmName2').textContent=S.name||'';}
-function rmLoop(){clearTimeout(RM.t);if(S.remote&&!S.running){try{camCheck();}catch(e){}}/* v061: 칸 기다리는 동안에도 카메라 살핌 */if(rmOn())rmPull().then(function(){RM.t=setTimeout(rmLoop,RM.want>Date.now()?6000:30000);});else RM.t=setTimeout(rmLoop,30000);}
+function rmLoop(){clearTimeout(RM.t);if(S.remote&&!S.running){try{camCheck();}catch(e){}}/* v061: 칸 기다리는 동안에도 카메라 살핌 */if(rmOn())(ADP.on&&$('v').videoWidth?adpStack('r',30,null).then(function(){ADP.rAt=Date.now();}):Promise.resolve()).then(function(){return rmPull();}).then(function(){RM.t=setTimeout(rmLoop,RM.want>Date.now()?6000:30000);});else RM.t=setTimeout(rmLoop,30000);}
 function rmWait(){if(S.running&&S.roi){Fz.api({a:'want',dev:S.dev,on:1,min:15,by:'공폰 화면'}).then(rmRes).catch(function(){});}else put('remote',true);step(4);try{var v3=$('v3');if(v3.srcObject!==stream){v3.srcObject=stream;v3.play().catch(function(){});}}catch(e){}wakeOn();RM.img=0;rmUi('연결 중…');setTimeout(rmLoop,800);}
 $('rmGo').onclick=function(){if(!$('v').videoWidth){alert('카메라가 아직 안 켜졌어요. 잠시 뒤 다시 눌러 주세요.');return;}rmWait();};
 $('rmSelf').onclick=function(){put('remote',false);step(2);drawOv();};
