@@ -37,6 +37,7 @@ header button{font:inherit;font-size:15px;font-weight:800;color:#0D1C42;backgrou
 .ch .st.live{background:#DCFCE7;color:#166534}.ch .st.stop{background:#FEE2E2;color:#991B1B}
 .ch button{flex:none;font:inherit;font-size:14px;font-weight:800;color:var(--n1);background:#fff;border:1px solid #9CA3AF;border-radius:8px;padding:3px 10px;cursor:pointer;min-height:30px}
 .ch button:hover{background:#EEF2FF}
+.ch{container-type:inline-size}.ch .st i{font-style:normal}@container (max-width:345px){.ch .st i{display:none}}@container (max-width:185px){.ch .st{display:none}}
 .cb{position:relative;flex:1;min-height:0;background:#111827;overflow:hidden}
 .cb.lt{background:#F3F4F6}.c-tv .cb{background:#05080F}
 .cb.dl{background:#fff;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain}
@@ -62,17 +63,17 @@ header button{font:inherit;font-size:15px;font-weight:800;color:#0D1C42;backgrou
 <script src="https://lee1812-oss.github.io/visit-log.js" defer></script>
 </head>
 <body>
-<header><h1>현장 상황판</h1><span class="sub">현장 모니터 컨트롤 타워 · 빵을그리다</span><span class="ver" id="ver">v005 · 2027.01.01 08:06</span><span class="sp"></span><span class="clock" id="clock"></span><button type="button" id="reload" title="화면을 새로 불러옵니다">↻ 새로고침</button></header>
+<header><h1>현장 상황판</h1><span class="sub">현장 모니터 컨트롤 타워 · 빵을그리다</span><span class="ver" id="ver">v006 · 2027.01.01 08:50</span><span class="sp"></span><span class="clock" id="clock"></span><button type="button" id="reload" title="화면을 새로 불러옵니다">↻ 새로고침</button></header>
 <div id="cw"><section class="cc c-dl"><div class="ch">배송 정보 <small id="dlInfo">서재우 부장 배송표 · 슬랙에서 바로 받는 중</small><span class="st" id="stDl">연결 중</span><button type="button" data-dlprint title="배송표를 A4 한 장으로 출력">출력</button><button type="button" data-big>크게</button></div><div class="cb dl"><div class="dlreq" id="dlReq"></div><img id="imgDl" alt="서재우 부장 배송표"><div class="msg" id="msgDl">배송 정보를 불러오는 중이에요</div></div></section>
 <div class="mid">
 <section class="cc c-tv"><div class="ch">생산실 TV 모니터 <small>생산실 HACCP 관제판 · TV와 같은 화면</small><button type="button" data-big>크게</button></div><div class="cb lt"><iframe id="tvF" title="생산실 TV 모니터(관제판)" allow="autoplay; fullscreen" tabindex="-1"></iframe></div></section>
-<section class="cc c-fz"><div class="ch">냉동고 웹캠 <small>냉동창고 1·2·A · 냉장창고 1</small><button type="button" data-big>크게</button></div><div class="cb lt"><iframe id="fzF" title="냉동고 웹캠" allow="autoplay; fullscreen" allowfullscreen></iframe></div></section>
+<section class="cc c-fz"><div class="ch">냉동고 웹캠 <small></small><button type="button" data-big>크게</button></div><div class="cb lt"><iframe id="fzF" title="냉동고 웹캠" allow="autoplay; fullscreen" allowfullscreen></iframe></div></section>
 </div>
 <div class="rgt">
-<section class="cc c-ki"><div class="ch">생산실 키오스크 <small>세로 터치 화면</small><span class="st" id="stKi">연결 중</span><button type="button" data-big>크게</button></div><div class="cb"><img id="imgKi" alt="생산실 키오스크 화면"><div class="msg" id="msgKi">화면을 받아 오는 중이에요</div></div></section>
+<section class="cc c-ki"><div class="ch">생산실 키오스크 <small></small><span class="st" id="stKi">연결 중</span><button type="button" data-big>크게</button></div><div class="cb"><img id="imgKi" alt="생산실 키오스크 화면"><div class="msg" id="msgKi">화면을 받아 오는 중이에요</div></div></section>
 <div class="two">
 <section class="cc c-pos"><div class="ch">사무실 포스기<span style="flex:1"></span><span class="st" id="stPos">연결 중</span><button type="button" data-big>크게</button></div><div class="cb"><img id="imgPos" alt="사무실 포스기 화면"><div class="msg" id="msgPos">화면을 받아 오는 중이에요</div></div></section>
-<section class="cc c-hl"><div class="ch">건강일지 체크 현황<span style="flex:1"></span><span class="st live">보기 전용</span><button type="button" data-big>크게</button></div><div class="cb lt"><iframe id="hlF" title="건강일지 메인화면 보기 전용" sandbox="allow-scripts" referrerpolicy="no-referrer" allow="camera 'none'; microphone 'none'; autoplay 'none'" tabindex="-1" inert></iframe><div class="msg" id="msgHl"></div></div></section>
+<section class="cc c-hl"><div class="ch">건강일지<span style="flex:1"></span><span class="st live">보기 전용</span><button type="button" data-big>크게</button></div><div class="cb lt"><iframe id="hlF" title="건강일지 메인화면 보기 전용" sandbox="allow-scripts" referrerpolicy="no-referrer" allow="camera 'none'; microphone 'none'; autoplay 'none'" tabindex="-1" inert></iframe><div class="msg" id="msgHl"></div></div></section>
 </div></div>
 </div>
 <div id="lock"><div id="lockMsg"></div></div>
@@ -82,7 +83,7 @@ var LS_KEY='dash_key_v1',LS_KEY_BAK='dash_key_bak';
 var SCR_API='https://script.google.com/macros/s/AKfycby9gg2nvnirIbBheaFs7sa6Mqdkj6qhFz4OIfl7j6fiJDBY6IldV4NeACtv_Dhm44jbRw/exec';
 /* 건강일지 보기 열쇠: 업무 대시보드와 같은 암호문(관리자 열쇠로만 풀림) */
 var HL_ENC={"v":1,"kdf":"PBKDF2-SHA256-100000","salt":"r2TXPD1Vzj8dh0urxMWbww==","iv":"8sHe+OKficdbA97D","ct":"qkLEXHMZPqTvB5NF3xlFWUsEMTtoC053CX/bcL/msEy1GnOmqEBjMbY="};
-var TV_SRC='/wonryo/prodboard/?v=004&tv=1&in=dash',FZ_SRC='/drawbread/freezer/live.html?v=061&ro=1&embed=1';
+var TV_SRC='/wonryo/prodboard/?v=004&tv=1&in=dash',FZ_SRC='/drawbread/freezer/live.html?v=066&ro=1&embed=1&mini=1';
 function $(i){return document.getElementById(i)}
 function p2(n){return String(n).padStart(2,'0')}
 function hm(ms){var d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds());}
@@ -100,16 +101,20 @@ tick();setInterval(tick,10000);
 $('reload').addEventListener('click',function(){location.reload();});
 /* 칸 크기 맞춤 */
 function fit(f,W,H){var b=f&&f.parentElement;if(!b)return;var w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;var z=Math.min(w/W,h/H);f.style.width=W+'px';f.style.height=H+'px';f.style.transform='scale('+z+')';f.style.left=Math.max(0,(w-W*z)/2)+'px';f.style.top=Math.max(0,(h-H*z)/2)+'px';}
-function fitFZ(f){var b=f&&f.parentElement;if(!b)return;var w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;var Wv=Math.max(980,372*w/h),z=w/Wv;f.style.width=Wv+'px';f.style.height=Math.ceil(h/z)+'px';f.style.transform='scale('+z+')';}
-/* 칸 크기 계산: 배송표가 세로로 다 들어가는 폭(그림 비율) → 키오스크(9:16)+아래 두 칸(4:3)이 딱 맞는 폭 → 나머지는 생산실 TV(16:9)와 냉동고 웹캠 */
+function fitFZ(f){if(f){f.style.width='100%';f.style.height='100%';f.style.transform='none';}}/* 웹캠 화면(mini)이 칸 크기에 맞춰 스스로 배치 */
+/* 칸 크기 계산(2027-01-01 v006 상무님 「좌우 여백 없이, 관제판 크게, 키오스크와 아래 두 칸 좌우 맞게」): 배송표는 세로로 다 들어가는 폭의 1.24배까지 가로로 넓혀 꽉 채움 → 오른쪽은 키오스크 화면(9:16)이 여백 없이 차는 폭 → 냉동고 웹캠은 한 줄 높이만 → 나머지는 모두 생산실 관제판(칸 비율에 맞춰 스스로 배치) */
 function layout(){var c=$('cw');if(!c)return;if(innerWidth<1300){['--cwL','--cwR','--cwF'].forEach(function(k){c.style.removeProperty(k)});return;}
  var cs=getComputedStyle(c),W=c.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if(!(W>0&&H>0))return;
  var im=$('imgDl'),a=im&&im.naturalWidth?im.naturalHeight/im.naturalWidth:1.92;a=Math.max(1.55,Math.min(2.2,a));var hd=43,g=8;
- var L=Math.min(W*.36,(H-hd)/a+2),R=Math.min(W*.3,Math.max(300,(H-2*hd-g+3)/2.153)),M=W-2*g-L-R,av=H-g-2*hd,mx=av/(.5625+.29);
- if(M>mx){var ex=M-mx;L=Math.min(W*.36,L+ex*.3);R=Math.min(W*.3,R+ex*.3);M=W-2*g-L-R;}
- var F=Math.max(av-M*.5625,M*.29,150)+hd;c.style.setProperty('--cwL',Math.round(L)+'px');c.style.setProperty('--cwR',Math.round(R)+'px');c.style.setProperty('--cwF',Math.round(Math.min(F,H*.5))+'px');}
-function fitAll(){layout();fitFZ($('fzF'));fit($('tvF'),1920,1080);fit($('hlF'),1024,768);}
-$('imgDl').addEventListener('load',fitAll);addEventListener('resize',fitAll);if(window.ResizeObserver){var ro=new ResizeObserver(fitAll);document.querySelectorAll('.cb').forEach(function(b){ro.observe(b)});}
+ var R=Math.min(W*.27,Math.max(300,((H-2*hd-g+3)/2.153)*1.04)),L,M,F,av=H-g-2*hd,k=1.24;
+ for(;;){L=Math.min(W*.34,(H-hd)/a*k+2);M=W-2*g-L-R;F=Math.max(128,Math.min(M*.165,(H-g)*.3));if(M/(av-F)>=1.5||k<=1.12)break;k-=.02;}/* 세로로 긴 모니터에서도 관제판이 너무 길쭉해지지 않게: 배송표 폭을 조금 줄이고 남는 높이는 웹캠에 */
+ F=Math.min(H*.42,Math.max(F,av-M/1.5))+hd;c.style.setProperty('--cwL',Math.round(L)+'px');c.style.setProperty('--cwR',Math.round(R)+'px');c.style.setProperty('--cwF',Math.round(F)+'px');}
+/* 그림을 칸에 여백 없이: 비율 차이가 30% 안이면 칸에 꽉 채우고, 더 크면(다른 기기 화면 등) 원래 비율대로 */
+function snug(id){var i=$(id);if(!i||!i.naturalWidth)return;var b=i.parentElement,w=i.clientWidth,h=i.clientHeight;if(!w||!h)return;var q=(w/h)/(i.naturalWidth/i.naturalHeight);i.style.objectFit=(!b.closest('.big')&&innerWidth>=1300&&q>.78&&q<1.3)?'fill':'';}
+/* 관제판은 칸 비율대로 스스로 배치하므로 칸을 꽉 채우는 가상 크기로 */
+function fitTV(f){var b=f&&f.parentElement;if(!b||!b.clientWidth||!b.clientHeight)return;var r=b.clientWidth/b.clientHeight;r>1920/1080?fit(f,Math.round(1080*r),1080):fit(f,1920,Math.round(1920/r));}
+function fitAll(){layout();fitFZ($('fzF'));fitTV($('tvF'));fit($('hlF'),1024,768);['imgDl','imgKi','imgPos'].forEach(snug);}
+['imgDl','imgKi','imgPos'].forEach(function(i){$(i).addEventListener('load',fitAll)});addEventListener('resize',fitAll);if(window.ResizeObserver){var ro=new ResizeObserver(fitAll);document.querySelectorAll('.cb').forEach(function(b){ro.observe(b)});}
 /* 크게 */
 function big(sec){var cur=document.querySelector('.cc.big');if(cur){cur.classList.remove('big');var b0=cur.querySelector('[data-big]');if(b0)b0.textContent='크게';}
  if(sec&&sec!==cur){sec.classList.add('big');var b1=sec.querySelector('[data-big]');if(b1)b1.textContent='작게 ✕';}setTimeout(fitAll,30);}
@@ -122,7 +127,7 @@ var K='',D=null,S={rt:'',have:{},meta:{},src:{},err:'',skew:0,busy:false};
 function paint(){[['kiosk','Ki'],['pos','Pos']].forEach(function(a){var d=a[0],st=$('st'+a[1]),im=$('img'+a[1]),ms=$('msg'+a[1]);var x=S.meta[d],c,t,m;
  if(S.err){c='stop';t='연결 확인';m=S.err;}else if(!x){c='stop';t='꺼짐';m='아직 화면이 안 와요. 기기가 꺼져 있거나 인터넷이 끊겼어요.';}
  else{var age=(Date.now()+S.skew)-(x.seen||x.t);if(age<=90e3){c='live';t='● 실시간 '+hm(x.t);m=S.src[d]?'':'화면을 받아 오는 중이에요';}else{c='stop';t='⏸ 멈춤 '+hm(x.seen||x.t);m='화면 소식이 '+Math.round(age/60e3)+'분째 없어요. 기기가 꺼졌거나 인터넷이 끊겼을 수 있어요.';}}
- st.className='st '+c;st.textContent=t;ms.textContent=m;if(S.src[d]&&im.getAttribute('src')!==S.src[d])im.src=S.src[d];});}
+ st.className='st '+c;st.innerHTML=t.replace(/ (\d\d:\d\d:\d\d)$/,' <i>$1</i>');ms.textContent=m;if(S.src[d]&&im.getAttribute('src')!==S.src[d])im.src=S.src[d];});}
 function pull(){if(!S.rt||document.hidden||S.busy)return;S.busy=true;
  fetch(SCR_API,{method:'POST',body:JSON.stringify({op:'get',rt:S.rt,have:S.have}),cache:'no-store',credentials:'omit'}).then(function(r){return r.json()}).then(function(j){
   if(!j||!j.ok){S.err=(j&&j.err==='auth')?'보기 권한이 안 맞아요. 이혜영 상무님께 알려 주세요.':'잠시 연결이 안 돼요. 곧 다시 받아 와요.';return;}
