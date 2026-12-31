@@ -534,8 +534,15 @@ function rmApply(r){if(!$('v').videoWidth||!(r.nw>0)||!(r.nh>0))return;var W=vw(
   try{opts('nRow',[2,3,4,5],'n',function(v){return v+'칸';});opts('dpRow',[0,1],'dp',function(v){return v?'한 자리 (-18.5)':'없음 (-18)';});}catch(e){}
   drawOv();RM.rid=r.id;RM.left=3;RM.want=0;rmPull({rack:r.id});setTimeout(function(){try{posRemember('PC·휴대폰에서 칸 지정');}catch(e){}},900);
   if($('autoMsg'))$('autoMsg').textContent='PC·휴대폰에서 정한 숫자 칸을 받았어요 '+rmHM(Date.now());
-  if(!S.running)runStart();else{step(3);drawOv();clearTimeout(timer);setTimeout(tick,1500);}}
-function rmAfter(r){if(RM.left>0&&RM.rid&&r){RM.left--;rmPull({rid:RM.rid,rd:{v:r.num,text:r.num===null?'':r.text,conf:r.conf||0,by:window.__fzBy||''}});}}
+  var go=function(){if(!S.running)runStart();else{step(3);drawOv();clearTimeout(timer);setTimeout(tick,1500);}};rmExtra(r,go);}
+/* v058 2026-12-31 조조: 칸 정하기 화면(roi.html)에서 보낸 ① 카메라 밝기 ② 판넬 숫자(맞추기)를 공폰이 받아 적용. 공폰은 실시간 연결(P2P)이 안 되는 곳이 많아 서버로 받음 */
+function rmExtra(r,go){RM.tm='';try{if(r.expo!==undefined&&r.expo!==''&&r.expo!==null){var el=r.expo==='auto'?null:Math.max(0,Math.min(10,Math.round(Number(r.expo))));put('expo',el);var cp=track&&track.getCapabilities?track.getCapabilities():{},hs=cp.exposureTime?'t':(cp.exposureCompensation?'c':(cp.brightness?'b':''));if(hs)applyExpo(cp,hs,el);RM.tm=hs?('밝기 '+(el===null?'자동':el)):'밝기 조절 안 됨';}}catch(x){}
+  var tv=String(r.truth||'');if(!/^-?\d{1,2}(\.\d)?$/.test(tv)){go();return;}
+  setTimeout(function(){var b0=Number(tv),dp1=/\./.test(tv),cs=[tv];[0.1,0.2].forEach(function(k){[b0-k,b0+k].forEach(function(x){cs.push(dp1?x.toFixed(1):String(Math.round(x)));});});var okv=null,got='';
+    for(var i=0;i<cs.length&&!okv;i++){var q=null;try{q=FzSeg7.tune($('v'),{roi:S.roi,n:S.n,dp:S.dp},cs[i]);}catch(x){q={ok:false};}if(i===0)got=(q&&q.got)||'';if(q&&q.ok){put('tune',q.tune);okv=cs[i];}}
+    if(okv){last=Number(okv);lastT=Date.now();try{Fz.set('lastOk',{v:last,t:Date.now()});}catch(x){}}
+    RM.tm=(RM.tm?RM.tm+' · ':'')+(okv?'맞춤 '+okv+' 성공':'맞춤 실패(읽힘 '+(got||'-')+')');go();},2500);}
+function rmAfter(r){if(RM.left>0&&RM.rid&&r){RM.left--;rmPull({rid:RM.rid,rd:{v:r.num,text:r.num===null?'':r.text,conf:r.conf||0,by:(RM.tm?RM.tm+' · ':'')+(window.__fzBy||'')}});}}
 function rmUi(m){if(m)RM.msg=m;var on=RM.want>Date.now();if($('rmSrv'))$('rmSrv').textContent=RM.msg||'-';if($('rmImg'))$('rmImg').textContent=RM.imgOk?(rmHM(RM.imgOk)+' 보냄'+(on?' · 지정 화면 열림(12초마다)':' · 1분마다')):'아직';if($('rmName'))$('rmName').textContent=S.name||'';if($('rmName2'))$('rmName2').textContent=S.name||'';}
 function rmLoop(){clearTimeout(RM.t);if(rmOn())rmPull().then(function(){RM.t=setTimeout(rmLoop,RM.want>Date.now()?6000:30000);});else RM.t=setTimeout(rmLoop,30000);}
 function rmWait(){if(S.running&&S.roi){Fz.api({a:'want',dev:S.dev,on:1,min:15,by:'공폰 화면'}).then(rmRes).catch(function(){});}else put('remote',true);step(4);try{var v3=$('v3');if(v3.srcObject!==stream){v3.srcObject=stream;v3.play().catch(function(){});}}catch(e){}wakeOn();RM.img=0;rmUi('연결 중…');setTimeout(rmLoop,800);}

@@ -87,6 +87,10 @@ img.bin{height:48px;image-rendering:pixelated;background:#000;border-radius:6px;
       <div class="panel"><h2>숫자 칸 수</h2><div class="row" id="nRow"></div>
         <p class="muted">냉동 「-18.5」 = <b>4칸</b>(마이너스·1·8·5) · 냉장 「2.3」 = <b>3칸</b>(앞 빈 자리·2·3) · 「-18」 = 3칸</p>
         <h3>소수점</h3><div class="row" id="dpRow"></div></div>
+      <div class="panel"><h2>숫자가 엉뚱하게 읽히면 (선택)</h2><p class="muted">사진 속 판넬 숫자를 적어 보내면 공폰이 그 숫자로 읽히도록 스스로 맞춰요. 숫자가 번져 덩어리처럼 보이면 밝기를 낮춰요.</p>
+        <div class="row"><input id="truthIn" inputmode="decimal" autocomplete="off" placeholder="판넬 숫자 (예: 2.2, -18.5)" style="font-size:18px;height:54px;padding:0 12px;border:2px solid #9aa4b8;border-radius:10px;flex:1 1 200px;max-width:260px">
+        <select id="exSel" style="font-size:18px;height:54px;padding:0 10px;border:2px solid #9aa4b8;border-radius:10px"><option value="">밝기 그대로</option><option value="auto">밝기 자동</option><option value="7">밝기 7/10</option><option value="6">밝기 6/10</option><option value="5">밝기 5/10</option><option value="4">밝기 4/10 (어둡게)</option><option value="3">밝기 3/10 (더 어둡게)</option><option value="2">밝기 2/10</option></select></div>
+        <p class="muted">공폰에 보낼 때 같이 가요. 숫자는 사진을 찍은 그 순간 값이라, 몇 초 사이 0.1~0.2℃ 바뀌어도 맞춰요.</p></div>
       <div class="panel"><div class="row"><button class="btn wide" id="tryGo">① 시험 읽기</button></div>
         <div id="tryOut" class="hide" style="margin-top:10px"><div class="row"><span class="big" id="tryVal">--</span><span class="tag" id="tryConf"></span></div><p class="muted"><img class="bin" id="tryBin" alt="흑백 숫자 모양"> ← 읽은 숫자 모양</p><p id="tryTip" class="muted"></p></div>
         <div style="height:10px"></div><button class="btn main wide" id="sendGo">② 공폰에 보내기</button>
@@ -198,7 +202,7 @@ function tag(el,c){el.textContent='믿음도 '+c+'%';el.style.background=c>=75?'
 $('sendGo').onclick=function(){var p=px();if(!cur)return;if(!p||p.w<12||p.h<8){alert('먼저 숫자 둘레에 네모를 그려 주세요');return;}
   if(vnum(cur.app)<APPV&&!confirm('이 공폰은 옛 판이라 못 받을 수 있어요. 그래도 보낼까요?\n(공폰 화면을 새로 열면 새 판이 돼요)'))return;
   var b=$('sendGo');b.disabled=true;b.textContent='보내는 중…';
-  Fz.api({a:'roiset',dev:cur.id,nx:R.x,ny:R.y,nw:R.w,nh:R.h,n:N,dp:DP,by:ME}).then(function(r){b.disabled=false;b.textContent='② 공폰에 다시 보내기';
+  Fz.api({a:'roiset',dev:cur.id,nx:R.x,ny:R.y,nw:R.w,nh:R.h,n:N,dp:DP,by:ME,truth:String($('truthIn').value||'').trim().replace(/[^0-9.\-]/g,''),expo:$('exSel').value})/* v058 맞추기·밝기 */.then(function(r){b.disabled=false;b.textContent='② 공폰에 다시 보내기';
     if(!r||!r.ok){alert('보내지 못했어요 ('+(r&&r.err||'서버')+')');return;}sent={id:r.id,at:Date.now()};$('sendRes').classList.add('hide');stepUi({rmt:{rroi:{id:r.id,ack:0}}});fetchFull();
   }).catch(function(){b.disabled=false;b.textContent='② 공폰에 보내기';alert('인터넷 연결을 확인해 주세요');});};
 // 시작

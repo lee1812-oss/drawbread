@@ -5,7 +5,7 @@
  * - 비밀 값(회사 열쇠·관리 열쇠의 해시, 텔레그램 봇 열쇠, 받는 대화방 번호)은 스크립트 속성에만 둔다. 소스에 적지 않는다.
  * 처음 설치: 편집기에서 setup() 한 번 실행 → 웹 앱 배포(모든 사용자) → 화면에서 claim(첫 등록)으로 열쇠 지정
  */
-var TZ = 'Asia/Seoul', VER = 'v008';
+var TZ = 'Asia/Seoul', VER = 'v009';
 /** 2026-12-31 v008 조조: 숫자 칸 원격 지정(이혜영 상무님 「카메라는 전체를 찍고, PC나 휴대폰에서 숫자 영역을 지정」).
  *  공폰 ↔ 지정 화면(roi.html) 사이 연락은 스크립트 속성 RMT 한 곳(기기별 {name,seen,app,wait,want,rroi,rd,cur})에만 둔다. DEVS·기록 시트는 건드리지 않음(기존 기능 그대로).
  *  전체 사진은 캐시에만 30분(드라이브·시트에 저장하지 않음, 직원이 찍힐 수 있어서). 새 액션: pull(공폰), rlist·getfull·want·roiset(지정 화면). post 응답에 want·rroi를 더함(옛 공폰은 무시). */
@@ -352,7 +352,8 @@ function roiset_(b) {
   var L = LockService.getScriptLock(); L.waitLock(10000);
   try {
     var R = rmt_(), now = Date.now(), r = R[id] || { at: now, name: (devs_()[id] || {}).name || '' };
-    r.rroi = { id: 'r' + now.toString(36), nx: nx, ny: ny, nw: nw, nh: nh, n: n, dp: dp, by: clip_(b.by, 30), at: now, ack: 0 }; r.rd = null;
+    var tr = String(b.truth || '').trim(); if (!/^-?\d{1,2}(\.\d)?$/.test(tr)) tr = ''; var ex = String(b.expo === undefined || b.expo === null ? '' : b.expo); if (ex !== 'auto') ex = /^\d{1,2}$/.test(ex) ? String(Math.min(10, Number(ex))) : ''; /* v009 2026-12-31 조조: 맞추기 숫자·카메라 밝기도 같이 넘김 */
+    r.rroi = { id: 'r' + now.toString(36), nx: nx, ny: ny, nw: nw, nh: nh, n: n, dp: dp, by: clip_(b.by, 30), at: now, ack: 0, truth: tr, expo: ex }; r.rd = null;
     if ((r.want || 0) < now + 5 * 60000) r.want = now + 5 * 60000; /* 공폰이 자주 묻게 해서 빨리 받게 함(받으면 바로 꺼짐) */
     R[id] = r; saveRmt_(R); return { ok: true, id: r.rroi.id };
   } finally { L.releaseLock(); }
