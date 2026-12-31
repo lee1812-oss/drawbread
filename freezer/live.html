@@ -287,7 +287,7 @@ function paint(id){
   else if(!live)note='화면을 기다리는 중…';
   if(useSnap)note='';
   var sTag=useSnap?'실시간 대신 사진 · '+hm(sn.t)+' ('+ago(sn.t)+')':'',sOld=useSnap&&Date.now()-sn.t>5*60000;
-  [['sn_'+id,'sg_'+id],bigId===id?['bSnap','bSnapTag']:null].forEach(function(p){if(!p)return;var a=$(p[0]),b=$(p[1]);if(!a||!b)return;if(useSnap){if(a.getAttribute('src')!==sn.img)a.src=sn.img;a.style.display='block';b.textContent=sTag;b.className='snapTag'+(sOld?' old':'');b.style.display='block';}else{a.style.display='none';b.style.display='none';}});
+  [['sn_'+id,'sg_'+id],bigId===id?['bSnap','bSnapTag']:null].forEach(function(p){if(!p)return;var a=$(p[0]),b=$(p[1]);if(!a||!b)return;if(useSnap){if(a.getAttribute('src')!==sn.img)a.src=sn.img;a.style.display='block';if(MINI&&p[0]!=='bSnap'&&a.naturalWidth&&a.clientHeight){var sq=(a.clientWidth/a.clientHeight)/(a.naturalWidth/a.naturalHeight);a.style.objectFit=sq>.68&&sq<1.35?'fill':'contain';}b.textContent=sTag;b.className='snapTag'+(sOld?' old':'');b.style.display='block';}else{a.style.display='none';b.style.display='none';}});
   /* v044 2026-12-16 조조(조조 친구 카이 제안): 믿음도를 신호등(글자 라벨 포함)으로, 판독 근거를 같이 보여 줌. 노랑·빨강이면 사진을 눈으로 확인 */
   var cf=live&&info&&/\d/.test(info.conf||'')?parseInt(info.conf,10):(d&&typeof d.conf==='number'?d.conf:null),stx=d?String(d.st||''):'';
   var tb=/제상/.test(stx)&&!live?null:(/못/.test(stx)&&!live)||(live&&info&&/못 읽음/.test(info.val||''))?['bad','숫자 못 읽음 · 사진으로 확인']:cf===null?null:cf>=75?['ok','믿을 만함 '+cf+'%']:cf>=55?['warn','눈으로 확인 권장 '+cf+'%']:['bad','확인 필요 '+cf+'%'];
