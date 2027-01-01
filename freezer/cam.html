@@ -240,9 +240,26 @@ var ADP={on:!TAPO&&!Fz.demo&&(Fz.get('adp',null)===true||/[?&]adp=1/.test(locati
 function SRC(){return ADP.on&&ADP.cv&&Date.now()-ADP.at<30000?ADP.cv:$('v');}
 function cfgCh(){return ADP.on?'red,ledr':'auto';}
 function adpStack(k,n,w){return new Promise(function(ok){var v=$('v'),W=vw(),H=vh();if(w){H=Math.round(H*w/W);W=w;}var c=ADP.cs[k]||(ADP.cs[k]=document.createElement('canvas'));if(c.width!==W||c.height!==H){c.width=W;c.height=H;}var g=c.getContext('2d'),i=0,t0=Date.now();
-  function add(){try{g.globalCompositeOperation=i?'lighten':'source-over';g.drawImage(v,0,0,W,H);}catch(e){}i++;if(i>=n||Date.now()-t0>2600){g.globalCompositeOperation='source-over';if(k==='m'){ADP.cv=c;ADP.at=Date.now();}ok(c);}else next();}
+  var sl=(k==='m'||k==='r')?[]:null;function add(){try{g.globalCompositeOperation=i?'lighten':'source-over';g.drawImage(v,0,0,W,H);}catch(e){}if(sl)try{var sg=sunGrab(v);if(sg)sl.push(sg);}catch(e){}i++;if(i>=n||Date.now()-t0>2600){g.globalCompositeOperation='source-over';if(k==='m'){ADP.cv=c;ADP.at=Date.now();}if(sl)try{ADP.sun=sunMake(sl);if(ADP.sun){ADP.sun.ms=Date.now()-t0;ADP.sun.col=c;}}catch(e){}ok(c);}else next();}
   function next(){var f=false;function go(){if(f)return;f=true;add();}if(v.requestVideoFrameCallback)try{v.requestVideoFrameCallback(go);}catch(e){}setTimeout(go,v.requestVideoFrameCallback?150:60);}
   add();});}
+/* v065 2027-01-01 조조: 한낮 햇빛이 판넬에 바로 들면 꺼진 획도 하얗게 빛나 「1」·「-14.4」로 잘못 읽힘. 흰 반사는 빨강·초록·파랑이 같으므로 「빨강이 얼마나 더 센가」만 장마다 재고, 번갈아 켜지는 LED는 가장 셀 때(hi)·켜졌다 꺼지는 차이(mod)·평균(avg) 세 지도로 모음 */
+var SUNC=null;
+function sunGrab(v){if(!S.roi||!S.roi.w)return null;var r=S.roi,H=72,W=Math.max(8,Math.round(r.w*H/r.h)),c=SUNC||(SUNC=document.createElement('canvas'));if(c.width!==W||c.height!==H){c.width=W;c.height=H;}var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,r.x,r.y,r.w,r.h,0,0,W,H);var d=x.getImageData(0,0,W,H).data,n=W*H,e=new Float32Array(n),o=new Float32Array(n),i,y,X;
+  for(i=0;i<n;i++)e[i]=d[i*4]-(d[i*4+1]+d[i*4+2])/2;
+  for(y=0;y<H;y++)for(X=0;X<W;X++){var s=0,k=0;for(var b=-1;b<=1;b++)for(var a=-1;a<=1;a++){var yy=y+b,xx=X+a;if(yy<0||xx<0||yy>=H||xx>=W)continue;s+=e[yy*W+xx];k++;}o[y*W+X]=s/k;}
+  return{W:W,H:H,e:o};}
+function sunMake(L){L=L.filter(function(q){return q.W===L[0].W&&q.H===L[0].H;});if(L.length<6)return null;var W=L[0].W,H=L[0].H,n=W*H,m=L.length,k=Math.max(2,Math.round(m*0.2)),hi=new Float32Array(n),mod=new Float32Array(n),avg=new Float32Array(n),t=new Float32Array(m);
+  for(var i=0;i<n;i++){var s=0,a=0,b=0,j;for(j=0;j<m;j++){t[j]=L[j].e[i];s+=t[j];}t.sort();for(j=0;j<k;j++){a+=t[m-1-j];b+=t[j];}hi[i]=a/k;mod[i]=(a-b)/k;avg[i]=s/m;}
+  return{W:W,H:H,n:m,hi:hi,mod:mod,avg:avg,at:Date.now()};}
+function sunCv(q,name){var a=q[name],s=Float32Array.from(a).sort(),md=s[s.length>>1],tp=s[Math.floor(s.length*0.99)],g=230/Math.max(4,tp-md),c=document.createElement('canvas');c.width=q.W;c.height=q.H;var x=c.getContext('2d'),o=x.createImageData(q.W,q.H);for(var i=0;i<a.length;i++){var v=Math.max(0,Math.min(255,(a[i]-md)*g));o.data[i*4]=v;o.data[i*4+1]=o.data[i*4+2]=0;o.data[i*4+3]=255;}x.putImageData(o,0,0);c.rng=[Math.round(md),Math.round(tp)];return c;}
+/* 원격 점검(서버 명령 diag, 20분): 지정 화면 사진 자리에 숫자 칸 분석 그림을 보냄 */
+function sunDiag(){var q=ADP.sun;if(!q)return null;var W=q.W*2,H=q.H*2,c=document.createElement('canvas');c.width=W*2;c.height=H*2+H+40;var x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);var r=S.roi;x.imageSmoothingEnabled=false;
+  function gray(nm,px,py){var s=sunCv(q,nm),g=s.getContext('2d'),d=g.getImageData(0,0,s.width,s.height);for(var i=0;i<d.data.length;i+=4)d.data[i+1]=d.data[i+2]=d.data[i];g.putImageData(d,0,0);x.drawImage(s,px,py,W,H);return s.rng.join('~');}
+  var a=gray('hi',0,0),b=gray('mod',W,0),e=gray('avg',0,H);x.drawImage(q.col,r.x,r.y,r.w,r.h,W,H,W,H);x.drawImage($('v'),r.x,r.y,r.w,r.h,0,H*2,W,H);
+  var cp=adpHas(),ts={};try{ts=track.getSettings();}catch(z){}x.fillStyle='#fff';x.font='13px sans-serif';
+  ['hi '+a+' mod '+b+' avg '+e,'장수 '+q.n+' '+q.ms+'ms','밝기 '+S.expo+' '+(cp?cp.h:'-')+' 노출 '+Math.round((ts.exposureTime||0)*100)/100,'ISO '+(ts.iso||'-')+' fps '+(ts.frameRate||'-'),'화면 '+vw()+'x'+vh()+' 칸 '+[r.x,r.y,r.w,r.h].map(Math.round).join(','),'줌 '+(ts.zoom||'-')+' '+(ADP.tx||''),'직전 '+last].forEach(function(t,i){x.fillText(t,W+6,H*2+18+i*19);});
+  var u=c.toDataURL('image/jpeg',0.9);if(u.length>95000)u=c.toDataURL('image/jpeg',0.75);return u.length<95000?{img:u,w:c.width,h:c.height}:null;}
 function adpHas(){try{var c=track&&track.getCapabilities?track.getCapabilities():{},h=c.exposureTime?'t':(c.exposureCompensation?'c':(c.brightness?'b':''));return h?{c:c,h:h}:null;}catch(e){return null;}}
 function adpLv(){return typeof S.expo==='number'?S.expo:4.5;}
 function adpSet(lv){lv=Math.max(0.5,Math.min(7.5,Math.round(lv*2)/2));var a=adpHas();put('expo',lv);if(a)applyExpo(a.c,a.h,lv);return new Promise(function(ok){setTimeout(ok,700);});}
@@ -257,7 +274,7 @@ function adpTune(){if(!ADP.on||!S.roi||!$('v').videoWidth)return Promise.resolve
 function adpRetry(r){if(!ADP.on||!S.roi||(r&&r.num!==null&&!badFz(r))||Date.now()-ADP.br<120000||!adpHas())return Promise.resolve(r);
   if(String(lampCode()||'').charAt(1)==='1')return Promise.resolve(r);ADP.br=Date.now();var base=adpLv(),seq=[base,base-1,base+1,base-2,base+2],best=null;
   return seq.reduce(function(p,lv){return p.then(function(){if(best&&best.conf>=65)return;if(lv<0.5||lv>7.5)return;return adpSet(lv).then(function(){return adpStack('m',45,null);}).then(function(c){var q=null;try{q=FzSeg7.read(c,cfg());}catch(e){}if(q&&q.num!==null&&(S.limit<=-5?okNeg(q.text):true)&&plausible(q.num)&&(!best||q.conf>best.conf))best={text:q.text,num:q.num,conf:q.conf||0,lv:lv};});});},Promise.resolve()).then(function(){
-    if(!best||best.conf<50)return adpSet(base).then(function(){return r;});
+    if(!best||best.conf<50)return adpSet(base).then(function(){return adpStack('m',36,null);}).then(function(){return r;});/* v065: 못 읽었으면 원래 밝기로 다시 찍어 둠(마지막 시험의 하얀 사진이 올라가던 것) */
     return adpSet(best.lv).then(function(){return adpStack('m',45,null);}).then(function(c){var q=null;try{q=FzSeg7.read(c,cfg());}catch(e){}ADP.tx='밝기'+best.lv+' 바꿔 읽음';
       if(q&&q.num!==null&&Math.abs(q.num-best.num)<=0.5)return{text:q.text,num:q.num,conf:Math.max(60,q.conf||0),by:'adp',again:true};return r;});});}
 
@@ -429,7 +446,7 @@ function send(body){return Fz.api(body).then(function(res){
     $('rSrv').textContent='저장됨 '+new Date().toTimeString().slice(0,5);window.__fzOk=Date.now();try{window.__fzTT&&window.__fzTT();}catch(x){}
     if(res.cfg){Fz.set('cfgAt',Date.now());put('limit',res.cfg.limit);put('lo',(typeof res.cfg.lo==='number'?res.cfg.lo:null));put('minutes',res.cfg.minutes);put('interval',res.cfg.interval);if(res.cfg.name)put('name',res.cfg.name);$('rLim').textContent=limTxt();$('rName').textContent=S.name;}
     if(res.alarm)serverAlarm=true;else serverAlarm=false;
-    if(res.cmd==='now')setTimeout(tick,1500);if(res.cmd==='auto')autoFix('원격 요청',true).then(autoDone);if(res.cmd==='adpon'||res.cmd==='adpoff'){Fz.set('adp',res.cmd==='adpon');setTimeout(function(){location.reload();},500);}if(res.cmd==='reload')setTimeout(function(){location.reload();},500);try{rmRes(res);}catch(x){}/* v056 원격 칸 지정 */
+    if(res.cmd==='now')setTimeout(tick,1500);if(res.cmd==='diag')ADP.diag=Date.now()+20*60000;if(res.cmd==='diagoff')ADP.diag=0;if(res.cmd==='auto')autoFix('원격 요청',true).then(autoDone);if(res.cmd==='adpon'||res.cmd==='adpoff'){Fz.set('adp',res.cmd==='adpon');setTimeout(function(){location.reload();},500);}if(res.cmd==='reload')setTimeout(function(){location.reload();},500);try{rmRes(res);}catch(x){}/* v056 원격 칸 지정 */
     flush();
   }).catch(function(){ // 와이파이 끊김: 사진 빼고 모아 뒀다가 다시 보냄
     body.thumb='';q.push(body);if(q.length>300)q=q.slice(-300);Fz.set('q',q);$('rSrv').textContent='연결 안 됨 · 모아 둔 기록 '+q.length+'건';});}
@@ -552,7 +569,7 @@ function liveRead(){var now=Date.now();if(!LIVE_READ||now-LR.at<LRgap)return LR;
 var RM={t:null,img:0,imgOk:0,want:0,done:Fz.get('rmDone',''),left:0,rid:'',busy:false,msg:''};
 function rmHM(t){return new Date(t).toTimeString().slice(0,8);}
 function rmCur(){var W=vw(),H=vh();return (S.roi&&$('v').videoWidth)?{nx:S.roi.x/W,ny:S.roi.y/H,nw:S.roi.w/W,nh:S.roi.h/H,n:S.n,dp:S.dp}:null;}
-function rmShot(){var V=$('v');if(!V.videoWidth)return null;var W=V.videoWidth,H=V.videoHeight;if(ADP.on&&ADP.cs.r&&Date.now()-(ADP.rAt||0)<20000)V=ADP.cs.r;var T=[[1280,.7],[1280,.55],[1024,.55],[960,.5],[800,.5],[640,.45]],c=document.createElement('canvas'),x=c.getContext('2d');
+function rmShot(){var V=$('v');if(!V.videoWidth)return null;if(ADP.on&&ADP.diag>Date.now()){try{var dg=sunDiag();if(dg)return dg;}catch(e){}}var W=V.videoWidth,H=V.videoHeight;if(ADP.on&&ADP.cs.r&&Date.now()-(ADP.rAt||0)<20000)V=ADP.cs.r;var T=[[1280,.7],[1280,.55],[1024,.55],[960,.5],[800,.5],[640,.45]],c=document.createElement('canvas'),x=c.getContext('2d');
   for(var i=0;i<T.length;i++){var w=Math.min(W,T[i][0]);c.width=w;c.height=Math.round(w*H/W);x.drawImage(V,0,0,c.width,c.height);var u=c.toDataURL('image/jpeg',T[i][1]);if(u.length<95000)return{img:u,w:c.width,h:c.height};}return null;}
 function rmOn(){return (S.remote&&!S.running)||RM.want>Date.now();}
 function rmPull(extra){if(RM.busy&&!extra)return Promise.resolve();if(!S.dev||!S.name||(!S.key&&!Fz.demo))return Promise.resolve();
