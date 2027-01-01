@@ -253,12 +253,16 @@ function sunMake(L){L=L.filter(function(q){return q.W===L[0].W&&q.H===L[0].H;});
   for(var i=0;i<n;i++){var s=0,a=0,b=0,j;for(j=0;j<m;j++){t[j]=L[j].e[i];s+=t[j];}t.sort();for(j=0;j<k;j++){a+=t[m-1-j];b+=t[j];}hi[i]=a/k;mod[i]=(a-b)/k;avg[i]=s/m;}
   return{W:W,H:H,n:m,hi:hi,mod:mod,avg:avg,at:Date.now()};}
 function sunCv(q,name){var a=q[name],s=Float32Array.from(a).sort(),md=s[s.length>>1],tp=s[Math.floor(s.length*0.99)],g=230/Math.max(4,tp-md),c=document.createElement('canvas');c.width=q.W;c.height=q.H;var x=c.getContext('2d'),o=x.createImageData(q.W,q.H);for(var i=0;i<a.length;i++){var v=Math.max(0,Math.min(255,(a[i]-md)*g));o.data[i*4]=v;o.data[i*4+1]=o.data[i*4+2]=0;o.data[i*4+3]=255;}x.putImageData(o,0,0);c.rng=[Math.round(md),Math.round(tp)];return c;}
+/* v066: 햇빛 빼고 읽기. 「켜졌다 꺼지는 차이」 지도(mod)로만 읽고, 따로 찍은 두 번이 0.2℃ 안에서 같을 때만 인정. 안 되면 예전 방식으로 넘어감 */
+function sunOne(){return adpStack('m',36,null).then(function(){var q=ADP.sun;if(!q||Date.now()-q.at>5000)return null;var c=sunCv(q,'mod');if(c.rng[1]-c.rng[0]<8)return null;var full={x:0,y:0,w:q.W,h:q.H},best=null;
+  [[0],[-2.5,2.5]].forEach(function(ro){if(best)return;var r=null;try{r=FzSeg7.read(c,{roi:full,n:3,dp:S.dp,ch:'red',rots:ro});}catch(e){}if(r&&r.num!==null&&okNeg(r.text)&&/^-\d\d/.test(r.text)&&r.conf>=60)best=r;});return best;});}
+function sunRead(){if(!ADP.on||!S.roi||!(S.limit<=-5)||S.dp===0)return Promise.resolve(null);var a=[],hit=null;ADP.sunTx='';return [1,2,3].reduce(function(p){return p.then(function(){if(hit)return;return sunOne().then(function(r){ADP.sunTx+=(r?r.text+' '+r.conf:'-')+' / ';if(!r)return;var m=a.filter(function(z){return Math.abs(z.num-r.num)<=0.21;})[0];a.push(r);if(m)hit={text:r.text,num:r.num,conf:Math.min(99,Math.round((m.conf+r.conf)/2)),by:'sun',agree:true};});});},Promise.resolve()).then(function(){return hit;}).catch(function(){return null;});}
 /* 원격 점검(서버 명령 diag, 20분): 지정 화면 사진 자리에 숫자 칸 분석 그림을 보냄 */
-function sunDiag(){var q=ADP.sun;if(!q)return null;var W=q.W*2,H=q.H*2,c=document.createElement('canvas');c.width=W*2;c.height=H*2+H+40;var x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);var r=S.roi;x.imageSmoothingEnabled=false;
+function sunDiag(){var q=ADP.sun;if(!q)return null;var W=q.W*2,H=q.H*2,c=document.createElement('canvas');c.width=W*2;c.height=H*2+H+50;var x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);var r=S.roi;x.imageSmoothingEnabled=false;
   function gray(nm,px,py){var s=sunCv(q,nm),g=s.getContext('2d'),d=g.getImageData(0,0,s.width,s.height);for(var i=0;i<d.data.length;i+=4)d.data[i+1]=d.data[i+2]=d.data[i];g.putImageData(d,0,0);x.drawImage(s,px,py,W,H);return s.rng.join('~');}
   var a=gray('hi',0,0),b=gray('mod',W,0),e=gray('avg',0,H);x.drawImage(q.col,r.x,r.y,r.w,r.h,W,H,W,H);x.drawImage($('v'),r.x,r.y,r.w,r.h,0,H*2,W,H);
   var cp=adpHas(),ts={};try{ts=track.getSettings();}catch(z){}x.fillStyle='#fff';x.font='13px sans-serif';
-  ['hi '+a+' mod '+b+' avg '+e,'장수 '+q.n+' '+q.ms+'ms','밝기 '+S.expo+' '+(cp?cp.h:'-')+' 노출 '+Math.round((ts.exposureTime||0)*100)/100,'ISO '+(ts.iso||'-')+' fps '+(ts.frameRate||'-'),'화면 '+vw()+'x'+vh()+' 칸 '+[r.x,r.y,r.w,r.h].map(Math.round).join(','),'줌 '+(ts.zoom||'-')+' '+(ADP.tx||''),'직전 '+last].forEach(function(t,i){x.fillText(t,W+6,H*2+18+i*19);});
+  ['hi '+a+' mod '+b+' avg '+e,'장수 '+q.n+' '+q.ms+'ms','밝기 '+S.expo+' '+(cp?cp.h:'-')+' 노출 '+Math.round((ts.exposureTime||0)*100)/100,'ISO '+(ts.iso||'-')+' fps '+(ts.frameRate||'-'),'화면 '+vw()+'x'+vh()+' 칸 '+[r.x,r.y,r.w,r.h].map(Math.round).join(','),'줌 '+(ts.zoom||'-')+' '+(ADP.tx||''),'직전 '+last,'새 읽기 '+(ADP.sunTx||'-')].forEach(function(t,i){x.fillText(t,W+6,H*2+18+i*19);});
   var u=c.toDataURL('image/jpeg',0.9);if(u.length>95000)u=c.toDataURL('image/jpeg',0.75);return u.length<95000?{img:u,w:c.width,h:c.height}:null;}
 function adpHas(){try{var c=track&&track.getCapabilities?track.getCapabilities():{},h=c.exposureTime?'t':(c.exposureCompensation?'c':(c.brightness?'b':''));return h?{c:c,h:h}:null;}catch(e){return null;}}
 function adpLv(){return typeof S.expo==='number'?S.expo:4.5;}
@@ -294,7 +298,8 @@ function readFrames(k){var out=[];return new Promise(function(ok){(function one(
 function readFramesC(k,cf){var out=[];if(ADP.on)return (function one(i){if(i>=k)return Promise.resolve(out);return adpStack('m',36,null).then(function(c){try{out.push(FzSeg7.read(c,cf));}catch(e){out.push(null);}return new Promise(function(ok){setTimeout(ok,60);});}).then(function(){return one(i+1);});})(0);return new Promise(function(ok){(function one(i){if(i>=k){ok(out);return;}try{out.push(FzSeg7.read($('v'),cf));}catch(e){out.push(null);}setTimeout(function(){one(i+1);},400);})(0);});}
 /* v004 조조: 4자리 설정이면 「부호 + 3자리」(n=3, 맞춤값 없이)로도 읽어 믿음도 높은 쪽을 씀. 공장 복도 컨트롤러에서 3자리 읽기가 훨씬 정확(12/08 실측) */
 function readBest(k){var cs=[cfg()];if((S.n||4)>=4)cs.push(Object.assign({},cfg(),{n:3,tune:null}));var res=[];return cs.reduce(function(p,cf){return p.then(function(){return readFramesC(k,cf).then(function(rs){res.push(FzSeg7.vote(rs));});});},Promise.resolve()).then(function(){try{var d=document.getElementById('rdbg');if(!d){d=document.createElement('div');d.id='rdbg';d.style.cssText='position:fixed;left:6px;bottom:34px;z-index:99;background:#e8f1ff;color:#333;font:13px sans-serif;padding:3px 8px;border:1px solid #9bb7e0;border-radius:6px';document.body.appendChild(d);}d.textContent='읽은 글자 '+res.map(function(x,i){return (i?'3칸 ':'맞춤 ')+(x&&x.text||'-')+' '+Math.round(x&&x.conf||0)+'%';}).join(' · ');}catch(e){}/* 두 방식(4자리·3자리)이 같은 숫자를 읽으면 믿음도를 올려 인정(12/08 실측: 맞게 읽고도 믿음도 48%로 버려지던 문제) */if(res.length>1&&res[0].num!==null&&res[1].num!==null&&res[0].num===res[1].num){var a0=res[0].conf>=res[1].conf?res[0]:res[1];a0.conf=Math.max(a0.conf||0,60);a0.agree=true;return a0;}res.sort(function(a,b){return ((b.num!==null)-(a.num!==null))||((b.conf||0)-(a.conf||0));});return res[0];});}
-function readOnce0(){return readBest(3).then(function(v){
+function readOnce0(){return sunRead().then(function(sr){return sr||readOnce1();});}
+function readOnce1(){return readBest(3).then(function(v){
   if(v.num===null||v.conf<55){return FzSeg7.tesseract(SRC(),cfg()).then(function(t){/* v004: 보조 읽기는 직전 값과 3℃ 안일 때만 믿음(설치 중 +13℃·60℃ 같은 오독 방지) */var tOk=t&&t.num!==null&&last!==null&&Math.abs(t.num-last)<=3;if(tOk&&(v.num===null||t.text===v.text))return t;if(v.conf>=55)return v;/* v010 조조 12/09 20:1x: 믿음도가 낮아도(30% 이상) 15분 안에 인정한 직전 값과 1.5℃ 안이면 인정(-18.0·-17.6을 낮은 믿음도로 버리던 문제). 「-」를 놓친 양수는 부호를 붙여 비교 */var c=v.num,fz=S.limit<=-5;if(c!==null&&fz&&c>=5&&last!==null&&last<=-5)c=-c;if(c!==null&&(v.conf||0)>=30&&last!==null&&Date.now()-lastT<15*60000&&Math.abs(c-last)<=1.5)return {text:(c<0&&!/^-/.test(v.text)?'-':'')+v.text,num:c,conf:v.conf,near:true};return {text:v.text,num:null,conf:v.conf};});}return v;});}
 /* v004 조조: 냉동고 온도는 1분에 크게 못 바뀜 — 직전 값과 많이 다르면(3℃ 또는 지난 시간 × 0.5℃ 넘게) 같은 값이 3번 연속 나와야 인정. 「7→1」 같은 오독으로 거짓 알림이 가는 것을 막음 */
 var lastT=(last!==null?(Fz.get('lastOk',null)||{}).t||0:0),pend=[];
@@ -368,7 +373,7 @@ function measure(){
    같으면 그대로, 사진 장면 판독이 믿을 만하고 0.5℃ 이내면 사진 장면 값을 쓰고, 판독이 약한 데 서로 다르면 「못 읽음」으로 보낸다. 사진은 항상 그 장면으로 만든다. */
 function grabFrame(){var v=SRC(),c=document.createElement('canvas');c.width=vw();c.height=vh();c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c;}
 function photoCheck(r){var F=null,p=null,at=Date.now();try{F=grabFrame();}catch(e){return {r:r,F:null,pv:null,pt:at};}
-  if(r.num===null||!S.roi)return {r:r,F:F,pv:null,pt:at};
+  if(r.num===null||!S.roi)return {r:r,F:F,pv:null,pt:at};if(r.by==='sun')return {r:r,F:F,pv:r.num,pt:at};/* v066: 사진 장면의 예전 읽기는 햇빛에 약해 대조하지 않음 */
   try{var cs=[cfg()];if((S.n||4)>=4)cs.push(Object.assign({},cfg(),{n:3,tune:null}));
     var rs=cs.map(function(cf){try{return FzSeg7.read(F,cf);}catch(e){return null;}}).filter(function(x){return x&&x.num!==null;});
     rs.sort(function(a,b){return (b.conf||0)-(a.conf||0);});p=rs[0]||null;if(p&&rs.length>1&&rs[0].num===rs[1].num)p.agree=true;}catch(e){p=null;}
@@ -428,11 +433,11 @@ function tick(){
   clearTimeout(timer);$('rNext').textContent='읽는 중…';try{camCheck();}catch(e){}
   var PC=null;
   measure().then(photoCheck).then(function(o){PC=o;var r=o.r;
-    try{if(ADP.on&&!Fz.get('adpAnchor',0)&&r&&r.num!==null&&!badFz(r)){if(posRemember('v062 새 읽기'))Fz.set('adpAnchor',Date.now());}else posCheck(o.F);}catch(e){}
+    try{if(ADP.on&&!Fz.get('adpAnchor',0)&&r&&r.num!==null&&!badFz(r)){if(posRemember('v062 새 읽기'))Fz.set('adpAnchor',Date.now());}else if(r&&r.by==='sun'){mvBad=0;mvFlag=false;$('rPos').textContent='그대로 · 숫자 정상 읽힘';}else posCheck(o.F);}catch(e){}
     if(r&&r.num!==null&&badFz(r)&&(String(lampCode()||'').charAt(1)==='1'||(defAt&&Date.now()-defAt<6*60000))){/* v044: 제상 램프가 꺼진 직후(6분)에도 판넬에 dF가 남아 -2로 읽힘(20:21) → 같이 제상으로 */r={text:'dF',num:null,conf:r.conf||0,by:'defguard'};} /* v043 2026-12-15 조조: 제상 램프가 켜진 채 판넬 「dF」를 「-2」로 잘못 읽어 냉동창고 1이 -2℃ 「높음」으로 기록됨 → 제상 램프 켜짐 + 냉동고에 안 맞는 값이면 숫자 대신 제상으로 처리 */
 var rw=rawWithLamps(r.text),dfr=r.num===null&&Fz.isDef&&Fz.isDef(rw);
     /* v046 2026-12-16 조조(조조 친구 카이 제안): 어떤 규칙으로 받은 값인지 「판독 근거」를 실시간 보기·서버로 같이 보냄 */
-    window.__fzBy=dfr?'제상 중 · 자동 제외':r.num===null?'못 읽음':(r.by==='recover'?'제상 뒤 회복 추세':r.by==='hist'||r.by==='photo-hist'?'직전 정상값과 대조':r.by==='adp'?'밝기를 바꿔 다시 읽음':r.by==='tesseract'?'보조 읽기':r.by==='follow'||r.by==='scan'?'숫자 칸 다시 찾아 읽음':(r.again||r.agree)?'두 번 읽어 일치':r.by==='photo'?'사진 장면과 일치':'한 번 읽음'); /* 2026-12-09 v006: 제상 중(dF)은 못 읽음으로 세지 않고 칸 자동 찾기도 하지 않음 */
+    window.__fzBy=dfr?'제상 중 · 자동 제외':r.num===null?'못 읽음':(r.by==='recover'?'제상 뒤 회복 추세':r.by==='hist'||r.by==='photo-hist'?'직전 정상값과 대조':r.by==='adp'?'밝기를 바꿔 다시 읽음':r.by==='sun'?'햇빛 빼고 두 번 일치':r.by==='tesseract'?'보조 읽기':r.by==='follow'||r.by==='scan'?'숫자 칸 다시 찾아 읽음':(r.again||r.agree)?'두 번 읽어 일치':r.by==='photo'?'사진 장면과 일치':'한 번 읽음'); /* 2026-12-09 v006: 제상 중(dF)은 못 읽음으로 세지 않고 칸 자동 찾기도 하지 않음 */
     try{bigRead(r.num,dfr);}catch(e){}
     if(r.num!==null){last=r.num;try{Fz.set('lastOk',{v:r.num,t:Date.now()});}catch(e){}}miss=(r.num===null&&!dfr?miss+1:0);if(dfr){defAt=Date.now();try{Fz.set('defAt',defAt);}catch(e){}}
     $('rVal').innerHTML=(r.num===null?(dfr?'제상 중':'못 읽음'):r.text+'<small>℃</small>');$('rConf').textContent=(r.conf||0)+'%'+(r.again?' (두 번 확인)':'')+(r.by==='tesseract'?' (보조 읽기)':'');
