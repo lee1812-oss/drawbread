@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>냉동고 숫자 칸 정하기</title>
+<title>냉동고 지킴이 원격 조정</title>
 <meta name="theme-color" content="#0D1C42">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <!-- 2026-12-31 v056 조조: 이혜영 상무님 요청 「숫자를 컴퓨터에서 구역을 정하도록 해줘. 카메라에서는 그대로 전체를 찍고, PC나 휴대폰에서 판넬의 숫자 영역을 지정해서 읽을 수 있게」.
      공폰(cam.html v056~)이 서버에 올린 판넬 전체 사진 위에 네모를 그리고 → 시험 읽기(공폰과 같은 7획 판독 엔진 fz_seg7.js) → 「공폰에 보내기」.
+     2027-01-02 v057 조조: 이혜영 상무님 「두 휴대폰 모두 원격으로 제어 가능한 상태로」 → 휴대폰 앱 v004부터 「원격 조정」(지키기·쉬기·사진·읽기·경광등·앱 다시 시작·새 판). 정해진 명령만 서버로 보냄.
      열쇠는 주소에 넣지 않고 이 기기에만 저장(냉동고 앱·지킴이를 쓰던 기기는 이미 들어 있음). 전체 사진은 서버 캐시에 30분만 있고 드라이브·시트에 남지 않음. -->
 <style>
 :root{--navy:#0D1C42;--navy2:#22396F;--gold:#BF913C;--cream:#FCF1D0;--line:#D7DAE0;--ink:#16181D;--sub:#454B57;--bg:#F3F4F6}
@@ -54,11 +55,13 @@ input.in{width:100%;min-height:56px;font-size:20px;padding:0 14px;border:2px sol
 .steps li{font-size:17px;padding:8px 12px;border-radius:10px;background:#F0F1F5;color:var(--sub)}
 .steps li.done{background:#E7F4EC;color:#17663A;font-weight:700}
 .steps li.now{background:#FFF1DC;color:#8A4B00;font-weight:700}
+.rcg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rcg.r4{grid-template-columns:repeat(5,1fr);gap:8px}.rcg .btn{padding:0 6px;width:100%}@media (max-width:480px){.rcg.r4{grid-template-columns:repeat(3,1fr)}}
+.rcst{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.rcst div{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.rcst small{display:block;color:var(--sub);font-size:16px}.rcst b{font-size:21px;color:var(--navy)}.rcst .bad b{color:#B3261E}.rcst .warnb b{color:#8A4B00}
 img.bin{height:48px;image-rendering:pixelated;background:#000;border-radius:6px;vertical-align:middle}
 .nw{white-space:nowrap}
 </style></head>
 <body>
-<header><h1 id="home" title="누르면 새로 열기">❄ 냉동고 숫자 칸 정하기</h1><span id="ver">v056 · 12.31 13:03</span></header>
+<header><h1 id="home" title="누르면 새로 열기">❄ 냉동고 지킴이 원격 조정</h1><span id="ver">v057 · 01.02 11:29</span></header>
 <main>
 <!-- 0 열쇠 -->
 <section id="vKey" class="panel hide"><h2>처음 한 번만: 냉동고 지킴이 열쇠</h2>
@@ -66,10 +69,27 @@ img.bin{height:48px;image-rendering:pixelated;background:#000;border-radius:6px;
   <input class="in" id="kIn" type="password" autocomplete="off" placeholder="열쇠"><div style="height:10px"></div><button class="btn main wide" id="kGo">열기</button><p id="kMsg" class="muted"></p></section>
 <!-- 1 기기 고르기 -->
 <section id="vList" class="hide">
-  <div class="panel"><h2>어느 공폰의 숫자 칸을 정할까요?</h2>
-    <p class="muted">공폰은 판넬 전체를 찍기만 하고, 숫자 칸은 여기서 정해요. 공폰 화면에서 「PC·휴대폰에서 정하기로 하고 기다리기」를 누른 공폰은 「칸 정하기 기다림」으로 보여요.</p></div>
+  <div class="panel"><h2>어느 휴대폰을 조정할까요?</h2>
+    <p class="muted"><b>원격 조정</b> = 켜고 쉬게 하기, 사진, 경광등, 앱 다시 시작, 새 판 보내기. <b>칸 정하기</b> = 판넬 숫자 둘레에 네모를 그려 읽을 자리 정하기.</p></div>
   <div class="cards" id="cards"></div>
   <p class="muted" id="listMsg"></p>
+</section>
+<!-- 1-2 원격 조정 (v057) -->
+<section id="vRc" class="hide">
+  <div class="panel" style="padding:12px 16px"><div class="row" style="justify-content:space-between"><div><b id="rName" style="font-size:22px;color:var(--navy)"></b> <span id="rTag" class="tag"></span></div><button class="btn" id="rBack">← 다른 휴대폰 고르기</button></div>
+    <p class="muted" id="rSeen" style="margin-top:6px"></p><div id="rWarn" class="warn hide"></div></div>
+  <div class="grid">
+    <div><div class="panel"><h2>지금 상태</h2><div class="rcst" id="rSt"></div></div>
+      <div class="panel" style="padding:12px"><div class="stage" id="rStage"><div id="rPicMsg" style="color:#E8EAF0;font-size:18px;padding:30px 16px;text-align:center">「사진 보기」를 누르면 휴대폰이 지금 보는 모습이 여기 나와요</div><img id="rPic" class="hide" alt="휴대폰이 찍은 사진" style="display:block;max-width:100%;max-height:62vh"></div><p class="muted" id="rPicT" style="margin-top:8px"></p></div></div>
+    <div>
+      <div class="panel"><div id="rcRes" class="bar">누른 명령의 결과가 여기 나와요. 보통 1분 안, 이어서 누르면 더 빨라요.</div></div>
+      <div class="panel"><h2>지키기</h2><div class="rcg"><button class="btn main" data-c="start">지키기 시작</button><button class="btn" data-c="rest">쉬기</button></div><p class="muted">쉬기 = 온도 읽기와 경광등만 멈추고 연결은 그대로. 언제든 여기서 다시 켤 수 있어요.</p></div>
+      <div class="panel"><h2>설치 맞추기</h2><div class="rcg"><button class="btn" data-c="photo">사진 보기</button><button class="btn" id="rRoi">숫자 칸 정하기 →</button><button class="btn" data-c="find">칸 자동 찾기</button><button class="btn" data-c="read">지금 읽기</button></div>
+        <h3>사진 방향</h3><div class="rcg r4"><button class="btn" data-c="rot" data-arg="auto">자동</button><button class="btn" data-c="rot" data-arg="0">0도</button><button class="btn" data-c="rot" data-arg="90">90도</button><button class="btn" data-c="rot" data-arg="180">180도</button><button class="btn" data-c="rot" data-arg="270">270도</button></div></div>
+      <div class="panel"><h2>경광등</h2><div class="rcg"><button class="btn" data-c="lampoff">경광등 끄기</button><button class="btn" data-c="lamp">경광등 시험 (14초)</button></div></div>
+      <div class="panel"><h2>앱 손보기</h2><div class="rcg"><button class="btn" data-c="restart">앱 다시 시작</button><button class="btn" data-c="update">새 판 보내기</button></div><p class="muted">휴대폰 전원이 꺼졌거나 와이파이가 끊기면 원격으로 할 수 없어서 현장에서 봐야 해요.</p></div>
+    </div>
+  </div>
 </section>
 <!-- 2 칸 정하기 -->
 <section id="vDev" class="hide">
@@ -109,7 +129,7 @@ img.bin{height:48px;image-rendering:pixelated;background:#000;border-radius:6px;
 var $=function(id){return document.getElementById(id);};
 var APPV=56,ME=(function(){try{return localStorage.getItem('fz.viewerName')||'';}catch(e){return '';}})()||'숫자 칸 정하기 화면';
 $('home').onclick=function(){location.reload();};
-function show(v){['vKey','vList','vDev'].forEach(function(x){$(x).classList.toggle('hide',x!==v);});window.scrollTo(0,0);}
+function show(v){['vKey','vList','vRc','vDev'].forEach(function(x){$(x).classList.toggle('hide',x!==v);});window.scrollTo(0,0);}
 function hm(t){return t?new Date(t).toTimeString().slice(0,8):'-';}
 function ago(t){if(!t)return '';var s=Math.max(0,Math.round((Date.now()-t)/1000));return s<60?s+'초 전':Math.floor(s/60)+'분 전';}
 function vnum(a){var m=String(a||'').match(/v(\d+)/);return m?Number(m[1]):0;}
@@ -123,13 +143,38 @@ function loadList(){show('vList');$('listMsg').textContent='불러오는 중…'
   Fz.api({a:'rlist'}).then(function(r){if(!r||!r.ok){if(r&&r.err==='key'){Fz.set('key','');show('vKey');return;}$('listMsg').textContent='서버 응답이 없어요. 잠시 뒤 다시 눌러 주세요.';return;}
     if(!r.rmt){$('listMsg').textContent='서버가 아직 옛 판이에요(원격 칸 정하기 없음).';return;}
     var now=r.now||Date.now(),M={};(r.devs||[]).forEach(function(d){if(/옛|안 씀/.test(d.name||''))return;M[d.id]={id:d.id,name:d.name,v:d.v,st:d.st,app:d.app,seen:d.seen||0};});
-    Object.keys(r.rmt||{}).forEach(function(k){var x=r.rmt[k],m=M[k]||(M[k]={id:k,name:x.name,app:x.app,seen:0});m.rm=x;if(x.seen>(m.seen||0)){m.seen=x.seen;m.app=x.app||m.app;}if(!m.name)m.name=x.name;});
+    Object.keys(r.rmt||{}).forEach(function(k){var x=r.rmt[k],m=M[k]||(M[k]={id:k,name:x.name,app:x.app,seen:0});m.rm=x;if(x.seen>(m.seen||0)){m.seen=x.seen;m.app=x.app||m.app;}m.inf=x.inf;if(!m.name)m.name=x.name;});
     LIST=M;var a=Object.keys(M).map(function(k){return M[k];}).filter(function(m){return now-(m.seen||0)<3*86400000;}).sort(function(x,y){var wx=x.rm&&x.rm.wait&&now-x.rm.seen<120000?0:1,wy=y.rm&&y.rm.wait&&now-y.rm.seen<120000?0:1;return wx-wy||String(x.name).localeCompare(String(y.name),'ko');});
-    $('cards').innerHTML=a.map(function(m){var t=tagOf(m,now);return '<div class="card"><div class="nm">'+esc(m.name||m.id)+'</div><div class="st"><span class="tag '+t.c+'">'+t.t+'</span> '+(m.v!=null&&m.st!=='끊김'?'<span class="nw">'+m.v+'℃</span> · ':'')+'<span class="nw">공폰 '+esc(m.app||'-')+'</span> · <span class="nw">'+ago(m.seen)+'</span></div><button class="btn main wide" data-id="'+esc(m.id)+'">칸 정하기 →</button></div>';}).join('')||'<div class="panel">공폰이 없어요.</div>';
+    $('cards').innerHTML=a.map(function(m){var t=tagOf(m,now);return '<div class="card"><div class="nm">'+esc(m.name||m.id)+'</div><div class="st"><span class="tag '+t.c+'">'+t.t+'</span> '+(m.v!=null&&m.st!=='끊김'?'<span class="nw">'+m.v+'℃</span> · ':'')+'<span class="nw">공폰 '+esc(m.app||'-')+'</span> · <span class="nw">'+ago(m.seen)+'</span></div><div class="rcg">'+(appn(m.app)?'<button class="btn main" data-rc="'+esc(m.id)+'">원격 조정</button>':'')+'<button class="btn'+(appn(m.app)?'':' main')+'" data-id="'+esc(m.id)+'"'+(appn(m.app)?'':' style="grid-column:1/-1"')+'>칸 정하기</button></div></div>';}).join('')||'<div class="panel">공폰이 없어요.</div>';
     [].forEach.call($('cards').querySelectorAll('button[data-id]'),function(b){b.onclick=function(){openDev(b.dataset.id);};});
+    [].forEach.call($('cards').querySelectorAll('button[data-rc]'),function(b){b.onclick=function(){openRc(b.dataset.rc);};});
     $('listMsg').textContent='목록 '+hm(now)+' 기준 · 3일 넘게 소식 없는 공폰은 빼고 보여요.';
   }).catch(function(){$('listMsg').textContent='인터넷 연결을 확인해 주세요.';});}
-function tagOf(m,now){if(now-(m.seen||0)>15*60000)return{c:'t-off',t:'끊김'};if(vnum(m.app)<APPV)return{c:'t-old',t:'옛 판 '+(m.app||'')};if(m.rm&&m.rm.wait&&now-m.rm.seen<120000)return{c:'t-wait',t:'칸 정하기 기다림'};return{c:'t-ok',t:'지키는 중'};}
+function appn(a){var m=String(a||'').match(/앱v(\d+)/);return m?Number(m[1]):0;}
+function tagOf(m,now){if(now-(m.seen||0)>15*60000)return{c:'t-off',t:'끊김'};if(m.rm&&m.rm.rest&&now-m.rm.seen<300000)return{c:'t-wait',t:'쉬는 중 · 원격 됨'};if(vnum(m.app)<APPV)return{c:'t-old',t:'옛 판 '+(m.app||'')};if(m.rm&&m.rm.wait&&now-m.rm.seen<120000)return{c:'t-wait',t:'칸 정하기 기다림'};return{c:'t-ok',t:'지키는 중'};}
+// ── 원격 조정 (v057)
+var rcT=null,rcId='',rcAt=0,rcImgT=0,rcPhoto=false;
+function openRc(id){cur=LIST[id]||{id:id,name:id};show('vRc');$('rName').textContent=cur.name||id;rcId='';rcImgT=0;rcPhoto=false;$('rPic').classList.add('hide');$('rPicMsg').classList.remove('hide');$('rPicT').textContent='';$('rcRes').textContent='누른 명령의 결과가 여기 나와요. 보통 1분 안, 이어서 누르면 더 빨라요.';
+  clearInterval(rcT);rcT=setInterval(rcPoll,4000);rcPaint(cur.rm||{},cur,Date.now());rcPoll();}
+function rcClose(){clearInterval(rcT);rcT=null;}
+$('rBack').onclick=function(){rcClose();cur=null;loadList();};
+$('rRoi').onclick=function(){var id=cur.id;rcClose();openDev(id);};
+function rcPoll(){if(!cur||$('vRc').classList.contains('hide'))return;if(document.visibilityState!=='visible')return;var id=cur.id;
+  Fz.api({a:'getfull',dev:id,since:rcPhoto?rcImgT:Date.now()+1e9}).then(function(r){if(!cur||cur.id!==id||!r||!r.ok)return;var rm=r.rmt||{};cur.rm=Object.assign(cur.rm||{},rm);cur.app=rm.app||cur.app;cur.seen=Math.max(rm.seen||0,r.dev&&r.dev.seen||0);if(r.dev){cur.v=r.dev.v;cur.vt=r.dev.vt;cur.st=r.dev.st;}rcPaint(rm,cur,r.now||Date.now());
+    if(rcPhoto&&r.img&&r.meta&&r.meta.t>rcAt-2000){rcImgT=r.meta.t;$('rPic').src=r.img;$('rPic').classList.remove('hide');$('rPicMsg').classList.add('hide');$('rPicT').textContent='찍은 시각 '+hm(r.meta.t)+' · 서버에서 30분 뒤 지워져요';}
+  }).catch(function(){});}
+function box(k,v,c){return '<div class="'+(c||'')+'"><small>'+k+'</small><b>'+esc(v)+'</b></div>';}
+function rcPaint(rm,m,now){var t=tagOf(m,now),f=rm.inf||{},off=now-(m.seen||0)>15*60000,n=appn(m.app);$('rTag').className='tag '+t.c;$('rTag').textContent=t.t;$('rSeen').textContent='마지막 연락 '+(m.seen?ago(m.seen):'없음')+' · 앱 '+(n?'v'+('00'+n).slice(-3):m.app||'-');
+  var w='';if(off)w='지금 연락이 안 돼요. 휴대폰 전원·와이파이·앱이 켜져 있는지 현장에서 봐 주세요. 명령은 30분 안에 연결되면 실행되고, 지나면 버려요.';else if(n<4)w='이 휴대폰은 앱이 옛 판이라 원격 조정을 못 받아요. 휴대폰에서 v004를 한 번 설치해 주세요.';else if(f.lack)w='휴대폰에서 아직 허용 안 된 것: '+f.lack.replace(/,/g,', ');$('rWarn').textContent=w;$('rWarn').classList.toggle('hide',!w);
+  [].forEach.call(document.querySelectorAll('#vRc [data-c]'),function(b){b.disabled=n<4;});
+  var h='';if(f.t||f.app){h+=box('온도',f.rest?'쉬는 중':!f.roi?'칸 정하기 전':(f.txt||'-'),f.st==='못읽음'?'warnb':'');h+=box('배터리',(f.batt==null?'-':f.batt+'%')+(f.chg?' · 충전 중':' · 충전 안 됨'),f.chg?(f.batt<20?'warnb':''):'bad');
+    h+=box('와이파이',f.rssi==null?'-':f.rssi>=-60?'좋음':f.rssi>=-72?'보통':'약함 · 옮겨 주세요',f.rssi<-72?'bad':'');h+=box('배터리 온도',f.btemp?f.btemp+'℃':'-',f.btemp>=45?'bad':'');h+=box('카메라',f.cam?f.cam:'정상',f.cam?'bad':'');h+=box('경광등',f.lamp===2?'빨강':f.lamp===1?'노랑':'꺼짐',f.lamp===2?'bad':f.lamp===1?'warnb':'');h+=box('사진 방향',f.rot==='auto'?'자동':f.rot+'도');h+=box('휴대폰',(f.model||'')+' · 안드로이드 '+(f.av||'-'));if(f.upd)h+=box('새 판',f.upd);}
+  else h='<p class="muted">v004 앱이 연락하면 배터리·와이파이·카메라 상태가 나와요.</p>';$('rSt').innerHTML=h;
+  var c=rm.rc;if(rcId&&c&&c.id===rcId){$('rcRes').innerHTML=c.ack?'<b>완료</b> '+hm(c.ack)+' · '+esc(c.msg||''):'휴대폰이 받기를 기다리는 중… <span class="nw">'+Math.round((Date.now()-rcAt)/1000)+'초째</span>';}}
+[].forEach.call(document.querySelectorAll('#vRc [data-c]'),function(b){b.onclick=function(){if(!cur)return;var c=b.dataset.c,nm=b.textContent;
+  if(c==='rest'&&!confirm('쉬는 동안에는 온도 기록과 경보가 없어요. 쉬게 할까요?'))return;
+  $('rcRes').textContent='「'+nm+'」 보내는 중…';rcAt=Date.now();if(c==='photo'){rcPhoto=true;rcImgT=0;$('rPicMsg').textContent='사진을 기다리는 중…';$('rPicMsg').classList.remove('hide');$('rPic').classList.add('hide');}
+  Fz.api({a:'rcset',dev:cur.id,c:c,arg:b.dataset.arg||'',by:ME}).then(function(r){if(!r||!r.ok){$('rcRes').textContent='보내지 못했어요 ('+(r&&r.err||'서버')+')';return;}rcId=r.id;rcPoll();}).catch(function(){$('rcRes').textContent='인터넷 연결을 확인해 주세요';});};});
 // ── 칸 정하기
 var IMG=null,IW=0,IH=0,META=null,R=null,N=4,DP=1,poll=null,wantT=null,sent=null,lastSince=0,firstOpenAt=0,WANTING=false;
 function openDev(id){cur=LIST[id]||{id:id,name:id};show('vDev');$('dName').textContent=cur.name||id;var t=tagOf(cur,Date.now());$('dTag').className='tag '+t.c;$('dTag').textContent=t.t;
